@@ -6248,7 +6248,7 @@ assert.equal(giantSnakehead?.verifiedAt, rev14(giantSnakehead?.id, "2026-10-02")
 assert(giantSnakehead?.sourceUrl?.includes("seriouslyfish.com"), "Dev yılanbaş ana bakım kaynağı olarak tür uzmanı profiline bağlanmalı");
 assert(giantSnakehead?.husbandryCaution?.includes("sayısal taban yayımlamayıp") && giantSnakehead?.husbandryCaution?.includes("memeli/kanatlı eti"), "Dev yılanbaş kaynak sınırını ve beslenme güvenliğini açıklamalı");
 assert.equal(speciesForLivestock({commonName:"ZİGZAG EEL",category:"fish",quantity:1}), undefined, "Belirsiz Zigzag eel ticari adı bilimsel kimlik olmadan Half-banded profile bağlanmamalı");
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "monster").length, 41, "Büyük tür kataloğu ayrı Sorubim lima ve iki Pseudoplatystoma profili dahil 41 doğrulanmış profile ulaşmalı (2026-11-12: Metynnis argenteus ve Red Hook eklendi)");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "monster").length, 46, "Büyük tür kataloğu ayrı Sorubim lima ve iki Pseudoplatystoma profili dahil 46 doğrulanmış profile ulaşmalı (2026-11-12: Metynnis argenteus ve Red Hook eklendi; 2026-11-29 Canberk paketi 2: benekli ve kısa burunlu gar, Asya arowanası, iki silver dollar)");
 for (const [id, scientificName, minVolumeL, minTankLengthCm] of [
   ["iridescent-shark-catfish", "Pangasianodon hypophthalmus", 14580, 450],
   ["black-sharkminnow", "Labeo chrysophekadion", 2500, 360],
@@ -6586,7 +6586,7 @@ for (const [id, scientificName, size, volume, length, group, temperature, ph, ex
   assert(profile.sourceUrl?.startsWith("https://"), `${id} güvenilir HTTPS ana kaynağı taşımalı`);
   assert((profile.additionalSourceUrls?.length || 0) >= 2, `${id} en az iki ek doğrulama kaynağını saklamalı`);
 }
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "tetra").length, 35, "Tetra kataloğu ayrı mavi tetra, kalem balığı ve Bentosi profilleri dahil 35 güvenilir profile ulaşmalı (2026-11-12: kör mağara tetrası, gümüş balta balığı, fener tetra eklendi)");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "tetra").length, 40, "Tetra kataloğu ayrı mavi tetra, kalem balığı ve Bentosi profilleri dahil 40 güvenilir profile ulaşmalı (2026-11-12: kör mağara tetrası, gümüş balta balığı, fener tetra eklendi; 2026-11-29 Canberk paketi 2: gerçek kırmızı burun, reed, heliacus, Lowe, sarı fantom)");
 for (const [id, scientificName] of [["coral-red-pencilfish","Nannostomus mortenthaleri"],["purple-pencilfish","Nannostomus rubrocaudatus"]]) {
   const profile = speciesCatalog.find((item) => item.id === id);
   assert.deepEqual(
@@ -7376,7 +7376,7 @@ assert(ocellarisPeacockBass?.husbandryCaution?.includes("10–20 kat") && ocella
 assert.equal(ocellarisPeacockBass?.verifiedAt, rev14(ocellarisPeacockBass?.id, "2026-10-30"), "Ocellaris Peacock Bass güncel doğrulama tarihini taşımalı");
 assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "cichlid").length, 84, "Cichlid kataloğu doğrulanmış Geophagus steindachneri profili dahil 84 profil içermeli (2026-11-12: 11 Malawi, Tanganyika ve Orta Amerika cikleti eklendi)");
 assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "bottom").length, 79, "Dip balığı kataloğu (2026-11-12: Metae, hastatus, siyah kuhli, uçan tilki eklendi; 2026-11-14 E4: leopar yelken vatoz eklendi) ayrı Beaufortia kweichowensis, Gastromyzon stellatus ve Farlowella vittata; gerçek Julii, doğrulanmış Garra türleri, Ninja woodcat ve kesin L146/Ucayalensis profilleri dahil 79 profil içermeli");
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "goby").length, 12, "Goby kataloğu üç ayrı Lipstick Sicyopus türü ve yinelenmeyen iki Blue Neon adayı dahil 12 benzersiz profil içermeli");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "goby").length, 14, "Goby kataloğu üç ayrı Lipstick Sicyopus türü ve yinelenmeyen iki Blue Neon adayı dahil 14 benzersiz profil içermeli (2026-11-29 Canberk paketi 2: Stiphodon ornatus, mor gobi)");
 assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "crayfish").length, 5, "Kerevit kataloğu Cambarellus diminutus ve (2026-11-14 E4) Procambarus clarkii dahil beş tür içermeli");
 for (const [id,group,volume,length,count,temperature,ph,flow] of [
   ["smudge-spot-cory","bottom",100,45,6,[21,27],[5.6,7],"medium"],
@@ -7541,7 +7541,7 @@ const petricola = speciesCatalog.find((item) => item.id === "petricola-catfish")
 assert((petricola?.ph[0] || 0) >= 7.8, "Petricola asidik topluluk akvaryumuna uygun gösterilmemeli");
 assert.equal(petricola?.predatory, true, "Petricola 3 cm altındaki canlılar için avlanma riski taşımalı");
 assert.notEqual(speciesCatalog.find((item) => item.id === "five-banded-barb")?.scientificName, speciesCatalog.find((item) => item.id === "six-banded-barb")?.scientificName, "Piyasada Pentazona adıyla karışan iki barb ayrı biyolojik profil olmalı");
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "barb").length, 13, "Barb kataloğu doğrulanmış Sekiz Bantlı, Melon ve Mascara dahil 13 tür içermeli");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "barb").length, 14, "Barb kataloğu doğrulanmış Sekiz Bantlı, Melon ve Mascara dahil 14 tür içermeli (2026-11-29 Canberk paketi 2: Eirmotus insignis)");
 for (const [id,size,volume,length,group,temperature,ph] of [
   // 2026-11-15 tarih yenileme 2: Seriously Fish "at least 8-10 specimens"; grup aralığın alt ucu.
   ["melon-barb",7.5,150,120,8,[22,26],[6,7]],
@@ -9268,6 +9268,47 @@ for (const [id, minVolumeL, minTankLengthCm] of [["jaguar-cichlid", 680, 182], [
   // PRL karides: kaynakların ortak aralığı Lukhaup'un Taiwan Bee tutma aralığıyla tek noktaya (22 °C) iniyor; kural gelene kadar 18–22 °C kalır.
   assert.deepEqual(speciesCatalog.find((item) => item.id === "prl-shrimp")?.temperature, [18, 22], "PRL karides sıcaklığı kural gelene kadar değişmemeli");
 }
+// Canberk'in dalından paket 2 (2026-11-29, docs/CATALOG_LOG.md): 13 balık; değerler kabul edilen kaynaklardan yeniden okundu.
+for (const [id, scientificName, adultSizeCm, minVolumeL, minTankLengthCm, minGroup, temperature, ph, flow, sourceHost] of [
+  ["true-rummy-nose", "Petitella rhodostoma", 5, 120, 100, 10, [24, 27], [5.5, 7], undefined, "seriouslyfish.com"],
+  ["reed-tetra-elachys", "Hyphessobrycon elachys", 4, 40, undefined, 6, [24, 27], [6, 7], undefined, "fishkeeper.co.uk"],
+  ["kitty-tetra-heliacus", "Hyphessobrycon heliacus", 3, 80, 60, 6, [24, 28], [6, 7], undefined, "fishkeeper.co.uk"],
+  ["lowes-tetra", "Hyphessobrycon loweae", 3.2, 80, 60, 10, [25, 28], [5.8, 7.2], undefined, "fishi-pedia.com"],
+  ["yellow-phantom-tetra", "Hyphessobrycon roseus", 3, 54, 60, 10, [23, 27], [6, 7], undefined, "seriouslyfish.com"],
+  ["ornate-stiphodon", "Stiphodon ornatus", 7, 72, 80, 3, [20, 28], [6.5, 7.5], "high", "seriouslyfish.com"],
+  ["eirmotus-insignis", "Eirmotus insignis", 3.6, 54, 60, 10, [20, 26], [5, 7], "low", "seriouslyfish.com"],
+  ["spotted-gar", "Lepisosteus oculatus", 150, 5000, 200, 1, [12, 20], [6.5, 8], "low", "seriouslyfish.com"],
+  ["shortnose-gar", "Lepisosteus platostomus", 88, 760, undefined, 1, [10, 18], [6.5, 7.5], undefined, "fishipedia.fr"],
+  ["asian-arowana", "Scleropages formosus", 90, 2000, 200, 1, [22, 28], [5, 8], undefined, "seriouslyfish.com"],
+  ["violet-goby", "Gobioides broussonnetii", 62.5, 432, 120, 1, [22, 26], [7.5, 9], undefined, "seriouslyfish.com"],
+  ["plain-silver-dollar", "Metynnis hypsauchen", 20, 800, 180, 5, [24, 28], [6, 7], "medium", "seriouslyfish.com"],
+  ["black-bar-silver-dollar", "Myloplus schomburgkii", 45, 1000, 200, 5, [23, 27], [6, 7], "medium", "seriouslyfish.com"],
+]) {
+  const profile = speciesCatalog.find((item) => item.id === id);
+  assert.deepEqual(
+    [profile?.scientificName, profile?.adultSizeCm, profile?.minVolumeL, profile?.minTankLengthCm, profile?.minGroup, profile?.temperature, profile?.ph, profile?.flow],
+    [scientificName, adultSizeCm, minVolumeL, minTankLengthCm, minGroup, temperature, ph, flow],
+    `${id} Canberk paketi 2'nin kaynaklı değerlerini taşımalı`,
+  );
+  assert(profile?.sourceUrl?.includes(sourceHost) && profile.verifiedAt === "2026-11-29", `${id} kabul edilen ana kaynağa ve okuma gününe bağlı olmalı`);
+  assert(!profile.additionalSourceUrls?.some((url) => /aqua-imports|aquainfo\.nl|b-aqua|zoopet|jnk-aquatics|warehouse-aquatics|thefishcollection/.test(url)), `${id} kabul listesinde olmayan kaynak taşımamalı`);
+}
+assert.deepEqual(speciesCatalog.find((item) => item.id === "violet-goby")?.waterTypes, ["brackish"], "Mor gobi acı su ister (Seriously Fish)");
+assert.deepEqual(speciesCatalog.find((item) => item.id === "violet-goby")?.specificGravity, [1.005, 1.015], "Mor gobinin özgül ağırlığı Seriously Fish'in 1,005–1,015 aralığı olmalı");
+assert.equal(speciesCatalog.find((item) => item.id === "shortnose-gar")?.speciesOnly, true, "Kısa burunlu gar Fishipedia'ya göre tür akvaryumunda tutulmalı");
+assert(["Petitella georgiae", "Pangio semicincta", "Trachelyopterus fisheri", "Atractosteus spatula", "Lepisosteus platyrhincus"].every((name) => !speciesCatalog.some((item) => item.scientificName === name)), "Paket 2'de bırakılan türler (pH tek nokta, kimlik, hacim kaynağı yok) katalogda olmamalı");
+assert.equal(speciesForLivestock({ commonName: "Kitty Tetra", category: "fish", quantity: 1 }), undefined, "Kitty Tetra satış adı birden çok türü kapsar; tek profile bağlanmamalı");
+// Karşı kontrol (2026-11-29): büyük avcılar asıl avcı; silver dollarlar main'deki Metynnis argenteus ve Red Hook gibi fırsatçı avcı (karar 0040).
+{
+  const { speciesBehavior: package2Behavior } = require(path.join(projectRoot, "src/data/species-behavior.ts"));
+  for (const id of ["spotted-gar", "shortnose-gar", "asian-arowana"]) assert.equal(speciesCatalog.find((item) => item.id === id)?.predatory, true, `${id} asıl avcı olarak işaretli olmalı`);
+  for (const id of ["plain-silver-dollar", "black-bar-silver-dollar"]) {
+    assert.equal(Boolean(speciesCatalog.find((item) => item.id === id)?.predatory), false, `${id} asıl avcı değil (SF "Much smaller fish may be eaten")`);
+    assert.deepEqual((package2Behavior[id] ?? []).map((record) => record.flag), ["eatsSmallFish"], `${id} kaynaklı fırsatçı avcı kaydı taşımalı`);
+  }
+  assert.equal(speciesForLivestock({ commonName: "Rainbow Stiphodon", category: "fish", quantity: 1 }), undefined, "Rainbow adıyla birden çok Stiphodon türü satılır (SF); tek profile bağlanmamalı");
+}
+
 console.log(`Katalog akışı: ${equipmentCategories.length} ekipman kategorisi, ${livestockCategories.length} canlı sınıfı ve ${careProductCatalog.length} bakım ürünü başarıyla doğrulandı.`);
 
 require("../src/lib/__tests__/engine-identity-checks.ts").assertIdentity119Review().then(() => {
