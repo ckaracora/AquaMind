@@ -69,7 +69,7 @@ Gerekçe:
 
 ## Puan etkisi
 
-- Altın fikstür (1138 vaka): 62 vaka değişti; hiçbirinin puanı, durumu ya da su değeri ölçütü değişmedi. 31 vakada yalnız `marinePh` metnindeki hedef (8–8,2 → 8–8,3), 31 vakada yalnız `marineWater` satırları. Fikstürde 8,2–8,3 arası pH, kalsiyum/magnezyum ölçümü ve 1,017–1,020 arası yalnız balıklı tuzluluk yok.
+- Altın fikstür (1138 vaka; `main`'deki 13 yeni balıktan, PR #106, sonra 1167 vaka ile yeniden ölçüldü, sonuç aynı): 62 vaka değişti; hiçbirinin puanı, durumu ya da su değeri ölçütü değişmedi. 31 vakada yalnız `marinePh` metnindeki hedef (8–8,2 → 8–8,3), 31 vakada yalnız `marineWater` satırları. Fikstürde 8,2–8,3 arası pH, kalsiyum/magnezyum ölçümü ve 1,017–1,020 arası yalnız balıklı tuzluluk yok.
 - Temsilî örnekler (gerçek katalog, iki ocellaris palyaço; omurgasızlıda ek temizlikçi karides; filtre ve ısıtıcı var): yalnız balık pH 8,25 ve 8,3 "Dikkat 74" → "İyi 99"; pH 8,31 "Dikkat 74" kalır; omurgasızlı pH 8,25 "Dikkat 74" → "İyi 99"; omurgasızlı kalsiyum 360 / magnezyum 1200 ve kalsiyum 460 / magnezyum 1400 "İyi 99" → "Dikkat 74"; kalsiyum 420 / magnezyum 1300 "İyi 99" kalır; yalnız balık 1,018 "İyi 99" kalır (etiket "Kabul edilebilir"); yalnız balık KH 6 "İyi 99" kalır.
 
 ## Sonuçlar
