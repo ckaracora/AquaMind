@@ -113,7 +113,9 @@ describe("yalnız balıklı deniz akvaryumunda özgül ağırlık hedefi 1,017�
   const sea = (specificGravity: number, animals = [animal("marineFish")]) => analyze(tank({ type: "saltwater" }), animals, equipped(), reading({ ph: 8.1, specificGravity, kh: 9, nitrate: 8 }));
 
   it("hedef sabitleri: yalnız balıkta üst sınır 1,025; omurgasızlı hedef ve güvenli aralık değişmedi", () => {
-    expect(MARINE_TARGETS.fishOnly.specificGravity).toEqual([1.017, 1.025]);
+    // 1.22.0 (karar 0048): gösterilen hedef 1,020–1,025; 1,017'ye kadar kabul edilebilir, değerlendirme aynı.
+    expect(MARINE_TARGETS.fishOnly.specificGravity).toEqual([1.02, 1.025]);
+    expect(MARINE_TARGETS.fishOnly.specificGravityAcceptableMin).toBe(1.017);
     expect(MARINE_TARGETS.invertebrates.specificGravity).toEqual([1.024, 1.026]);
   });
 
@@ -125,10 +127,10 @@ describe("yalnız balıklı deniz akvaryumunda özgül ağırlık hedefi 1,017�
     }
     for (const value of [1.0251, 1.026]) {
       const result = sea(value);
-      expect(warningOf(result, "marineSpecificGravity")?.params, String(value)).toEqual({ value, min: 1.017, max: 1.025, profile: "fishOnly", direction: "high" });
+      expect(warningOf(result, "marineSpecificGravity")?.params, String(value)).toEqual({ value, min: 1.02, max: 1.025, acceptableMin: 1.017, profile: "fishOnly", direction: "high" });
       expect(result).toMatchObject({ score: 74, status: "warning" });
     }
-    expect(warningOf(sea(1.026), "marineSpecificGravity")?.message).toBe("OATA'nın yalnız balıklı akvaryum hedefi 1,017–1,025; son ölçüm 1,026.");
+    expect(warningOf(sea(1.026), "marineSpecificGravity")?.message).toBe("OATA'nın yalnız balıklı akvaryum hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir); son ölçüm 1,026.");
     // 1.17.0'dan beri (karar 0042) güvenli aralığın bir okuma basamağı dışı (1,016–1,027) sarıdır; sınırlar warnings-1-17.test.ts içinde.
     expect(sea(1.0271)).toMatchObject({ status: "danger" });
     expect(sea(1.0159)).toMatchObject({ status: "danger" });

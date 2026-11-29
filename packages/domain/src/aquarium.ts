@@ -14,6 +14,10 @@ export interface WaterParameters {
   nitrate?: number;
   phosphate?: number;
   iron?: number;
+  /** Kalsiyum (mg/L); yalnız tuzlu su akvaryumunda girilir (motor 1.22.0, karar 0048). */
+  calcium?: number;
+  /** Magnezyum (mg/L); yalnız tuzlu su akvaryumunda girilir (motor 1.22.0, karar 0048). */
+  magnesium?: number;
   specificGravity?: number;
 }
 

@@ -55,13 +55,15 @@ export const pendingStatus: ParameterStatus = { key: "pending", tone: "neutral" 
 /** Türlerin katalog kayıtları yüklenemediğinde sıcaklık ve pH için gösterilen etiket (sayfa ayrıca yeniden deneme sunar). */
 export const unavailableStatus: ParameterStatus = { key: "unavailable", tone: "warning" };
 
-export interface ParameterStatuses { temperature: ParameterStatus; ph: ParameterStatus; nitrate: ParameterStatus; tds: ParameterStatus; specificGravity: ParameterStatus; }
+/** Kalsiyum ve magnezyum (motor 1.22.0, karar 0048) yalnız omurgasızlı deniz akvaryumunda hedefle karşılaştırılır; başka akvaryumda bilgi amaçlıdır. */
+export interface ParameterStatuses { temperature: ParameterStatus; ph: ParameterStatus; nitrate: ParameterStatus; tds: ParameterStatus; specificGravity: ParameterStatus; calcium: ParameterStatus; magnesium: ParameterStatus; }
 
 /** Deniz akvaryumunun hedef satırının etiketi (motorun `assessMarineWater` sonucu; OATA hedefi). */
 export function marineRowStatus(row: MarineRow | undefined): ParameterStatus | undefined {
   if (!row || row.status === "info") return undefined;
   if (row.status === "missing") return { key: "noReading", tone: "neutral" };
-  if (row.status === "ok") return { key: "inTarget", tone: "good" };
+  // 1.22.0 (karar 0048): yalnız balıklı özgül ağırlık 1,017–1,020 "kabul edilebilir"dir.
+  if (row.status === "ok") return row.acceptable ? { key: "acceptable", tone: "good" } : { key: "inTarget", tone: "good" };
   return { key: "outOfTarget", tone: row.status === "danger" ? "danger" : "warning" };
 }
 
@@ -85,6 +87,8 @@ export function parameterStatuses(animals: Livestock[], speciesFor: ((item: Live
     nitrate: nitrate.tone === "danger" || nitrate.key === "invalidReading" ? nitrate : row("nitrate") ?? nitrate,
     tds: informationalStatus(latest?.tds),
     specificGravity: row("specificGravity") ?? informationalStatus(latest?.specificGravity),
+    calcium: row("calcium") ?? informationalStatus(latest?.calcium),
+    magnesium: row("magnesium") ?? informationalStatus(latest?.magnesium),
   };
 }
 

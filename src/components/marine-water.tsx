@@ -7,7 +7,8 @@ import { useI18n } from "@/providers/i18n-provider";
 
 // Sağlık analizindeki "Deniz suyu" bölümü (motor 1.13.0, docs/DECISIONS/0030-deniz-suyu-hedefleri.md; taslak ürün sahibince 2026-10-30'da
 // onaylandı). Hangi hedefin, neden seçildiğini; her değerin hedefini, son ölçümünü ve durumunu yazar. Hedef OATA'nın ev akvaryumu
-// rehberindendir, türe özgü değildir. Değerlendirme motorundur; bu bileşen yalnız gösterir.
+// rehberindendir, türe özgü değildir. Değerlendirme motorundur; bu bileşen yalnız gösterir. Motor 1.22.0 (karar 0048): omurgasızlıda kalsiyum ve
+// magnezyum satırları; yalnız balıklıda KH bilgi satırı ("Bilgi") ve özgül ağırlığın kabul edilebilir alt ucu ("Kabul edilebilir").
 
 const tagTone: Record<MarineRow["status"], string> = {
   ok: "bg-emerald-400/10 text-emerald-300",
@@ -24,16 +25,18 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
   const c = t.health.marine;
   const units: Partial<Record<MarineRow["parameter"], string>> = c.units;
   const unit = (row: MarineRow) => (units[row.parameter] ? ` ${units[row.parameter]}` : "");
+  // Özgül ağırlık her zaman üç ondalıkla yazılır ("1,020"; karar 0048).
+  const number = (row: MarineRow, amount: number) => (row.parameter === "specificGravity" ? fmt.specificGravity(amount) : fmt.measurement(amount));
   const value = (row: MarineRow, amount: number) =>
-    row.parameter === "temperature" ? fmt.temperature(amount) : `${fmt.measurement(amount)}${unit(row)}`;
+    row.parameter === "temperature" ? fmt.temperature(amount) : `${number(row, amount)}${unit(row)}`;
   const target = (row: MarineRow) => {
     if (row.parameter === "temperature") return `${fmt.temperatureNumber(row.min!)}–${fmt.temperature(row.max!)}`;
-    return row.min === undefined ? c.atMost(`${fmt.measurement(row.max!)}${unit(row)}`) : `${fmt.measurement(row.min)}–${fmt.measurement(row.max!)}${unit(row)}`;
+    return row.min === undefined ? c.atMost(`${number(row, row.max!)}${unit(row)}`) : `${number(row, row.min)}–${number(row, row.max!)}${unit(row)}`;
   };
   const tag = (row: MarineRow) => {
-    if (row.status === "ok") return c.status.ok;
+    if (row.status === "ok") return row.acceptable ? c.status.acceptable : c.status.ok;
     if (row.status === "missing") return c.status.missing;
-    if (row.status === "info") return row.parameter === "temperature" ? c.status.temperatureInfo : c.status.speciesDependent;
+    if (row.status === "info") return row.parameter === "temperature" ? c.status.temperatureInfo : row.parameter === "kh" ? c.status.info : c.status.speciesDependent;
     return c.status.outOfTarget(target(row));
   };
   return (
@@ -54,7 +57,7 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
             <dd className="col-span-2 sm:col-span-1 sm:text-right">
               <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold ${tagTone[row.status]}`}>{tag(row)}</span>
               {/* Hedefin dışındaki etiket hedefi zaten yazar; ölçüm yokken de hangi değerin hedeflendiği görünür. */}
-              {row.status !== "warning" && row.status !== "danger" && row.max !== undefined && <span className="ml-2 text-[11px] text-[#71858d]">{row.status === "info" ? c.oataLabel(target(row)) : c.targetLabel(target(row))}</span>}
+              {row.status !== "warning" && row.status !== "danger" && row.max !== undefined && <span className="ml-2 text-[11px] text-[#71858d]">{row.status === "info" ? c.oataLabel(target(row)) : c.targetLabel(target(row))}{row.acceptableMin !== undefined && ` · ${c.acceptableFrom(fmt.specificGravity(row.acceptableMin))}`}</span>}
             </dd>
           </div>
         ))}

@@ -1,8 +1,21 @@
 # AquaMind proje durumu
 
-Son güncelleme: 2026-11-21
+Son güncelleme: 2026-11-29
 
-## Son iş: herkese açık tür sayfaları, 1. paket (B1, 2026-11-21, dal `claude/google-pages-1`, commit edildi, push edilmedi)
+## Son iş: deniz suyu hedefleri 2 (motor 1.22.0, karar 0048, 2026-11-29, dal `claude/recursing-saha-6d1278`, commit edilmedi)
+
+- **Ne:** Burak'ın 2026-11-29 onayıyla (`docs/DECISIONS/0048-deniz-suyu-hedefleri-2.md`; veri dondurması, karar 0039, bu iş için Burak'ın kararıyla açıldı): iki deniz hedefinde pH 8,0–8,3; omurgasızlıda kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L (hedef dışı sarı `marineCalcium` / `marineMagnesium`, canlı riski sınıfı); yalnız balıkta KH 8–12 dKH bilgi; yalnız balıklı tuzluluk hedefi 1,020–1,025 gösterilir, 1,017–1,020 "kabul edilebilir" (uyarı yok, puan aynı). Kaynaklar: OATA mercan, palyaço ve tang kartları, UF/IFAS EDIS 4H433, NOAA NCCOS 165 (`docs/DATA_SOURCES.md`). Motor 1.22.0, kural seti 1.19.0.
+- **Ölçüm kaydı:** isteğe bağlı `calcium` ve `magnesium` (mg/L); göç yok, eski kayıt ve yedekler aynen açılır. Su sayfası bu iki alanı yalnız tuzlu su akvaryumunda gösterir ve girdirir; özet kutusunda kaynaklı hedef satırı. Sağlık sayfasının "Deniz suyu" bölümü yeni satırları gösterir. Metinler TR/EN/ES.
+- **Etki:** altın fikstürde 1138 vakanın 62'si değişti, hiçbirinin puanı ya da hükmü değişmedi (31'inde yalnız pH hedef metni, 31'inde yalnız deniz satırları). Temsilî örneklerde pH 8,25 ve 8,3 "Dikkat 74" → "İyi 99"; hedef dışı kalsiyum/magnezyum "İyi 99" → "Dikkat 74"; yalnız balık 1,018 "İyi 99" kalır. Fikstür yeniden üretildi; kod değişikliğinden ayrı commit'te gidecek (planlandı).
+- **Doğrulama:** `pnpm verify` yeşil (2026-11-29): tip denetimi, katalog akışı, 125 sağlık senaryosu, 86 Vitest dosyasında 1173 test (öncesi 85 dosya, 1164 test), üretim derlemesi, dil paketi sınırı. Yeni sınır testleri `packages/compatibility-engine/test/warnings-1-22.test.ts` (1,017/1,020/1,025/1,026; pH 8,2/8,3/8,31; Ca 379/380/450/451; Mg 1249/1250/1350/1351; KH bilgi).
+- **Kontrol turu 1 (Claude, sıfır bağlam, 2026-11-29):** özgül ağırlık her yerde en az üç ondalıkla yazılıyor ("1,020–1,025"; önce "1,02–1,025"): ekran biçimleyicisinde ve motor metinlerinin biçimleyicisinde yeni `specificGravity` (su sayfası, panel, akvaryum ayrıntısı, "Deniz suyu" bölümü, üç dilde uyarı metinleri), motorun Türkçe metninde de; İngilizce deniz uyarılarında "for a aquarium with invertebrates" yanlışı düzeltildi. Altın fikstür değişmedi (özgül ağırlık uyarısı yok). `pnpm verify` yeşil: 125 sağlık senaryosu, 86 dosyada 1173 test, derleme, dil paketi sınırı.
+- **Açık:** karşı firma (Codex) kontrolü yapılmadı; ekran tarayıcıda görülmedi; Tropic Marin'in düşük KH / yüksek magnezyum yöntemindeki kullanıcı sarı görebilir.
+
+## Birleştirme kaydı: PR #104
+
+- PR #104 (`claude/google-pages-1`, herkese açık tür sayfaları 1. paket, karar 0047) `main` dalına merge commit ile birleşti: `feaf94d`, 2026-11-21T02:25:16Z.
+
+## Önceki iş: herkese açık tür sayfaları, 1. paket (B1, 2026-11-21, dal `claude/google-pages-1`, commit edildi, push edilmedi)
 
 - **Ne:** her tür için sade, derleme anında düz HTML olarak üretilen, herkese açık bilgi sayfası; Google'a kapalı başlar (karar 0047, `docs/DECISIONS/0047-herkese-acik-tur-sayfalari.md`). 30 tatlı su türü × Türkçe, İngilizce, İspanyolca + üç dizin sayfası = 93 sayfa: `/tr/tur/<kimlik>`, `/en/species/<kimlik>`, `/es/especies/<kimlik>`. Her sayfada `noindex` (açma ayarı kapalıyken), tek `canonical`, üç dilin `hreflang` bağlantısı; altta kaynak adları ve bağlantıları küçük yazıyla; "Kendi akvaryumunda dene" canlılar sayfasını tür seçili açar. İçerik yalnız katalogdan (yeni veri yok).
 - **Yerleşim:** uygulama ekranları `src/app/(app)/` altına taşındı (adresler aynı; testlerdeki dosya yolları güncellendi), herkese açık sayfalar `src/app/(public)/<dil>/` altında kendi kök yerleşimleriyle (dil betiği ve sağlayıcı yok). Eşleşmeyen uygulama adresleri kontrol turunda eklenen `(app)/[...notFound]/page.tsx` ile önceki gibi uygulama yerleşimi içinde 404 verir.

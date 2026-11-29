@@ -140,6 +140,8 @@ export const tr = {
     /** Deniz akvaryumu: OATA'nın akvaryum hedefi (türe özgü değil). */
     inTarget: "Hedefte",
     outOfTarget: "Hedefin dışında",
+    /** Deniz akvaryumu: yalnız balıklı özgül ağırlık 1,017–1,020 (motor 1.22.0). */
+    acceptable: "Kabul edilebilir",
     pending: "…",
     unavailable: "Yüklenemedi",
   },
@@ -249,23 +251,29 @@ export const tr = {
       eyebrow: "Deniz suyu",
       title: { fishOnly: "Yalnız balıklı akvaryum hedefi", invertebrates: "Omurgasızlı akvaryum hedefi" },
       reason: { fishOnly: "Akvaryumda deniz omurgasızı kayıtlı değil.", invertebrates: "Akvaryumda deniz omurgasızı (karides, salyangoz, anemon gibi) kayıtlı." },
-      source: "Kaynak: OATA, deniz akvaryumu kurulum rehberi ve deniz balığı bakım kartları (2022).",
-      parameters: { specificGravity: "Özgül ağırlık", ph: "pH", kh: "KH", nitrate: "Nitrat", phosphate: "Fosfat", temperature: "Sıcaklık" },
+      source: "Kaynak: OATA, deniz akvaryumu kurulum rehberi ve mercan bakım kartları (2022) ile deniz balığı bakım kartları; kalsiyum ve magnezyumda ayrıca UF/IFAS (EDIS 4H433, 2023) ve NOAA (NCCOS 165, 2013).",
+      parameters: { specificGravity: "Özgül ağırlık", ph: "pH", kh: "KH", calcium: "Kalsiyum", magnesium: "Magnezyum", nitrate: "Nitrat", phosphate: "Fosfat", temperature: "Sıcaklık" },
       /** Değerin birimi; özgül ağırlık ve pH birimsiz. Sıcaklık kullanıcının birimiyle ayrıca yazılır. */
-      units: { kh: "dKH", nitrate: "mg/L", phosphate: "mg/L" },
+      units: { kh: "dKH", calcium: "mg/L", magnesium: "mg/L", nitrate: "mg/L", phosphate: "mg/L" },
       status: {
         ok: "Hedefte",
         missing: "Ölçüm yok",
         temperatureInfo: "Canlılara göre",
         speciesDependent: "Türe bağlı",
+        /** Yalnız gösterilen, puanı etkilemeyen hedef (yalnız balıklı akvaryumda KH; motor 1.22.0). */
+        info: "Bilgi",
+        /** Yalnız balıklı özgül ağırlık hedefin altında ama kabul edilebilir aralıkta (1,017–1,020; motor 1.22.0). */
+        acceptable: "Kabul edilebilir",
         outOfTarget: (target: string) => `Hedef ${target}`,
       },
       atMost: (value: string) => `en çok ${value}`,
       targetLabel: (value: string) => `Hedef ${value}`,
+      /** Yalnız balıklı özgül ağırlıkta hedefin altındaki kabul edilebilir uç (motor 1.22.0, karar 0048). */
+      acceptableFrom: (value: string) => `${value}'ye kadar kabul edilebilir`,
       /** Yalnız bilgi olarak gösterilen OATA aralığı (sıcaklık; omurgasızlı akvaryumda nitrat ve fosfat). */
       oataLabel: (value: string) => `OATA'nın aralığı ${value}`,
       noReading: "—",
-      note: "Bu hedef türe özgü değildir; deniz akvaryumu için genel hedeftir. Sıcaklık her canlının kendi aralığıyla değerlendirilir. Omurgasızlı akvaryumda nitrat ve fosfatı OATA türe bağlı yazıyor; bu yüzden yalnız bilgi olarak gösterilir.",
+      note: "Bu hedef türe özgü değildir; deniz akvaryumu için genel hedeftir. Sıcaklık her canlının kendi aralığıyla değerlendirilir. Omurgasızlı akvaryumda nitrat ve fosfatı OATA türe bağlı yazıyor; bu yüzden yalnız bilgi olarak gösterilir. Yalnız balıklı akvaryumda KH puanı etkilemez, bilgi olarak gösterilir. Kalsiyum ve magnezyum omurgasızlı akvaryumda değerlendirilir; ölçmediysen puanı etkilemez.",
     },
     overall: { good: "İyi", warning: "Dikkat", danger: "Yüksek risk" },
     loadFailed: "Analiz yüklenemedi.",
@@ -348,6 +356,8 @@ export const tr = {
       nitrate: "NO₃",
       phosphate: "PO₄",
       iron: "Fe",
+      calcium: "Ca",
+      magnesium: "Mg",
       specificGravity: "Özgül ağırlık",
     },
     nitrate: "Nitrat",
@@ -371,7 +381,12 @@ export const tr = {
       nitrate: "Nitrat (NO₃)",
       phosphate: "Fosfat (PO₄)",
       iron: "Demir (Fe)",
+      calcium: "Kalsiyum (Ca)",
+      magnesium: "Magnezyum (Mg)",
     },
+    /** Tuzlu su akvaryumunda su sayfasında kalsiyum ve magnezyum hedefinin satırı (motor 1.22.0, karar 0048). */
+    marineTargets: (calcium: string, magnesium: string) =>
+      `Omurgasızlı deniz akvaryumunda hedef: kalsiyum ${calcium}, magnezyum ${magnesium}. Kaynak: OATA, UF/IFAS, NOAA. Ayrıntı sağlık analizinin "Deniz suyu" bölümünde.`,
   },
   maintenance: {
     eyebrow: "Rutinler",

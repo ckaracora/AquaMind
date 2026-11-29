@@ -60,8 +60,10 @@ const codes = (result: HealthAnalysis) => result.warnings.map((warning) => warni
 const warningOf = (result: HealthAnalysis, code: string) => result.warnings.find((warning) => warning.code === code);
 
 describe("sürüm (karar 0046)", () => {
-  it("motor 1.21.0, kural seti 1.18.0", () => {
-    expect([ENGINE_VERSION, RULESET_VERSION]).toEqual(["1.21.0", "1.18.0"]);
+  it("motor en az 1.21.0, kural seti en az 1.18.0", () => {
+    const atLeast = (version: string, minimum: string) => version.localeCompare(minimum, undefined, { numeric: true }) >= 0;
+    expect(atLeast(ENGINE_VERSION, "1.21.0")).toBe(true);
+    expect(atLeast(RULESET_VERSION, "1.18.0")).toBe(true);
   });
   it("iki yeni sarı kod canlı riski sınıfında", () => {
     for (const code of ["conspecificSmallGroup", "spaceTotal"]) expect(LIVESTOCK_RISK_WARNING_CODES.has(code), code).toBe(true);

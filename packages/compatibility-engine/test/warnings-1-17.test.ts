@@ -81,7 +81,8 @@ describe("özgül ağırlığın kesin tehlike sınırları (karar 0042)", () =>
   it("sabitler: yalnız balıkta 1,016–1,027, omurgasızlıda 1,017–1,027; hedefler ve güvenli aralık değişmedi", () => {
     expect(MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS).toEqual({ fishOnly: [1.016, 1.027], invertebrates: [1.017, 1.027] });
     expect(MARINE_SPECIFIC_GRAVITY_SAFE).toEqual([1.017, 1.026]);
-    expect(MARINE_TARGETS.fishOnly.specificGravity).toEqual([1.017, 1.025]);
+    expect(MARINE_TARGETS.fishOnly.specificGravity).toEqual([1.02, 1.025]);
+    expect(MARINE_TARGETS.fishOnly.specificGravityAcceptableMin).toBe(1.017);
     expect(MARINE_TARGETS.invertebrates.specificGravity).toEqual([1.024, 1.026]);
   });
 
@@ -138,8 +139,8 @@ describe("yalnız balıklı deniz akvaryumu: 1,016 ve 1,027 'dikkat' (karar 0042
     expectBand(result, "1.016");
     expect(warningOf(result, "marineSpecificGravity")).toMatchObject({
       title: "Özgül ağırlık hedefin dışında",
-      message: "OATA'nın yalnız balıklı akvaryum hedefi 1,017–1,025; son ölçüm 1,016.",
-      params: { value: 1.016, min: 1.017, max: 1.025, profile: "fishOnly", direction: "low" },
+      message: "OATA'nın yalnız balıklı akvaryum hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir); son ölçüm 1,016.",
+      params: { value: 1.016, min: 1.02, max: 1.025, acceptableMin: 1.017, profile: "fishOnly", direction: "low" },
     });
   });
 
@@ -147,8 +148,8 @@ describe("yalnız balıklı deniz akvaryumu: 1,016 ve 1,027 'dikkat' (karar 0042
     const result = sea(1.027);
     expectBand(result, "1.027");
     expect(warningOf(result, "marineSpecificGravity")).toMatchObject({
-      message: "OATA'nın yalnız balıklı akvaryum hedefi 1,017–1,025; son ölçüm 1,027.",
-      params: { value: 1.027, min: 1.017, max: 1.025, profile: "fishOnly", direction: "high" },
+      message: "OATA'nın yalnız balıklı akvaryum hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir); son ölçüm 1,027.",
+      params: { value: 1.027, min: 1.02, max: 1.025, acceptableMin: 1.017, profile: "fishOnly", direction: "high" },
     });
   });
 
@@ -160,7 +161,7 @@ describe("yalnız balıklı deniz akvaryumu: 1,016 ve 1,027 'dikkat' (karar 0042
     for (const value of [1.0159, 1.0271, 1.015, 1.01, 1.028, 1.03]) expectDanger(sea(value), String(value));
     expect(warningOf(sea(1.015), "marineSpecificGravityDanger")).toMatchObject({
       level: "danger", title: "Özgül ağırlık güvenli aralığın dışında", message: DANGER_MESSAGE("1,015"),
-      params: { value: 1.015, min: 1.017, max: 1.025, profile: "fishOnly", direction: "low" },
+      params: { value: 1.015, min: 1.02, max: 1.025, acceptableMin: 1.017, profile: "fishOnly", direction: "low" },
     });
     expect(warningOf(sea(1.028), "marineSpecificGravityDanger")?.message).toBe(DANGER_MESSAGE("1,028"));
   });

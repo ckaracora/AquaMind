@@ -48,6 +48,8 @@ const probe: EngineTextFormat = {
   number: (value) => mark(value, 0, 0.05),
   cycles: (value) => mark(value, 0.05, 0.05),
   measurement: (value, digits = 3) => mark(value, 0.5 * 10 ** -digits, 0.5 * 10 ** -digits),
+  // Özgül ağırlık (1.22.0, karar 0048): motor dört ondalığa kadar, dil dosyası en az üç ondalıkla yazar.
+  specificGravity: (value) => mark(value, 0.00005, 0.0005),
   volume: (liters) => `${mark(liters, 0, 0.05)} L`,
   length: (cm) => `${mark(cm, 0.05, 0.05)} cm`,
   temperature: (celsius) => `${mark(celsius, 0.005, 0.005)} °C`,
@@ -234,6 +236,8 @@ const scenarios: Array<[string, HealthAnalysis]> = [
   ["canlısız akvaryumda yalnız nitrit", analyze(tank(), [], [], reading({ ammonia: 0, nitrite: 0.1 }))],
   // Motor 1.17.0 (karar 0042): güvenli aralığın bir okuma basamağı dışı sarı; yalnız balıkta alt uç (yön "low"), omurgasızlıda üst uç.
   ["deniz: yalnız balık, sınır bandında düşük tuzluluk", analyze(tank({ type: "saltwater" }), [animal("marine")], [], reading({ specificGravity: 1.016, ph: 8.1, nitrate: 10, temperature: 25 }))],
+  // Motor 1.22.0 (karar 0048): omurgasızlıda kalsiyum ve magnezyum hedefin dışında.
+  ["deniz: omurgasızlı, kalsiyum ve magnezyum hedefin dışında", analyze(tank({ type: "saltwater" }), [animal("marine"), animal("snail", "snail")], [], reading({ specificGravity: 1.025, ph: 8.1, kh: 9, calcium: 360, magnesium: 1400, temperature: 25 }))],
   ["deniz: omurgasızlı, sınır bandında yüksek tuzluluk", analyze(tank({ type: "saltwater" }), [animal("marine"), animal("snail", "snail")], [], reading({ specificGravity: 1.027, ph: 8.1, kh: 9, temperature: 25 }))],
   // Motor 1.18.0 (karar 0043): net hacim gerekenin yarısından küçük; kaynağın uzunluğu olan (akvaryum daha kısa) ve olmayan tür.
   ["gerekenin yarısından küçük akvaryum, uzunluk da kısa", analyze(tank({ lengthCm: 40, netVolumeLiters: 15 }), [animal("plain", "fish", 2)], [])],
@@ -278,7 +282,8 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
     // `filterNotRecorded` ve `heaterNotRecorded` geldi. 1.16.0 (karar 0041): `cycleIncomplete`. 1.18.0 (karar 0043): `spaceTooSmall`.
     // 1.19.0 (karar 0044): `conspecificPair` ve `incompatibleGroup` (uyarı), `incompatibleGroup` (ölçüt).
     // 1.21.0 (karar 0046): `conspecificSmallGroup` ve `spaceTotal` (uyarı), `spaceTotal` (ölçüt).
-    expect(sourceWarningCodes.size).toBe(66);
+    // 1.22.0 (karar 0048): `marineCalcium` ve `marineMagnesium`.
+    expect(sourceWarningCodes.size).toBe(68);
     expect(sourceDetailCodes.size).toBe(41);
     expect(new Set(Object.keys(tr.warnings))).toEqual(sourceWarningCodes);
     expect(new Set(Object.keys(tr.metricDetails))).toEqual(sourceDetailCodes);
@@ -418,6 +423,16 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
     // Tam cümle (Türkçe); güvenli aralık sabitten.
     const full = warningOf(analyze(tank({ type: "saltwater" }), fishOnly(), [], reading({ specificGravity: 1.0159, ph: 8.1, temperature: 25 })), danger);
     expect(engineWarningText(tr, liters, full).message).toBe("Son ölçüm 1,0159. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (1,017–1,026). Tuzluluğu yavaşça hedefe getirin.");
+    // 1.22.0 (karar 0048): özgül ağırlık sondaki sıfırı atmadan üç ondalıkla yazılır ("1,020", "1,02" değil); üç dilde.
+    const high = warningOf(analyze(tank({ type: "saltwater" }), fishOnly(), [], reading({ specificGravity: 1.026, ph: 8.1, temperature: 25 })), band);
+    expect(formats.map(([messages, format]) => engineWarningText(messages, format, high).message)).toEqual([
+      "OATA'nın yalnız balıklı akvaryum hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir); son ölçüm 1,026.",
+      "OATA's target for a fish-only aquarium is 1.020–1.025 (acceptable down to 1.017); latest reading 1.026.",
+      "El objetivo de OATA para un acuario solo con peces es 1.020–1.025 (aceptable hasta 1.017); última medición: 1.026.",
+    ]);
+    const thirty = warningOf(analyze(tank({ type: "saltwater" }), fishOnly(), [], reading({ specificGravity: 1.03, ph: 8.1, temperature: 25 })), danger);
+    expect(engineWarningText(tr, liters, thirty).message).toMatch(/^Son ölçüm 1,030\. /);
+    expect(thirty.message).toMatch(/^Son ölçüm 1,030\. /);
     // Aşılan sınır: hedef ve yöne göre; bilinmeyen hedefte yok (yazım eskisi gibi).
     expect([
       marineSpecificGravityDangerBound("fishOnly", "low"), marineSpecificGravityDangerBound("fishOnly", "high"),
@@ -559,6 +574,7 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
         number: (value) => note("number", value),
         cycles: (value) => note("cycles", value),
         measurement: (value, digits = 3) => note(`measurement(${digits})`, value),
+        specificGravity: (value) => note("specificGravity", value),
         volume: (value) => note("volume", value),
         length: (value) => note("length", value),
         temperature: (value) => note("temperature", value),
@@ -621,11 +637,13 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
       "uyarı filterTooSmallMixed": "volume:volume volume:liters",
       "uyarı groupLow": "number:count number:min",
       "uyarı heaterMissing": "temperature:min",
+      "uyarı marineCalcium": "measurement(3):min measurement(3):max measurement(2):value",
       "uyarı marineKh": "measurement(3):min measurement(3):max measurement(2):value",
+      "uyarı marineMagnesium": "measurement(3):min measurement(3):max measurement(2):value",
       "uyarı marineNitrate": "measurement(3):max measurement(2):value",
       "uyarı marinePh": "measurement(3):min measurement(3):max measurement(2):value",
-      "uyarı marineSpecificGravity": "measurement(3):min measurement(3):max measurement(3):value",
-      "uyarı marineSpecificGravityDanger": "measurement(3):value measurement(3):sabit measurement(3):sabit",
+      "uyarı marineSpecificGravity": "specificGravity:min specificGravity:max specificGravity:acceptableMin specificGravity:value | specificGravity:min specificGravity:max specificGravity:value",
+      "uyarı marineSpecificGravityDanger": "specificGravity:value specificGravity:sabit specificGravity:sabit",
       "uyarı missingCapacity": "number:remaining",
       "uyarı nitrateHigh": "measurement(3):value measurement(3):sabit",
       "uyarı nitrateTooHigh": "measurement(3):value measurement(3):sabit measurement(3):sabit",
