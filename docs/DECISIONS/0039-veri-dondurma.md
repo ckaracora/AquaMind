@@ -19,6 +19,7 @@
 1. **2026-11-03** (karar 0036, 3. madde): veri testi ve düzeltmeden sonra veri dondurulur. Sözü: "en sona artık veri çekmeyeceğiz".
 2. **2026-11-04** (karar 0036, 3. madde; karar 0020, "Durum"): 3 aylık bilgi yenilemesi yayına kadar ertelendi. Tasarım ve uygulama aşamalarında veri çekilmez; ilk tur uygulama mağazaya çıktıktan sonra yapılır.
 3. **2026-11-11** (sohbet yanıtı): "Önce Chrome oturumu, sonra dondur". Chrome oturumu aynı gün yapıldı (`docs/CATALOG_LOG.md` → "2026-11-11 Ürün sahibiyle Chrome oturumu …"). Açılmayan sayfalar için kararı: "Atla, oturumu bitir" (aynı bölüm, "Açılamayanlar ve atlananlar").
+4. **2026-11-29** (sohbet yanıtı, 2. maddeye göre açık istek): Canberk'in birleşmemiş dalının (`origin/codex/catalog-main-integration`) ön incelemesinden sonra sağlık hesabına giren Dophin, Sera ve Tropical cihazları için "bunları ekle". Dondurma bu paket için açıldı; kaynak kuralları aynen uygulandı, her değer üreticinin sayfasında ya da kılavuzunda yeniden okundu, daldan değer alınmadı. 45 yeni ekipman (`docs/CATALOG_LOG.md` → "2026-11-29 Canberk'in dalından paket 1"). Dalın öbür kayıtları (canlılar, bakım ürünleri, Xinyou, ışıklar, yedek parçalar) bu isteğin dışında kalır.
 
 ## Karar: ne donduruldu
 

@@ -4015,6 +4015,39 @@ for (const [id, sourceUrl, flow, power, minL, maxL, oldSources] of packageAEquip
 }
 assert.match(equipmentCatalog.find((entry) => entry.id === "sobo-wp-4001")?.specifications ?? "", /saat birimi olmadan yazdığı için debi kullanılmaz/, "Sobo WP-4001 distribütörün birimsiz debisini kullanmamalı ve nedenini söylemeli");
 assert.equal(equipmentCatalog.find((entry) => entry.id === "dophin-980f")?.adjustableFlow, true, "Dophin 980F'in hava ayarı (Malawi İzmir) korunmalı");
+// 2026-11-29 paket 1 (Canberk'in dalından sağlık hesabına giren Dophin, Sera ve Tropical cihazları; ürün sahibinin isteği, karar 0039 madde 2;
+// docs/CATALOG_LOG.md aynı günün bölümü). Her değer üreticinin sayfasında ya da kılavuzunda okundu: [kimlik, debi, güç, en az L, en çok L].
+// Daldan alınmayan değerler: 970F'in hacmi (180 L / 73 gal çelişkili), FC-602'nin debisi (170~200 L/saat aralık), CO₂ dış filtrelerinin gücü
+// (iki değer), IF 400 + UV'nin toplam gücü (kılavuz yalnız pompa 12 W ve lamba 5 W yazıyor), Tropical sünger filtrelerinin çoğunun hacmi.
+const package1Equipment = [
+  ["dophin-950f", 470, 7, undefined, 90], ["dophin-960f", 1030, 16, undefined, 180], ["dophin-970f", 1500, 24.8, undefined, undefined],
+  ["dophin-fb2000f", 400, 5, undefined, 80], ["dophin-f-800", 360, 5.3, undefined, 80], ["dophin-f-1200", 500, 5.8, undefined, 120], ["dophin-f-2000", 800, 16, undefined, 160],
+  ["dophin-fc-601", 670, 6.3, undefined, 130], ["dophin-fc-602", undefined, 3, undefined, 30], ["dophin-fc-603", 280, 4.2, undefined, 55], ["dophin-fc-604", 380, 5, undefined, 75], ["dophin-fc-700", 180, 3, undefined, 35],
+  ["dophin-cf2500", 750, 9.3, undefined, undefined], ["dophin-cf2500-uv", 750, 20.8, undefined, undefined], ["dophin-cf2600", 850, 9.3, undefined, undefined], ["dophin-cf2600-uv", 850, 20.8, undefined, undefined],
+  ["dophin-cf2700", 1200, 13.2, undefined, undefined], ["dophin-cf2700-uv", 1200, 25.5, undefined, undefined], ["dophin-cf2800", 1400, 17, undefined, undefined], ["dophin-cf2800-uv", 1400, 29.3, undefined, undefined],
+  ["dophin-cf-11008", 950, undefined, 120, 200], ["dophin-cf-11308", 1200, undefined, 140, 230], ["dophin-cf-11508", 1450, undefined, 160, 260],
+  ["dophin-cf-12008", 750, undefined, 100, 160], ["dophin-cf-12308", 1000, undefined, 120, 200], ["dophin-cf-12508", 1250, undefined, 140, 230],
+  ["dophin-bp189", 96, 5, 30, 120], ["dophin-bp188", 120, 6.1, 120, 230], ["dophin-bp1", 24, 1.9, 30, 60], ["dophin-ap1600", 100, 1.8, undefined, undefined],
+  ["dophin-ap1500", 36, 1.9, 30, 60], ["dophin-ap1301", 96, 1.8, 40, 80], ["dophin-ap1501", 120, 1.8, 40, 80], ["dophin-ap1502", 144, 2, 120, 200],
+  ["dophin-mf-924", undefined, 25, 5, 25], ["dophin-ah-1011", undefined, 50, 50, 100], ["dophin-ah-1000-10", undefined, 10, undefined, 15], ["dophin-ah-1001-25", undefined, 25, undefined, 30],
+  ["sera-uvc-xtreme-800", 840, 24, 100, 800], ["sera-uvc-xtreme-1200", 1220, 34, 200, 1200], ["sera-bioactive-if-400-uv", 750, undefined, undefined, 400],
+  ["sera-internal-filter-f400-adjustable", 400, 4, undefined, undefined], ["sera-internal-filter-f700-adjustable", 700, 5, undefined, undefined], ["sera-internal-filter-f1200-adjustable", 1200, 15, undefined, undefined],
+  ["tropical-cristal-standard-60", undefined, undefined, undefined, 60],
+];
+assert.equal(new Set(package1Equipment.map(([id]) => id)).size, 45, "Paket 1 45 ayrı kayıt taşımalı");
+assert.deepEqual(["dophin-", "sera-", "tropical-"].map((prefix) => package1Equipment.filter(([id]) => id.startsWith(prefix)).length), [38, 6, 1], "Paket 1: Dophin 38, Sera 6, Tropical 1 kayıt");
+for (const [id, flow, power, minL, maxL] of package1Equipment) {
+  const item = equipmentCatalog.find((entry) => entry.id === id);
+  assert.deepEqual([item?.ratedFlowLph, item?.powerW, item?.recommendedMinL, item?.recommendedMaxL, item?.verifiedAt, item?.capacityDataNote],
+    [flow, power, minL, maxL, "2026-11-29", undefined], `${id} paket 1'de üreticiden okunan değerleri taşımalı`);
+  assert(/^https:\/\/(www\.qimeigroup\.com|www\.sera\.de|tropical\.pl)\//.test(item.sourceUrl), `${id} üreticinin sayfasına bağlanmalı`);
+  assert(!withdrawnEquipmentIds.has(id) && !shopVerified(item), `${id} karar 0019 listelerinde olmamalı`);
+}
+assert.equal(equipmentCatalog.find((entry) => entry.id === "dophin-ah-1002-10"), undefined, "Dophin AH-1002 alınmadı: üretici sabit sıcaklık kontrolü olmadığını yazıyor, motor bunu ayırt etmiyor");
+assert.equal(equipmentCatalog.find((entry) => entry.id === "tropical-cristal-standard-60")?.requiresAirPump, true, "Tropical Cristal Standard hava motoruyla çalışır");
+for (const id of ["sera-uvc-xtreme-800", "sera-uvc-xtreme-1200", "sera-bioactive-if-400-uv"]) {
+  assert.equal(equipmentCatalog.find((entry) => entry.id === id)?.integratedUvcW, 5, `${id} 5 W UV-C lamba taşımalı`);
+}
 for (const model of ["T8-LY", "T8-YW", "T8-JL", "T8-BS", "T12-LY", "T12-JL", "SZ-40D", "SZ-50D", "SZ-60D", "X1", "X3", "X5", "D3", "D5", "D7"]) {
   assert.equal(jenecaProfiles.find((entry) => entry.model === model)?.category, "lighting", `Jeneca ${model} resmî aydınlatma portföyünde bulunmalı`);
 }
