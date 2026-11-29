@@ -23,33 +23,33 @@ Katalogların her bilgisinin yüzde kaçının dolu olduğu ve kaynağının tü
 ## Güncel durum
 
 <!-- kapsam:başla -->
-Ölçüm tarihi: 2026-11-16
+Ölçüm tarihi: 2026-11-29
 
-### Canlılar (471 kayıt)
-
-| Bilgi | Dolu | Oran |
-|---|---|---|
-| Kendi kaynak sayfası var (otomatik bağlantı değil) | 471/471 | %100 |
-| Yalnız otomatik kaynak bağlantısı | 0/471 | %0 |
-| Tatlı su: kabul edilen bakım kaynağına hiç bağlantısı yok | 9/434 | %2,1 |
-| En az hacim: ikinci kademe (birkaç hobi kaynağı) | 0/471 | %0 |
-| En az tank uzunluğu | 431/471 | %91,5 |
-| En az tank uzunluğu: ikinci kademe (birkaç hobi kaynağı) | 0/471 | %0 |
-| Akıntı | 404/471 | %85,8 |
-| Davranış ya da bakım notu | 367/471 | %77,9 |
-| Eş ad ya da satış adı | 423/471 | %89,8 |
-| Son 92 günde doğrulanmış | 471/471 | %100 |
-
-### Ekipman (3646 kayıt)
+### Canlılar (484 kayıt)
 
 | Bilgi | Dolu | Oran |
 |---|---|---|
-| Kaynak sayfası | 3646/3646 | %100 |
-| Doğrulanmamışlar listesinde değil | 3525/3646 | %96,7 |
-| Hesap değeri (filtre, ısıtıcı, hava motoru) | 1222/1354 | %90,3 |
-| Güç (W) | 1803/3646 | %49,5 |
-| Önerilen hacim | 760/3646 | %20,8 |
-| Son 92 günde doğrulanmış | 3646/3646 | %100 |
+| Kendi kaynak sayfası var (otomatik bağlantı değil) | 484/484 | %100 |
+| Yalnız otomatik kaynak bağlantısı | 0/484 | %0 |
+| Tatlı su: kabul edilen bakım kaynağına hiç bağlantısı yok | 9/446 | %2 |
+| En az hacim: ikinci kademe (birkaç hobi kaynağı) | 0/484 | %0 |
+| En az tank uzunluğu | 442/484 | %91,3 |
+| En az tank uzunluğu: ikinci kademe (birkaç hobi kaynağı) | 0/484 | %0 |
+| Akıntı | 409/484 | %84,5 |
+| Davranış ya da bakım notu | 380/484 | %78,5 |
+| Eş ad ya da satış adı | 433/484 | %89,5 |
+| Son 92 günde doğrulanmış | 472/484 | %97,5 |
+
+### Ekipman (3691 kayıt)
+
+| Bilgi | Dolu | Oran |
+|---|---|---|
+| Kaynak sayfası | 3691/3691 | %100 |
+| Doğrulanmamışlar listesinde değil | 3570/3691 | %96,7 |
+| Hesap değeri (filtre, ısıtıcı, hava motoru) | 1267/1399 | %90,6 |
+| Güç (W) | 1840/3691 | %49,9 |
+| Önerilen hacim | 792/3691 | %21,5 |
+| Son 92 günde doğrulanmış | 3184/3691 | %86,3 |
 
 ### Bakım ürünleri (1893 kayıt)
 
@@ -57,7 +57,7 @@ Katalogların her bilgisinin yüzde kaçının dolu olduğu ve kaynağının tü
 |---|---|---|
 | Kaynak sayfası | 1893/1893 | %100 |
 | Hacim (tank, set, teraryum) | 126/147 | %85,7 |
-| Son 92 günde doğrulanmış | 1893/1893 | %100 |
+| Son 92 günde doğrulanmış | 1726/1893 | %91,2 |
 
 ### Bitkiler (152 kayıt)
 
@@ -84,6 +84,8 @@ Katalogların her bilgisinin yüzde kaçının dolu olduğu ve kaynağının tü
 
 ## Geçmiş
 
+- 2026-11-29 (Canberk'in dalından paket 2; ürün sahibinin isteği, karar 0039 2. madde): 13 yeni balık, değerleri kabul edilen kaynaklarda yeniden okundu (`docs/CATALOG_LOG.md`, "2026-11-29 Canberk'in dalından paket 2"). Canlılar 471 → 484 kayıt: tatlı su kayıtları 434 → 446 (kabul edilen bakım kaynağına bağlantısı olmayan 9, %2,1 → %2), en az tank uzunluğu %91,5 → %91,3 (431 → 442; iki yeni kayıtta kaynak uzunluk vermiyor, not yazılı), akıntı %85,8 → %84,5 (404 → 409; akıntıyı açıkça yazmayan kaynaklarda alan boş), davranış ya da bakım notu %77,9 → %78,5 (367 → 380), eş ad ya da satış adı %89,8 → %89,5 (423 → 433). Ekipman, bakım ürünleri ve bitkiler değişmedi.
+- 2026-11-29 (Canberk'in dalından paket 1; ürün sahibinin isteği "bunları ekle", karar 0039 2. madde): sağlık hesabına giren 45 yeni ekipman (Dophin 38, Sera 6, Tropical 1); her değer üreticinin sayfasında ya da kılavuzunda okundu (`docs/CATALOG_LOG.md`, "2026-11-29 Canberk'in dalından paket 1"). Ekipman 3646 → 3691 kayıt: doğrulanmamışlar listesinde değil %96,7 (3525 → 3570), hesap değeri %90,3 → %90,6 (1222/1354 → 1267/1399), güç %49,5 → %49,9 (1803 → 1840), önerilen hacim %20,8 → %21,5 (760 → 792). Canlılar, bakım ürünleri ve bitkilerin değer satırları değişmedi. Ölçüm tarihi 2026-11-29 (önceki 2026-11-16): "son 92 günde doğrulanmış" satırları bu yüzden düştü (canlı %97,5, ekipman %86,3, bakım %91,2; bitki %100); bu, eski kayıtların yaşlanmasıdır, bu paketin değişikliği değildir.
 - 2026-11-16 (tarih yenileme 2, C bandı; ürün sahibinin isteği "tamam yap"): C bandında (doğrulama 2026-09-02..09-15) Aquael, Creaqua, OrionLED, Atakan, Betta Marketim, Oase, Jeneca ve JBL kayıtları kaynağa karşı yeniden okundu; 361 ekipman ve 387 bakım ürününün doğrulama tarihi okuma gününe (2026-11-16) geçti (`src/data/catalog-reverified.ts`), 19 kaydın kaynak adresi modelin kendi sayfasına taşındı, değer ve metin düzeltmeleri yapıldı (`docs/CATALOG_LOG.md`, "2026-11-16 Tarih yenileme 2, C bandı"). Kapsam oranları değişmedi (hesap değeri %90,3, güç %49,5, önerilen hacim %20,8; canlı düzeltmeleri dolu alanların değeridir). Ölçüm tarihi 2026-11-16; "son 92 günde doğrulanmış" satırları %100. Güncellik ileriye ölçüldü: 2026-11-18 ve 2026-12-01 değişmedi (C bandının 92 günü 2026-12-04'ten sonra doluyor); 2026-12-18'de ekipman %63,5 → %73,4 (2315 → 2676), bakım %67,7 → %88,2 (1282 → 1669), canlı %93,8 (442, değişmedi).
 - 2026-11-15 (tarih yenileme 1; ürün sahibinin isteği "devam et"): A ve B bantlarında 2.527 kayıt kaynağa karşı yeniden okundu; 1.296 ekipman ve 439 bakım ürününün doğrulama tarihi okuma gününe (2026-11-15) geçti (`src/data/catalog-reverified.ts`), 322 kaydın kaynak adresi modelin kendi sayfasına taşındı, değer ve metin düzeltmeleri yapıldı (`docs/CATALOG_LOG.md`, "2026-11-15 Tarih yenileme 1" ve "2" bölümleri). Ekipman: hesap değeri %90,6 → %90,3 (1227 → 1222/1354; karar 0019 ile çekilen debi ve güçler, Resun KING değerleri), güç %49,3 → %49,5 (1796 → 1803), önerilen hacim %20,7 → %20,8 (755 → 760). Canlılar, bakım ürünleri ve bitkilerin oranları değişmedi (canlı düzeltmeleri dolu alanların değeridir). Ölçüm tarihi 2026-11-15; "son 92 günde doğrulanmış" satırları %100. Güncellik ileriye ölçüldü: 2026-11-18'de ekipman %82,4 → %96,9 (3003 → 3532), bakım %76,4 → %92,7 (1446 → 1755), canlı %98,5 (464, değişmedi); 2026-12-01'de ekipman %47,8 → %83,4 (1743 → 3039), bakım %68 → %91,2 (1287 → 1726), canlı %96,4 (454, değişmedi).
 - 2026-11-15 (veri sprinti tur 3; ürün sahibinin açık isteği ve ikinci kademe kararı, karar 0045): 35 bitkiye birkaç hobi kaynağının ortak sıcaklık ya da pH değeri yazıldı (Flowgrow, B-Aqua, 2Hr Aquarist; `docs/CATALOG_LOG.md`, "2026-11-14 İkinci kademe değerler"). Bitkiler 152 kayıt: sıcaklık %53,9 → %73,7 (82 → 112; 82 kabul edilen kaynak + 30 ikinci kademe), pH %52 → %74,3 (79 → 113; 79 + 34), bütün değerler dolu %24,3 → %31,6 (37 → 48). Kabul edilen kaynaktan gelen sıcaklık ve pH değişmedi. Canlılara dört yeni satır eklendi: en az hacim ve en az tank uzunluğu için ikinci kademe (ikisi de 0: hiçbir alanda üç bağımsız hobi kaynağı çıkmadı) ve "Tatlı su: kabul edilen bakım kaynağına hiç bağlantısı yok" (9/434; Fishkeeper ve ScotCat de kabul edilen kaynak sayıldı, önceki dar ölçüm onları saymıyordu ve 27 buluyordu). Canlıların öbür satırları, ekipman ve bakım ürünleri değişmedi. Ölçüm tarihi 2026-11-15. Davranış kayıtları (tur 3 A'da 49 kabul edilen kaynaklı, tur 3 B'de 6 ikinci kademe kayıt) bu tabloda ölçülmüyor.
