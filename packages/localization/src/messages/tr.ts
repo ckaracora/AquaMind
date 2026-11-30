@@ -767,6 +767,16 @@ export const tr = {
       flowNote: "Debi üreticinin değeridir; filtre malzemesiyle gerçek akış genelde daha düşüktür. Sağlık hesabı bu yüzden debinin %65'ini kullanır.",
     },
     valueDialogHelp: "Cihazın üzerindeki değeri gir. Alanı boş bırakıp kaydedersen değer silinir.",
+    /** Harici termostat işareti (docs/DECISIONS/0051-harici-termostata-bagli-secenegi.md): kullanıcının beyanıdır, doğrulanmaz. */
+    externalThermostat: {
+      title: "Harici termostat",
+      label: "Harici termostata bağlı",
+      help: "Cihaz harici bir termostata bağlıysa işaretle; bu cihazın sabit sıcaklık kontrolü uyarısı kalkar. Bu senin beyanındır, doğrulanmaz.",
+      yours: "Senin beyanın: harici termostata bağlı",
+      notMarked: "İşaretli değil. Cihaz harici bir termostata bağlıysa işaretle.",
+      dialogHelp: "Kaydettiğinde sağlık analizine yansır; işareti istediğin zaman kaldırabilirsin.",
+      change: "Değiştir",
+    },
     form: {
       title: "Ekipman ekle",
       helpManual: "Listede olmayan cihazını marka ve modeliyle kaydet.",

@@ -209,7 +209,7 @@ export const trEngine = {
       title: fixed("Isıtıcıda sabit sıcaklık kontrolü yok"),
       message: (p) => {
         const many = num(p, "count") > 1;
-        return `${nameList(list(p, "names"))}: ${list(p, "names").length > 1 ? "üreticileri" : "üreticisi"} ${many ? "bu cihazlarda" : "bu cihazda"} sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. ${flag(p, "alone") ? `Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.` : `Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da çıkarın.`}`;
+        return `${nameList(list(p, "names"))}: ${list(p, "names").length > 1 ? "üreticileri" : "üreticisi"} ${many ? "bu cihazlarda" : "bu cihazda"} sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. ${flag(p, "alone") ? `Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.` : `Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da çıkarın.`} Bağlıysa bunu Ekipmanlar sayfasında işaretleyin.`;
       },
     },
     heaterMismatch: {

@@ -127,6 +127,7 @@ export const equipmentSchema = z.object({
   catalogId: z.string().optional(),
   userRatedFlowLph: z.number().optional(),
   userPowerW: z.number().optional(),
+  externalThermostatConnected: z.boolean().optional(),
 });
 
 // Tip ve şema eşdeğerlik denetimleri: her şemanın çıktısı ilgili tipe, tip de

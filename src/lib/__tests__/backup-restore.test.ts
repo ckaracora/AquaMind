@@ -114,6 +114,20 @@ describe("yedek dosyası okunur ve doğrulanır, depoya yazılmaz", () => {
     }
   });
 
+  it("1.24.0 (karar 0051): harici termostat işareti dışa aktarma ve geri yüklemede korunur; eski yedekte eklenmez, yanlış türü reddedilir", () => {
+    const heater = { id: "e-a", aquariumId: "aq-a", category: "heater" as const, catalogId: "dophin-ah-1002-10", installedAt: "2026-11-30" };
+    for (const item of [{ ...heater, externalThermostatConnected: true }, heater]) {
+      const exported = buildLocalExport({ ...backupSnapshot, equipment: [item] }, preferences);
+      expect(restoreFromBackup(parsedPayload(JSON.stringify(exported)).payload)).toEqual({ status: "completed" });
+      expect(storage.json(STORAGE_KEYS.equipment)).toEqual([item]);
+    }
+    for (const value of ["true", 1, null]) {
+      const broken = JSON.parse(JSON.stringify(buildLocalExport({ ...backupSnapshot, equipment: [heater] }, preferences)));
+      broken[STORAGE_KEYS.equipment][0].externalThermostatConnected = value;
+      expect(parseBackup(JSON.stringify(broken))).toEqual({ ok: false, reason: "invalid" });
+    }
+  });
+
   it("JSON olmayan, AquaMind yedeği olmayan, daha yeni ve bozuk kayıtlı dosyayı ayrı nedenlerle reddeder", () => {
     expect(parseBackup("{bozuk")).toEqual({ ok: false, reason: "not-json" });
     expect(parseBackup(JSON.stringify([1, 2]))).toEqual({ ok: false, reason: "not-backup" });

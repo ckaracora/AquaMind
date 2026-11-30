@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Aquarium, Equipment, Livestock, WaterParameters } from "@aquamind/domain";
 import { createAnalyzer, MARINE_NITRATE_LIMIT, MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS, MARINE_SPECIFIC_GRAVITY_SAFE, NITRATE_ABOVE_TAP_LIMIT, TAP_WATER_NITRATE_LIMIT, type EquipmentProfileInput, type HealthAnalysis, type KnowledgeResolver, type SpeciesProfileInput } from "@aquamind/compatibility-engine";
-import { createDisplayFormat, loadLocaleBundle, localeBundle, type VolumeUnit } from "@aquamind/localization";
+import { createDisplayFormat, loadLocaleBundle, localeBundle, messagesFor, type VolumeUnit } from "@aquamind/localization";
 import { engineMessagesFor, engineTextFormat, type EngineMessages, type EngineTextFormat, type EngineTextParams } from "@aquamind/localization/engine";
 import { catalogTranslator } from "@aquamind/localization/catalog";
 import { EQUIPMENT_NOTE_PARAMS, SPECIES_CATALOG_LIST_PARAMS, SPECIES_CATALOG_PARAMS, SPECIES_NAME_LIST_PARAMS, SPECIES_NAME_PARAMS, engineMetricText, engineWarningText, translateCatalogParams } from "@/lib/engine-text";
@@ -266,6 +266,8 @@ const scenarios: Array<[string, HealthAnalysis]> = [
   // Motor 1.23.0 (karar 0049).
   ["sabit sıcaklık kontrolü olmayan tek ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater")])],
   ["sabit sıcaklık kontrolü olmayan aynı modelden iki ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater")])],
+  // Motor 1.24.0 (karar 0051): biri harici termostata bağlı.
+  ["sabit sıcaklık kontrolü olmayan iki ısıtıcı, biri harici termostata bağlı", analyze(tank(), [animal("plain")], [device("big"), { ...device("unregulatedHeater"), externalThermostatConnected: true }, device("unregulatedHeater2")])],
   ["sabit sıcaklık kontrolü olmayan iki ayrı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater2")])],
   ["sabit sıcaklık kontrolü olmayan ısıtıcı, yanında termostatlı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("wattHeater")])],
 ];
@@ -954,7 +956,16 @@ describe("harici termostat metinleri: üç dilde çözüm ve tekil/çoğul", () 
         en: count === 1 ? ["the manufacturer states that this device has", "connecting it to"] : [models === 1 ? "the manufacturer states that these devices have" : "the manufacturers state that these devices have", "connecting them to"],
         es: count === 1 ? ["el fabricante indica que este dispositivo no tiene", "conectarlo a"] : [models === 1 ? "el fabricante indica que estos dispositivos no tienen" : "los fabricantes indican que estos dispositivos no tienen", "conectarlos a"],
       }[locale];
+      // Seçenek (karar 0051) önerinin ardından tek cümleyle söylenir; düğmenin sayfası dil dosyasındaki adıyla yazılır.
+      const option = {
+        tr: "Bağlıysa bunu Ekipmanlar sayfasında işaretleyin.",
+        en: `If already connected, mark ${count === 1 ? "it" : "them"} on the Equipment page.`,
+        es: count === 1 ? "Si ya está conectado, márcalo en la página Equipos." : "Si ya están conectados, márcalos en la página Equipos.",
+      }[locale];
+      expect(option).toContain(messagesFor(locale).navigation.items.equipment);
       for (const text of [alone, mixed]) {
+        expect(text.message.endsWith(` ${option}`)).toBe(true);
+        expect(text.message.indexOf(suggestion)).toBeLessThan(text.message.indexOf(option));
         expect(text.message).toContain(states);
         expect(text.message).toContain(suggests);
       }

@@ -684,6 +684,15 @@ export const en: Messages = {
       flowNote: "Flow rate is the manufacturer's figure; with filter media, actual flow is usually lower. That is why the health check uses 65% of it.",
     },
     valueDialogHelp: "Enter the value printed on the device. If you leave the field empty and save, the value is deleted.",
+    externalThermostat: {
+      title: "External thermostat",
+      label: "Connected to an external thermostat",
+      help: "Check this if the device is connected to an external thermostat; the constant temperature control warning for this device will go away. This is your own statement and is not verified.",
+      yours: "Your statement: connected to an external thermostat",
+      notMarked: "Not marked. Mark it if the device is connected to an external thermostat.",
+      dialogHelp: "The health analysis uses it once you save; you can clear the mark at any time.",
+      change: "Change",
+    },
     form: {
       title: "Add equipment",
       helpManual: "Save a device that isn't in the list with its brand and model.",
