@@ -17,7 +17,8 @@ export type CareSourceField = "diet" | "sexing" | "breeding" | "lifespan" | "dif
  * Kaynağın açıkça "karıştırılır / çok benzer görünür / şundan ayırt edilir" dediği tür (2026-11-29). Yalnız kaynak yazdıysa kaydedilir; aynı cins ya da
  * aile listesi, akrabalık ya da sınıflandırma bilgisi karıştırılan tür sayılmaz. `scientificName` kaynağın yazdığı bilimsel addır (kaynak yalnız yaygın ad
  * verdiyse `null`). `commonName` Türkçe yaygın addır; çevirisi olmadığı için yalnız Türkçe ekranda gösterilir. `speciesId`: bilimsel ad katalogda harfi
- * harfine aynıysa o türün kimliği (ekran o türe bağlantı verir). `sourceUrl` kaydın kendi kaynağıdır: bir türün kayıtları farklı sayfalardan gelebilir.
+ * harfine aynıysa ya da katalog kaydının eş adıysa o türün kimliği (ekran o türe bağlantı verir); türün kendi kaydına bağlanmaz. `sourceUrl` kaydın kendi
+ * kaynağıdır: bir türün kayıtları farklı sayfalardan gelebilir.
  * Alıntısı `src/data/species-care-evidence.ts` içindedir.
  */
 export interface ConfusedSpecies { scientificName: string | null; commonName?: string; speciesId?: string; sourceUrl: string }
@@ -290,6 +291,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", sexing: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", breeding: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum", lifespan: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", swimLevel: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum", hardness: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum" },
     verifiedAt: "2026-11-14",
   },
+  "asian-arowana": {
+    hardnessDgh: [2, 15],
+    sources: { hardness: "https://www.seriouslyfish.com/species/scleropages-formosus" },
+    verifiedAt: "2026-11-30",
+  },
   "assamese-snakehead": {
     sexing: "Dişi daha iri ve daha dolgun gövdelidir.",
     breeding: "Ağızda kuluçka yapar; yumurtaları erkek taşır.",
@@ -404,6 +410,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta", hardness: "https://www.seriouslyfish.com/species/betta-imbellis/" },
     verifiedAt: "2026-11-14",
+  },
+  "black-bar-silver-dollar": {
+    hardnessDgh: [null, 10],
+    confusedWith: [
+      { scientificName: "Myloplus rubripinnis", speciesId: "redhook-myleus", sourceUrl: "https://www.seriouslyfish.com/species/myloplus-schomburgkii" },
+    ],
+    sources: { hardness: "https://www.seriouslyfish.com/species/myloplus-schomburgkii" },
+    verifiedAt: "2026-11-30",
   },
   "black-devil-snail": {
     breeding: "Üreme biyolojisi hakkında fazla bilgi yoktur.",
@@ -524,7 +538,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Ev akvaryumunda üretilmiştir.",
     hardnessDgh: [2, 15],
     confusedWith: [
-      { scientificName: "Corydoras venezuelanus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory" },
+      { scientificName: "Corydoras venezuelanus", speciesId: "orange-venezuela-cory", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory" },
     ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory", hardness: "https://www.seriouslyfish.com/species/osteogaster-aenea/" },
     verifiedAt: "2026-11-14",
@@ -989,7 +1003,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [2, 20],
     confusedWith: [
       { scientificName: "Garra cambodgiensis", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
-      { scientificName: "Epalzeorhynchos kalopterus", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
+      { scientificName: "Epalzeorhynchos kalopterus", speciesId: "flying-fox", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
       { scientificName: "Crossocheilus spp.", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
     ],
     sources: { diet: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", sexing: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", breeding: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", lifespan: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", hardness: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
@@ -1340,6 +1354,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/eirmotus-octozona", sexing: "https://www.seriouslyfish.com/species/eirmotus-octozona", breeding: "https://www.seriouslyfish.com/species/eirmotus-octozona", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/eight-banded-false-barb", hardness: "https://www.seriouslyfish.com/species/eirmotus-octozona" },
     verifiedAt: "2026-11-14",
   },
+  "eirmotus-insignis": {
+    hardnessDgh: [1, 8],
+    confusedWith: [
+      { scientificName: "Eirmotus octozona", speciesId: "eight-banded-false-barb", sourceUrl: "https://www.seriouslyfish.com/species/eirmotus-insignis" },
+    ],
+    sources: { hardness: "https://www.seriouslyfish.com/species/eirmotus-insignis" },
+    verifiedAt: "2026-11-30",
+  },
   "electric-blue-crayfish": {
     diet: "Her tür kuru ve dondurulmuş yemi, bitkileri ve yaprakları yer.",
     sexing: "Erkekte çiftleşme uzantıları ve 3 yüzme bacağı vardır.",
@@ -1485,7 +1507,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Kayıt yoktur, ancak kesinlikle yumurta saçıcıdır.",
     hardnessDgh: [1, 8],
     confusedWith: [
-      { scientificName: "Hyphessobrycon erythrostigma", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
+      { scientificName: "Hyphessobrycon erythrostigma", speciesId: "bleeding-heart-tetra", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
       { scientificName: "Hyphessobrycon socolofi", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
     ],
     sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus", breeding: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
@@ -1508,7 +1530,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     confusedWith: [
       { scientificName: "Garra cambodgiensis", sourceUrl: "https://www.seriouslyfish.com/species/epalzeorhynchos-kalopterum/" },
       { scientificName: "Gyrinocheilus aymonieri", speciesId: "chinese-algae-eater", sourceUrl: "https://www.seriouslyfish.com/species/epalzeorhynchos-kalopterum/" },
-      { scientificName: "Crossocheilus siamensis", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox" },
+      { scientificName: "Crossocheilus siamensis", speciesId: "siamese-algae-eater", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox" },
     ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox", hardness: "https://www.seriouslyfish.com/species/epalzeorhynchos-kalopterum/" },
     verifiedAt: "2026-11-14",
@@ -2006,6 +2028,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/helostoma-temminkii/", sexing: "https://www.seriouslyfish.com/species/helostoma-temminkii/", breeding: "https://www.seriouslyfish.com/species/helostoma-temminkii/", lifespan: "https://www.seriouslyfish.com/species/helostoma-temminkii/", hardness: "https://www.seriouslyfish.com/species/helostoma-temminkii/" },
     verifiedAt: "2026-11-14",
   },
+  "kitty-tetra-heliacus": {
+    hardnessDgh: [null, 12],
+    confusedWith: [
+      { scientificName: "Hyphessobrycon elachys", speciesId: "reed-tetra-elachys", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-" },
+    ],
+    sources: { hardness: "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-" },
+    verifiedAt: "2026-11-30",
+  },
   "koi-carp": {
     diet: "Çoğu havuz balığı hepçildir; normalde böcek ve bitkisel madde yer.",
     breeding: "Koi, üreme sırasında saldırgan olabilir.",
@@ -2118,6 +2148,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     difficulty: "notForBeginners",
     sources: { difficulty: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-invertebrates/how-to-look-after-anemones/" },
     verifiedAt: "2026-11-29",
+  },
+  "lowes-tetra": {
+    confusedWith: [
+      { scientificName: "Hyphessobrycon heliacus", speciesId: "kitty-tetra-heliacus", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/kitty-tetra-hyphessobrycon-cf--loweae/" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-30",
   },
   "lujans-pleco-l127": {
     diet: "Hepçildir; bitkisel yem, tablet ve pelet, böcek larvası, zooplankton ve yumuşak odun yer.",
@@ -2513,6 +2550,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { lifespan: "https://www.fishipedia.fr/fr/poissons/channa-ornatipinnis" },
     verifiedAt: "2026-11-14",
   },
+  "ornate-stiphodon": {
+    hardnessDgh: [2, 12],
+    sources: { hardness: "https://www.seriouslyfish.com/species/stiphodon-ornatus" },
+    verifiedAt: "2026-11-30",
+  },
   "ornate-tetra": {
     diet: "Muhtemelen hepçildir; küçük omurgasızlarla beslenir.",
     sexing: "Erişkin erkekler genellikle daha az derin gövdeli ve biraz daha küçüktür.",
@@ -2765,6 +2807,16 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Yumurtlayan (ovipar) bir türdür; yumurtalarını gizli bir yüzeye bırakır.",
     sources: { diet: "https://www.fishipedia.fr/fr/poissons/cichla-piquiti", sexing: "https://www.fishipedia.fr/fr/poissons/cichla-piquiti", breeding: "https://www.fishipedia.fr/fr/poissons/cichla-piquiti" },
     verifiedAt: "2026-11-14",
+  },
+  "plain-silver-dollar": {
+    hardnessDgh: [null, 10],
+    confusedWith: [
+      { scientificName: "Metynnis argenteus", speciesId: "silver-dollar-argenteus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
+      { scientificName: "Myleus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
+      { scientificName: "Mylossoma", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
+    ],
+    sources: { hardness: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
+    verifiedAt: "2026-11-30",
   },
   "platy": {
     diet: "Hepçildir; çoğu yem türünü yer.",
@@ -3163,6 +3215,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus/", breeding: "https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus/", hardness: "https://www.seriouslyfish.com/species/phractocephalus-hemioliopterus/" },
     verifiedAt: "2026-11-14",
   },
+  "reed-tetra-elachys": {
+    confusedWith: [
+      { scientificName: "Hyphessobrycon heliacus", speciesId: "kitty-tetra-heliacus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/characins/reed-tetra" },
+      { scientificName: "Hyphessobrycon loweae", speciesId: "lowes-tetra", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/hyphessobrycon-elachys/" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-30",
+  },
   "regani-julie": {
     diet: "Beslenmenin büyük bölümü canlı ve dondurulmuş yemlerden oluşmalı; biraz bitkisel madde de katılmalıdır.",
     breeding: "Mağara yumurtlayıcıdır. Üreme sırasında oluşan çift bağı güçlüdür.",
@@ -3193,7 +3253,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Zordur.",
     hardnessDgh: [1, 12],
     confusedWith: [
-      { scientificName: "Megalamphodus bentosi", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus" },
+      { scientificName: "Megalamphodus bentosi", speciesId: "ornate-tetra", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus" },
     ],
     sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/characins/rosy-tetra", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus" },
     verifiedAt: "2026-11-14",
@@ -3218,7 +3278,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Bu türün akvaryumda üretilmesi zor kabul edilir.",
     hardnessDgh: [2, 15],
     confusedWith: [
-      { scientificName: "Hemigrammus rhodostomus", sourceUrl: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
+      { scientificName: "Hemigrammus rhodostomus", speciesId: "true-rummy-nose", sourceUrl: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
       { scientificName: "Petitella georgiae", sourceUrl: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
     ],
     sources: { diet: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/", sexing: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/", breeding: "https://www.fishipedia.it/pesci/hemigrammus-bleheri", hardness: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
@@ -3345,7 +3405,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [1, 15],
     confusedWith: [
       { scientificName: "Garra cambodgiensis", sourceUrl: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
-      { scientificName: "Epalzeorhynchos kalopterus", sourceUrl: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
+      { scientificName: "Epalzeorhynchos kalopterus", speciesId: "flying-fox", sourceUrl: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
     ],
     sources: { diet: "https://www.seriouslyfish.com/species/crossocheilus-langei/", sexing: "https://www.seriouslyfish.com/species/crossocheilus-langei/", breeding: "https://www.seriouslyfish.com/species/crossocheilus-langei/", lifespan: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/siamese-flying-fox-siamese-algae-eater-", hardness: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
     verifiedAt: "2026-11-14",
@@ -3523,6 +3583,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Erkekler dişilerden küçüktür; kur sırasında tutkulu ısırma görülür.",
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/spotted-congo-puffer", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/spotted-congo-puffer", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/spotted-congo-puffer" },
     verifiedAt: "2026-11-14",
+  },
+  "spotted-gar": {
+    hardnessDgh: [5, 20],
+    sources: { hardness: "https://www.seriouslyfish.com/species/lepisosteus-oculatus" },
+    verifiedAt: "2026-11-30",
   },
   "spotted-rasbora": {
     sexing: "Olgun dişilerin karnı daha yuvarlaktır.",
@@ -3724,7 +3789,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     swimLevels: ["bottom"],
     hardnessDgh: [null, 20],
     confusedWith: [
-      { scientificName: "Corydoras julii", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
+      { scientificName: "Corydoras julii", speciesId: "true-julii-cory", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
       { scientificName: "Corydoras leopardus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
     ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-", swimLevel: "https://www.fishi-pedia.com/fishes/corydoras-trilineatus", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
@@ -3850,6 +3915,15 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/corydoras-julii", sexing: "https://www.seriouslyfish.com/species/corydoras-julii", breeding: "https://www.seriouslyfish.com/species/corydoras-julii", hardness: "https://www.seriouslyfish.com/species/corydoras-julii" },
     verifiedAt: "2026-11-14",
   },
+  "true-rummy-nose": {
+    hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Petitella bleheri", speciesId: "rummy-nose", sourceUrl: "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus" },
+      { scientificName: "Petitella georgiae", sourceUrl: "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus" },
+    ],
+    sources: { hardness: "https://www.seriouslyfish.com/species/petitella-rhodostoma" },
+    verifiedAt: "2026-11-30",
+  },
   "turbo-snail": {
     hardnessDgh: [4, 18],
     sources: { hardness: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-invertebrates/how-to-look-after-freshwater-shrimp-and-snails/" },
@@ -3913,6 +3987,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [10, 25],
     sources: { diet: "https://www.seriouslyfish.com/species/nimbochromis-venustus/", sexing: "https://www.seriouslyfish.com/species/nimbochromis-venustus/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/venustus-hap", hardness: "https://www.seriouslyfish.com/species/nimbochromis-venustus/" },
     verifiedAt: "2026-11-14",
+  },
+  "violet-goby": {
+    hardnessDgh: [10, 25],
+    confusedWith: [
+      { scientificName: "Gobioides peruanus", sourceUrl: "https://www.seriouslyfish.com/species/gobioides-broussonnetii" },
+    ],
+    sources: { hardness: "https://www.seriouslyfish.com/species/gobioides-broussonnetii" },
+    verifiedAt: "2026-11-30",
   },
   "white-cheek-goby": {
     diet: "Dondurulmuş kan kurdu ve artemia en iyi seçeneklerdir.",
@@ -4000,6 +4082,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [10, 25],
     sources: { diet: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", sexing: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", breeding: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", difficulty: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", hardness: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/" },
     verifiedAt: "2026-11-14",
+  },
+  "yellow-phantom-tetra": {
+    hardnessDgh: [1, 10],
+    sources: { hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-roseus" },
+    verifiedAt: "2026-11-30",
   },
   "yellow-spotted-rabbit-snail": {
     diet: "Seçici yiyiciler değildir; ek yemi de kabul eder.",

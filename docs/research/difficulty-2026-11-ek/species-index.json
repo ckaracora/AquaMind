@@ -1,0 +1,690 @@
+{
+ "generatedAt": "2026-11-30",
+ "count": 13,
+ "species": [
+  {
+   "id": "asian-arowana",
+   "commonName": "Asya arowanası",
+   "scientificName": "Scleropages formosus",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/scleropages-formosus",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl"
+     ]
+    },
+    {
+     "url": "https://www.practicalfishkeeping.co.uk/features/how-to-keep-asian-arowana/",
+     "site": "pfk",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Scleropages-formosus.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "black-bar-silver-dollar",
+   "commonName": "Kara bantlı silver dollar",
+   "scientificName": "Myloplus schomburgkii",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/myloplus-schomburgkii",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.eatsSmallFish"
+     ]
+    },
+    {
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/characins/black-barred-myleus",
+     "site": "fishkeeper",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls",
+      "behavior.eatsSmallFish.additional"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/myloplus-schomburgkii",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/myloplus-schomburgkii",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/myloplus-schomburgkii",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/myloplus-schomburgkii",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Myloplus-schomburgkii.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eirmotus-insignis",
+   "commonName": "Borneo sekiz bantlı sahte barb",
+   "scientificName": "Eirmotus insignis",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/eirmotus-insignis",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Eirmotus-insignis.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitty-tetra-heliacus",
+   "commonName": "Heliacus kitty tetra",
+   "scientificName": "Hyphessobrycon heliacus",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-",
+     "site": "fishkeeper",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/hyphessobrycon-heliacus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/hyphessobrycon-heliacus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls",
+      "behavior.peaceful"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/hyphessobrycon-heliacus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/hyphessobrycon-heliacus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.practicalfishkeeping.co.uk/features/12-great-community-tank-tetras/",
+     "site": "pfk",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Hyphessobrycon-heliacus.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lowes-tetra",
+   "commonName": "Lowe tetrası",
+   "scientificName": "Hyphessobrycon loweae",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.fishi-pedia.com/fishes/hyphessobrycon-loweae",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.peaceful"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/hyphessobrycon-loweae",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/hyphessobrycon-loweae",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/hyphessobrycon-loweae",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Hyphessobrycon-loweae.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.practicalfishkeeping.co.uk/features/kitty-tetra-hyphessobrycon-cf--loweae/",
+     "site": "pfk",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ornate-stiphodon",
+   "commonName": "Süslü stiphodon gobisi",
+   "scientificName": "Stiphodon ornatus",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/stiphodon-ornatus",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Stiphodon-ornatus.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plain-silver-dollar",
+   "commonName": "Düz silver dollar",
+   "scientificName": "Metynnis hypsauchen",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/metynnis-hypsauchen",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.eatsSmallFish"
+     ]
+    },
+    {
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/characins/silver-dollar-",
+     "site": "fishkeeper",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls",
+      "behavior.eatsSmallFish.additional"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/metynnis-hypsauchen",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/metynnis-hypsauchen",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/metynnis-hypsauchen",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/metynnis-hypsauchen",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Metynnis-hypsauchen.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reed-tetra-elachys",
+   "commonName": "Reed tetra",
+   "scientificName": "Hyphessobrycon elachys",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/characins/reed-tetra",
+     "site": "fishkeeper",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.peaceful"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/hyphessobrycon-elachys",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/hyphessobrycon-elachys",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/hyphessobrycon-elachys",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/hyphessobrycon-elachys",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.practicalfishkeeping.co.uk/features/hyphessobrycon-elachys/",
+     "site": "pfk",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Hyphessobrycon-elachys.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shortnose-gar",
+   "commonName": "Kısa burunlu gar",
+   "scientificName": "Lepisosteus platostomus",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/lepisosteus-platostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/lepisosteus-platostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/lepisosteus-platostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/lepisosteus-platostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Lepisosteus-platostomus.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spotted-gar",
+   "commonName": "Benekli gar",
+   "scientificName": "Lepisosteus oculatus",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/lepisosteus-oculatus",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/lepisosteus-oculatus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/lepisosteus-oculatus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/lepisosteus-oculatus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/lepisosteus-oculatus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Lepisosteus-oculatus.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "true-rummy-nose",
+   "commonName": "Gerçek kırmızı burun tetra",
+   "scientificName": "Petitella rhodostoma",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/petitella-rhodostoma",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.peaceful"
+     ]
+    },
+    {
+     "url": "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.fr/fr/poissons/hemigrammus-rhodostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.es/pez/hemigrammus-rhodostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishipedia.it/pesci/hemigrammus-rhodostomus",
+     "site": "fishipedia",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Petitella-rhodostoma.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "violet-goby",
+   "commonName": "Mor gobi",
+   "scientificName": "Gobioides broussonnetii",
+   "category": "fish",
+   "waterTypes": [
+    "brackish"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/gobioides-broussonnetii",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.notPiscivorous",
+      "behavior.conspecificAggression"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Gobioides-broussonnetii.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yellow-phantom-tetra",
+   "commonName": "Sarı fantom tetra",
+   "scientificName": "Hyphessobrycon roseus",
+   "category": "fish",
+   "waterTypes": [
+    "freshwater"
+   ],
+   "currentDifficulty": null,
+   "generatedSourceOnly": false,
+   "urls": [
+    {
+     "url": "https://www.seriouslyfish.com/species/hyphessobrycon-roseus",
+     "site": "seriouslyfish",
+     "download": true,
+     "foundIn": [
+      "species.sourceUrl",
+      "behavior.peaceful"
+     ]
+    },
+    {
+     "url": "https://www.fishkeeper.co.uk/fish/freshwater/characins/yellow-phantom-tetra-",
+     "site": "fishkeeper",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    },
+    {
+     "url": "https://www.fishbase.se/summary/Hyphessobrycon-roseus.html",
+     "site": "fishbase",
+     "download": true,
+     "foundIn": [
+      "species.additionalSourceUrls"
+     ]
+    }
+   ]
+  }
+ ]
+}

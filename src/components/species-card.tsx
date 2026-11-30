@@ -37,7 +37,7 @@ async function loadCardData(id: string): Promise<CardData> {
     const profile = entry.speciesId ? speciesById(entry.speciesId) : undefined;
     if (profile && isVerifiedSpeciesProfile(profile)) profiles[profile.id] = profile;
   }
-  return { behavior: speciesBehavior[id], care, similar: similarSpecies(id, speciesCatalog).map((entry) => entry.profile), profiles };
+  return { behavior: speciesBehavior[id], care, similar: similarSpecies(id, speciesCatalog, (speciesId) => speciesBehavior[speciesId]).map((entry) => entry.profile), profiles };
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {

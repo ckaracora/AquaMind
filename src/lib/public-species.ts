@@ -180,7 +180,7 @@ export async function publicSpeciesView(locale: Locale, id: string): Promise<Pub
     // Yaygın ad Türkçedir (çevirisi yok): yalnız Türkçe sayfada.
     return { ...(locale === "tr" && entry.commonName ? { name: entry.commonName } : {}), ...(entry.scientificName ? { scientificName: entry.scientificName } : {}) };
   }).filter((item) => item.name || item.scientificName) })).filter((group) => group.items.length);
-  const similar = similarSpecies(id, speciesCatalog).map((entry) => linkTo(entry.profile)).filter((item) => item.name);
+  const similar = similarSpecies(id, speciesCatalog, (speciesId) => speciesBehavior[speciesId]).map((entry) => linkTo(entry.profile)).filter((item) => item.name);
   const sources = cardSources(profile, records, careRecord);
   const groupText = profile.minGroup > 1 ? metric.number(profile.minGroup) : undefined;
   return {

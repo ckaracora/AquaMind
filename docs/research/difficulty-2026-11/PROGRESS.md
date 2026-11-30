@@ -87,8 +87,8 @@ Sıra `species-index.json`'daki kimlik sırası (alfabetik). Mevcut 41 dolu tür
 ## Durum: BİTTİ (2026-11-30)
 
 - Altı partinin kararları ve denetimi bitti: `decisions/batch-01..06.json`, `audit/batch-01..06-claude.md`, `audit/consistency.md`, `audit/devin-2026-11-30.md`. Sonuç dosyası planlandığı gibi `results/` değil `decisions/` altındadır.
-- `src/data/species-care.ts` ve `species-care-evidence.ts` dosyalarına işlendi, Devin denetimiyle düzeltildi: zorluk 99 tür (76 `easy`, 21 `notForBeginners`, 2 `expertsOnly`; 99'u alıntılı), karıştırılabilir tür 153 türde 232 kayıt. Kayıt: `docs/CATALOG_LOG.md` 2026-11-30, karar 0050.
-- Kapsam: 471 tür tarandı; sonradan eklenen 13 balık (Canberk'in dalından paket 2, PR #106; `main` `ad21446` ile katalog 484 tür) bu taramanın dışında. `species-index.json` taranan 471 türün listesidir.
+- `src/data/species-care.ts` ve `species-care-evidence.ts` dosyalarına işlendi, Devin denetimiyle düzeltildi: ilk işte zorluk 99 tür (76 `easy`, 21 `notForBeginners`, 2 `expertsOnly`; 99'u alıntılı), karıştırılabilir tür 153 türde 232 kayıt. Kayıt: `docs/CATALOG_LOG.md` 2026-11-30, karar 0050.
+- Kapsam: 471 tür tarandı; `species-index.json` taranan 471 türün listesidir. İlk taramanın dışında kalan 13 balık (Canberk'in dalından paket 2, PR #106; `main` `ad21446` ile katalog 484 tür) `docs/research/difficulty-2026-11-ek/` içinde aynı kurallarla işlendi; ek paket sonrası toplam zorluk 99 tür, karıştırılabilir tür 161 türde 244 kayıt.
 - Yukarıdaki parti tablosu ve "Kaldığı yerden devam" tarihseldir.
 
 ## Durum (tarihsel lider notu, 2026-11-29 17:30)

@@ -8,6 +8,7 @@
 //
 // Kural: puan ve bulgular yalnızca bu deterministik motordan gelir; yapay zekâ
 // hiçbir zaman puan üretmez (bkz. docs/COMPATIBILITY.md).
+import { DWARF_SHRIMP_MAX_CM, PREY_SIZE_RATIO } from "./predation";
 import type { Aquarium, AquariumType, Equipment, Livestock, WaterParameters } from "@aquamind/domain";
 
 export { ENGINE_VERSION, RULESET_VERSION } from "./version";
@@ -200,14 +201,6 @@ const FILTER_DANGER_RATED_TURNOVER=2;
 const LOAD_WARNING_RATIO=2.5;
 /** Kesin tehlike olmayan bir tehlike uyarısı, (1.14.0'dan beri) tehlikedeki bir ölçüt, (1.15.0'dan beri) canlı riski uyarısı ya da (1.16.0'dan beri) canlısız akvaryumda amonyak veya nitrit varken genel puanın üst sınırı (en fazla "dikkat"). */
 const DANGER_WARNING_SCORE_CAP=74;
-// Kural seti 1.4.0 (docs/DECISIONS/0010-davranis-uyarilari.md).
-/** Av, avcının yetişkin boyunun bu oranı veya altındaysa avlanabilir (asıl ve fırsatçı avcılar için aynı). */
-const PREY_SIZE_RATIO=.4;
-/**
- * Cüce karides: yetişkin boyu bu değer veya altındaki karidesler (OATA: cüce karidesler yaklaşık 3 cm). 1.16.0'dan beri (karar 0041) yalnız iki yerde
- * kullanılır: kaynağı riski küçük karidesle sınırlayan "karides yer" kaydı (`smallShrimpOnly`) ve "karides uyumu doğrulanmadı" uyarısı.
- */
-const DWARF_SHRIMP_MAX_CM=4;
 // Kural seti 1.6.0 (docs/DECISIONS/0012-alan-uyarisinin-siddeti.md). İsviçre Hayvan Koruma Yönetmeliği (TSchV, SR 455.1)
 // Ek 2 Tablo 8 not b): akvaryum ölçüleri en büyük balığın boyuna göre en az bu katlar olmalı. Kaynağın önerisinin altındaki
 // akvaryum bu ölçülerin de altındaysa alan uyarısı tehlikedir; kaynağın önerisini karşılayan akvaryum hiç alan uyarısı almaz.

@@ -39,7 +39,11 @@ describe("tür bakım bilgisinin kanıtı", () => {
         expect(other.speciesId, `${id}: kendisiyle karıştırılmaz`).not.toBe(id);
         expect(other.scientificName, `${id}: kendisiyle karıştırılmaz`).not.toBe(speciesById(id)?.scientificName);
         expect(other.sourceUrl, `${id} kaynak adresi`).toMatch(/^https:\/\//);
-        if (other.speciesId) expect(speciesById(other.speciesId)?.scientificName, `${id}: bağlantı`).toBe(other.scientificName);
+        if (other.speciesId) {
+          const target = speciesById(other.speciesId);
+          expect(other.speciesId, `${id}: kendi kaydına bağlantı`).not.toBe(id);
+          expect(Boolean(target && (target.scientificName === other.scientificName || target.aliases?.includes(other.scientificName ?? ""))), `${id}: bağlantı tam bilimsel ad ya da katalog eş adı olmalı`).toBe(true);
+        }
       }
     }
   });
