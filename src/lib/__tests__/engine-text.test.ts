@@ -163,6 +163,9 @@ const devices: Record<string, EquipmentProfileInput> = {
   bareFilter4: { id: "bareFilter4", category: "filter", brand: "Stub", model: "Verisiz 4" },
   notedFilter: { id: "notedFilter", category: "filter", brand: "Stub", model: "Notlu", capacityDataNote: "Üretici debi yayımlamıyor." },
   substrateHeater: { id: "substrateHeater", category: "heater", brand: "Stub", model: "Taban kablosu", powerW: 10, recommendedMinL: 40, recommendedMaxL: 120, passiveComponent: true },
+  // Motor 1.23.0 (karar 0049): üreticisi sabit sıcaklık kontrolü olmadığını yazan ısıtıcılar (Dophin AH-1002 gibi).
+  unregulatedHeater: { id: "unregulatedHeater", category: "heater", brand: "Stub", model: "Kontrolsüz", powerW: 100, recommendedMinL: 50, recommendedMaxL: 200, requiresExternalTemperatureControl: true },
+  unregulatedHeater2: { id: "unregulatedHeater2", category: "heater", brand: "Stub", model: "Kontrolsüz 2", powerW: 100, recommendedMinL: 50, recommendedMaxL: 200, requiresExternalTemperatureControl: true },
 };
 const resolver: KnowledgeResolver = {
   speciesForLivestock: (item) => (item.catalogId ? species[item.catalogId] : undefined),
@@ -260,6 +263,11 @@ const scenarios: Array<[string, HealthAnalysis]> = [
   ["kaynak avı adıyla sayıyor", analyze(tank(), [animal("namedHunter", "other"), animal("plain")], [])],
   ["kaynak av boyunu sayıyla veriyor", analyze(tank(), [animal("sizeHunter"), animal("halfCm")], [])],
   ["türlerin toplam alan ihtiyacı yüksek", analyze(tank({ netVolumeLiters: 55 }), [animal("plain"), animal("halfCm"), animal("tropicalStub")], [])],
+  // Motor 1.23.0 (karar 0049).
+  ["sabit sıcaklık kontrolü olmayan tek ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater")])],
+  ["sabit sıcaklık kontrolü olmayan aynı modelden iki ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater")])],
+  ["sabit sıcaklık kontrolü olmayan iki ayrı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater2")])],
+  ["sabit sıcaklık kontrolü olmayan ısıtıcı, yanında termostatlı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("wattHeater")])],
 ];
 const scenario = (name: string) => scenarios.find(([label]) => label === name)![1];
 const warningOf = (analysis: HealthAnalysis, code: string) => analysis.warnings.find((warning) => warning.code === code)!;
@@ -280,7 +288,8 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
     // `filterNotRecorded` ve `heaterNotRecorded` geldi. 1.16.0 (karar 0041): `cycleIncomplete`. 1.18.0 (karar 0043): `spaceTooSmall`.
     // 1.19.0 (karar 0044): `conspecificPair` ve `incompatibleGroup` (uyarı), `incompatibleGroup` (ölçüt).
     // 1.21.0 (karar 0046): `conspecificSmallGroup` ve `spaceTotal` (uyarı), `spaceTotal` (ölçüt).
-    expect(sourceWarningCodes.size).toBe(66);
+    // 1.23.0 (karar 0049): `externalThermostatRequired` (uyarı).
+    expect(sourceWarningCodes.size).toBe(67);
     expect(sourceDetailCodes.size).toBe(41);
     expect(new Set(Object.keys(tr.warnings))).toEqual(sourceWarningCodes);
     expect(new Set(Object.keys(tr.metricDetails))).toEqual(sourceDetailCodes);
@@ -912,4 +921,43 @@ describe("ikinci kademe alan değerleri (karar 0045)", () => {
       for (const [messages, format] of [[tr, liters], [en, enLiters], [es, esLiters]] as const) expect(engineWarningText(messages, format, warning).message).not.toMatch(/hobi|hobby|aficionados/);
     }
   });
+});
+
+describe("harici termostat metinleri: üç dilde çözüm ve tekil/çoğul", () => {
+  for (const [locale, messages, title, suggestion, thermostatClaim, replacement, removal, claim] of [
+    ["tr", tr, "Isıtıcıda sabit sıcaklık kontrolü yok", "Önerimiz", /termostatlı/i, "ya da yerine termostatlı bir ısıtıcı kullanın", ["cihazı harici bir termostata bağlayın ya da çıkarın.", "cihazları harici bir termostata bağlayın ya da çıkarın."], /kapatmaz|başka ısıtıcı|durmadan|fazla ısın|termostatlı ısıtıcı bu/],
+    ["en", en, "Heater without constant temperature control", "We suggest", /with a thermostat/i, "or using a heater with a thermostat instead", ["or removing it.", "or removing them."], /Another heater|switch|nonstop|overheat|The heater with a thermostat/],
+    ["es", es, "Calentador sin control de temperatura constante", "Te sugerimos", /con termostato/i, "usar en su lugar un calentador con termostato", ["o retirarlo.", "o retirarlos."], /otro calentador|apaga|sin parar|sobrecalent|El calentador con termostato/],
+  ] as const) {
+    // Cihaz ve model sayısı ayrıdır: aynı modelden iki cihaz tek adla ama çoğul yazılır.
+    it.each([[1, 1], [2, 1], [2, 2]])(locale + ": %s cihaz, %s model; öneri yazılır, kaynağın yazmadığı iddia kurulmaz", (count, models) => {
+      const names = ["Model A", "Model B"].slice(0, models);
+      const source = warningOf(scenario("sabit sıcaklık kontrolü olmayan tek ısıtıcı"), "externalThermostatRequired");
+      const alone = engineWarningText(messages, liters, { ...source, params: { names, count, alone: true } });
+      const mixed = engineWarningText(messages, liters, { ...source, params: { names, count, alone: false } });
+      // Başlık yalnız üreticinin yazdığını söyler; harici termostat yalnız gövdede öneridir.
+      expect([alone.title, mixed.title]).toEqual([title, title]);
+      expect(alone.message).toContain(suggestion);
+      expect(mixed.message).toContain(suggestion);
+      // Öbür ısıtıcının termostatı olduğu iddia edilmez.
+      expect(mixed.message).not.toMatch(thermostatClaim);
+      expect(alone.message).toContain(replacement);
+      expect(mixed.message).toContain(removal[count - 1]);
+      expect(alone.message + mixed.message).not.toMatch(claim);
+      for (const name of names) {
+        expect(alone.message).toContain(name);
+        expect(mixed.message).toContain(name);
+      }
+      expect(alone.message + mixed.message).not.toMatch(/undefined|\[object Object\]/);
+      const [states, suggests] = {
+        tr: count === 1 ? ["üreticisi bu cihazda", "cihazı harici"] : [models === 1 ? "üreticisi bu cihazlarda" : "üreticileri bu cihazlarda", "cihazları harici"],
+        en: count === 1 ? ["the manufacturer states that this device has", "connecting it to"] : [models === 1 ? "the manufacturer states that these devices have" : "the manufacturers state that these devices have", "connecting them to"],
+        es: count === 1 ? ["el fabricante indica que este dispositivo no tiene", "conectarlo a"] : [models === 1 ? "el fabricante indica que estos dispositivos no tienen" : "los fabricantes indican que estos dispositivos no tienen", "conectarlos a"],
+      }[locale];
+      for (const text of [alone, mixed]) {
+        expect(text.message).toContain(states);
+        expect(text.message).toContain(suggests);
+      }
+    });
+  }
 });

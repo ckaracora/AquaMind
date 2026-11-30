@@ -2463,5 +2463,7 @@
 {"key": "a28d71661ea08084", "fields": ["equipment.specifications"], "tr": "üretici gücü # W / # W diye iki değerle yazıyor; güç kullanılmaz", "es": "el fabricante indica la potencia con dos valores, {1} W / {2} W; la potencia no se usa"},
 {"key": "e987d20d65f4356f", "fields": ["equipment.specifications"], "tr": "üreticinin tablosunda litre ve galon hacmi çeliştiği için hacim kullanılmaz", "es": "en la tabla del fabricante el volumen en litros y en galones se contradice, por lo que el volumen no se usa"},
 {"key": "1990043fb65d4d41", "fields": ["equipment.specifications"], "tr": "ürün no. #", "es": "n.º de artículo {1}"},
-{"key": "8eafefc1a441b5ab", "fields": ["equipment.specifications"], "tr": "Şebeke ve lityum bataryayla çalışan taşınabilir hava motoru", "es": "Bomba de aire portátil que funciona con la red eléctrica o con batería de litio"}
+{"key": "8eafefc1a441b5ab", "fields": ["equipment.specifications"], "tr": "Şebeke ve lityum bataryayla çalışan taşınabilir hava motoru", "es": "Bomba de aire portátil que funciona con la red eléctrica o con batería de litio"},
+{"key": "4564361116bc16db", "fields": ["equipment.specifications"], "tr": "Sabit sıcaklık kontrolü olmayan ısıtıcı", "es": "Calentador sin control de temperatura constante"},
+{"key": "de58f58f65701eb9", "fields": ["equipment.specifications"], "tr": "üretici suyun sıcaklığını termometreyle izlemeyi istiyor", "es": "el fabricante pide vigilar la temperatura del agua con un termómetro"}
 ]

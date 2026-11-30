@@ -40,16 +40,16 @@ Katalogların her bilgisinin yüzde kaçının dolu olduğu ve kaynağının tü
 | Eş ad ya da satış adı | 433/484 | %89,5 |
 | Son 92 günde doğrulanmış | 472/484 | %97,5 |
 
-### Ekipman (3691 kayıt)
+### Ekipman (3692 kayıt)
 
 | Bilgi | Dolu | Oran |
 |---|---|---|
-| Kaynak sayfası | 3691/3691 | %100 |
-| Doğrulanmamışlar listesinde değil | 3570/3691 | %96,7 |
-| Hesap değeri (filtre, ısıtıcı, hava motoru) | 1267/1399 | %90,6 |
-| Güç (W) | 1840/3691 | %49,9 |
-| Önerilen hacim | 792/3691 | %21,5 |
-| Son 92 günde doğrulanmış | 3184/3691 | %86,3 |
+| Kaynak sayfası | 3692/3692 | %100 |
+| Doğrulanmamışlar listesinde değil | 3571/3692 | %96,7 |
+| Hesap değeri (filtre, ısıtıcı, hava motoru) | 1268/1400 | %90,6 |
+| Güç (W) | 1841/3692 | %49,9 |
+| Önerilen hacim | 793/3692 | %21,5 |
+| Son 92 günde doğrulanmış | 3185/3692 | %86,3 |
 
 ### Bakım ürünleri (1893 kayıt)
 
@@ -84,6 +84,7 @@ Katalogların her bilgisinin yüzde kaçının dolu olduğu ve kaynağının tü
 
 ## Geçmiş
 
+- 2026-11-29 (Canberk'in dalından paket 3; ürün sahibinin isteği "bunları ekle", karar 0039 2. madde; motor kuralı karar 0049): Dophin AH-1002 10 W ısıtıcısı, değerleri üreticinin sayfasında yeniden okundu (`docs/CATALOG_LOG.md`, "2026-11-29 Canberk'in dalından paket 3"). Ekipman 3691 → 3692 kayıt: doğrulanmamışlar listesinde değil %96,7 (3570 → 3571), hesap değeri %90,6 (1267/1399 → 1268/1400), güç %49,9 (1840 → 1841), önerilen hacim %21,5 (792 → 793). Canlılar, bakım ürünleri ve bitkiler değişmedi. Ölçüm tarihi 2026-11-29.
 - 2026-11-29 (Canberk'in dalından paket 2; ürün sahibinin isteği, karar 0039 2. madde): 13 yeni balık, değerleri kabul edilen kaynaklarda yeniden okundu (`docs/CATALOG_LOG.md`, "2026-11-29 Canberk'in dalından paket 2"). Canlılar 471 → 484 kayıt: tatlı su kayıtları 434 → 446 (kabul edilen bakım kaynağına bağlantısı olmayan 9, %2,1 → %2), en az tank uzunluğu %91,5 → %91,3 (431 → 442; iki yeni kayıtta kaynak uzunluk vermiyor, not yazılı), akıntı %85,8 → %84,5 (404 → 409; akıntıyı açıkça yazmayan kaynaklarda alan boş), davranış ya da bakım notu %77,9 → %78,5 (367 → 380), eş ad ya da satış adı %89,8 → %89,5 (423 → 433). Ekipman, bakım ürünleri ve bitkiler değişmedi.
 - 2026-11-29 (Canberk'in dalından paket 1; ürün sahibinin isteği "bunları ekle", karar 0039 2. madde): sağlık hesabına giren 45 yeni ekipman (Dophin 38, Sera 6, Tropical 1); her değer üreticinin sayfasında ya da kılavuzunda okundu (`docs/CATALOG_LOG.md`, "2026-11-29 Canberk'in dalından paket 1"). Ekipman 3646 → 3691 kayıt: doğrulanmamışlar listesinde değil %96,7 (3525 → 3570), hesap değeri %90,3 → %90,6 (1222/1354 → 1267/1399), güç %49,5 → %49,9 (1803 → 1840), önerilen hacim %20,8 → %21,5 (760 → 792). Canlılar, bakım ürünleri ve bitkilerin değer satırları değişmedi. Ölçüm tarihi 2026-11-29 (önceki 2026-11-16): "son 92 günde doğrulanmış" satırları bu yüzden düştü (canlı %97,5, ekipman %86,3, bakım %91,2; bitki %100); bu, eski kayıtların yaşlanmasıdır, bu paketin değişikliği değildir.
 - 2026-11-16 (tarih yenileme 2, C bandı; ürün sahibinin isteği "tamam yap"): C bandında (doğrulama 2026-09-02..09-15) Aquael, Creaqua, OrionLED, Atakan, Betta Marketim, Oase, Jeneca ve JBL kayıtları kaynağa karşı yeniden okundu; 361 ekipman ve 387 bakım ürününün doğrulama tarihi okuma gününe (2026-11-16) geçti (`src/data/catalog-reverified.ts`), 19 kaydın kaynak adresi modelin kendi sayfasına taşındı, değer ve metin düzeltmeleri yapıldı (`docs/CATALOG_LOG.md`, "2026-11-16 Tarih yenileme 2, C bandı"). Kapsam oranları değişmedi (hesap değeri %90,3, güç %49,5, önerilen hacim %20,8; canlı düzeltmeleri dolu alanların değeridir). Ölçüm tarihi 2026-11-16; "son 92 günde doğrulanmış" satırları %100. Güncellik ileriye ölçüldü: 2026-11-18 ve 2026-12-01 değişmedi (C bandının 92 günü 2026-12-04'ten sonra doluyor); 2026-12-18'de ekipman %63,5 → %73,4 (2315 → 2676), bakım %67,7 → %88,2 (1282 → 1669), canlı %93,8 (442, değişmedi).

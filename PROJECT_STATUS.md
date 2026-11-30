@@ -2,7 +2,24 @@
 
 Son güncelleme: 2026-11-30
 
-## Son iş: deniz suyu hedefleri 2 (motor 1.22.0, karar 0048, 2026-11-29, dal `claude/recursing-saha-6d1278`, kod ve belge commit'i ile ayrı fikstür commit'i, `main` merge commit ile alındı, PR #107 açık)
+## Son iş: Canberk'in dalından paket 3, Dophin AH-1002 ve sabit sıcaklık kontrolü uyarısı (motor 1.23.0, karar 0049; 2026-11-29, dal `claude/canberk-heater-1`, `76ff1e7`; `main` `409f1cb` merge commit ile alındı (`a83e2b3`), PR #108 açık)
+
+- **Ne:** paket 1'de bırakılan Dophin AH-1002 10 W kataloğa eklendi ve Canberk'in dalındaki termostatsız ısıtıcı fikri bizim motorumuza uyarlandı. Üretici sayfası: "No constant temperature heating, do place a thermometer to read water temperature." ve "AH-1002 (10W) | 20L/5Gal". Yeni alan `requiresExternalTemperatureControl` yalnız bu kayıtta true (283 ısıtıcı tarandı, kaynağı bunu açıkça yazan başka cihaz yok). Dalın kodu, sürümü (1.14.0), fikstürü ve karar 0035'i alınmadı.
+- **Kural (motor 1.23.0, kural seti 1.20.0; `docs/DECISIONS/0049-harici-termostat-gerektiren-isitici.md`):** Burak'ın kararı 2026-11-30, "Düşmesin, sarı uyarı": kullanılabilir ısıtıcılardan biri işaretliyse yalnız sarı "Isıtıcıda sabit sıcaklık kontrolü yok" (`externalThermostatRequired`); tek ısıtıcı olsa bile puan, ölçütler ve hüküm değişmez. `alone` yalnız metni seçer (yanında işaretsiz ısıtıcı var mı); metin öbür cihazın özelliği hakkında iddia kurmaz. Cihazın gücü ve hacmi kapasite hesabına bugünkü gibi girer. Metinler TR/EN/ES. Kırmızı seçenek reddedildi (0049). Motor 1.22.0 (karar 0048, PR #107) bu dalın altında.
+- **Ölçüm (`main` `409f1cb` motor 1.22.0 → bu dal, aynı katalog, 1.410 kurulum: altın fikstür 1.167, `test-health.cjs` çağrıları 234, AH-1002 için 9 elle kurulum):** puanı, hükmü ya da ölçütü değişen 0; yalnız AH-1002'li 11 kuruluma sarı uyarı eklendi. Örnek: 20 L, 10 kiraz karides, FC-602 + yalnız AH-1002: İyi 98 kaldı. Liste karar 0049'da.
+- **Sıradaki ayrı iş:** isteğe bağlı "Harici termostata bağlı" kullanıcı seçeneği (Burak'ın isteği 2026-11-30); bu pakette yapılmadı.
+- **Dosyalar:** `src/data/catalog-equipment-hardware.ts` (`canberkPackage3Equipment`), `src/data/catalog-equipment.ts` (alan), `packages/compatibility-engine/src/index.ts` ve `version.ts`, `packages/localization/src/messages/{tr,en,es}-engine.ts`, `packages/localization/translations/{en,es}-equipment.json` ve üretilen `{en,es}-catalog-equipment.ts`, testler (`packages/compatibility-engine/test/heater-external-control.test.ts` yeni; `warnings-1-21.test.ts` sürüm "en az"; `legacy-scripts.test.ts` 126 senaryo; `src/lib/__tests__/engine-text.test.ts` üç senaryo ve üç dilde metin testi, 67/41 kod; `scripts/test-health.cjs` AH-1002 senaryosu; `scripts/test-catalog-flow.cjs` AH-1002), belgeler (`docs/DECISIONS/0049-…`, `docs/COMPATIBILITY.md`, `docs/CATALOG_LOG.md`, `docs/DECISIONS/0039-veri-dondurma.md` 4. madde, `docs/DATA_COVERAGE.md` ekipman 3691 → 3692).
+- **Altın fikstür:** `main` (1.22.0) alındıktan sonra yeniden üretildi, birebir aynı (ısıtıcı vakaları ilk 30 ısıtıcı; AH-1002 aralıkta değil).
+- **Kontrol (2026-11-30):** Codex yarım kaldı (limit); Claude sıfır bağlamla tamamladı ve kuralı sarıya çevirdi; sarı kuralı Antigravity (Gemini) okudu, tek bulgusu olan uyarı metni düzeltildi (öbür ısıtıcı hakkında iddia yok, üreticinin dediğiyle sınırlı). Kaynak sayfası yeniden okundu. Codex'in son okuması yapıldı (PR #108, salt okuma), iki metin bulgusu düzeltildi (başka ısıtıcının cihazı kapatmadığı cümlesi kaldırıldı; çoğul işaretli cihaz sayısına göre, yeni değişken `count`). Devin klasör güven izni olmadığı için çalışmadı.
+- **Test:** `pnpm verify` yeşil (2026-11-30): tip denetimi, katalog akışı, 126 sağlık senaryosu, uyarı biçimlemesi, hesaplayıcılar, katalog denetimi, 86 Vitest dosyasında 1196 test (altın fikstür aynı), üretim derlemesi (sağlık sayfası 203 kB), dil paketi sınırı.
+- **`main` alındıktan sonra (2026-11-30):** başlık kaynaktan ileri gittiği için "Isıtıcıda sabit sıcaklık kontrolü yok" / "Heater without constant temperature control" / "Calentador sin control de temperatura constante" oldu (harici termostat yalnız gövdede "önerimiz"); üç dilde metin testi sıkılaştı. `pnpm verify` yeşil: tip denetimi, katalog akışı, 126 sağlık senaryosu, 88 Vitest dosyasında 1243 test (Codex bulguları düzeltildikten sonra; ölçüm ve altın fikstür yine aynı), üretim derlemesi (257 sayfa), dil paketi sınırı ve herkese açık sayfa denetimi.
+- **Açık:** harici termostat cihazı (ör. Ferplast HYDROSET, `other`) kurulumda olsa da uyarı kalkmaz (motorda kategori yok); Jeneca BX-29 ve SX-265 500 W kaynağı kontrol hakkında sessiz, Resun RH9000 sayfası açılmadı (işaretlenmedi).
+
+## Birleştirme kaydı: PR #107
+
+- PR #107 (`claude/recursing-saha-6d1278`, deniz suyu hedefleri 2, motor 1.22.0, kural seti 1.19.0, karar 0048) `main` dalına merge commit ile birleşti: `409f1cb`, 2026-11-30. Codex denetimi limit yüzünden tamamlanmadı; Devin (SWE-2.1) salt okuma denetimi yapıldı. `claude/canberk-heater-1` bu `main`'i merge commit ile aldı.
+
+## Önceki iş: deniz suyu hedefleri 2 (motor 1.22.0, karar 0048, 2026-11-29, dal `claude/recursing-saha-6d1278`, kod ve belge commit'i ile ayrı fikstür commit'i, PR #107 ile birleşti, `409f1cb`)
 
 - **Ne:** Burak'ın 2026-11-29 onayıyla (`docs/DECISIONS/0048-deniz-suyu-hedefleri-2.md`; veri dondurması, karar 0039, bu iş için Burak'ın kararıyla açıldı): iki deniz hedefinde pH 8,0–8,3; omurgasızlıda kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L yalnız bilgi (2026-11-30'da puansız bilgiye çevrildi, aşağıda); yalnız balıkta KH 8–12 dKH bilgi; yalnız balıklı tuzluluk hedefi 1,020–1,025 gösterilir, 1,017–1,020 "kabul edilebilir" (uyarı yok, puan aynı). Kaynaklar: OATA mercan, palyaço ve tang kartları, UF/IFAS EDIS 4H433, NOAA NCCOS 165 (`docs/DATA_SOURCES.md`). Motor 1.22.0, kural seti 1.19.0.
 - **Ölçüm kaydı:** isteğe bağlı `calcium` ve `magnesium` (mg/L); göç yok, eski kayıt ve yedekler aynen açılır. Su sayfası bu iki alanı yalnız omurgasızlı deniz akvaryumunda gösterir ve girdirir ("Bilgi", mercanlı akvaryumlar için); yalnız balıkta eski değer yalnız geçmişte görünür. Sağlık sayfasının "Deniz suyu" bölümü yeni satırları gösterir. Metinler TR/EN/ES.
@@ -18,7 +35,7 @@ Son güncelleme: 2026-11-30
 
 ## Birleştirme kaydı: PR #106
 
-- PR #106 (`claude/canberk-fish-1`, Canberk'in dalından paket 2, 13 balık) `main` dalına birleşti: `44c60d9`, 2026-11-29. Bu dal (`claude/recursing-saha-6d1278`) `main`'i merge commit ile aldı.
+- PR #106 (`claude/canberk-fish-1`, Canberk'in dalından paket 2, 13 balık) `main` dalına birleşti: `44c60d9`, 2026-11-29. Codex denetimi limit yüzünden yapılmadı; Claude sıfır bağlamlı denetim yaptı. `claude/recursing-saha-6d1278` `main`'i merge commit ile aldı.
 
 ## Önceki iş: Canberk'in dalından paket 2, 13 balık (2026-11-29, PR #106 ile birleşti, `44c60d9`)
 
