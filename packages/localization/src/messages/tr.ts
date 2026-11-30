@@ -314,6 +314,8 @@ export const tr = {
     metricStatus: { good: "Uygun", warning: "Sınırda", danger: "Yetersiz" },
     /** Göstergenin puanı iyi ama o ölçüte ait uyarı var: "Uygun" yerine uyarı sayısı yazar (yalnız görünüm). */
     metricWarnings: (count: number) => `${count} uyarı`,
+    /** Tehlike düzeyindeki uyarılar ayrı sayılır ("1 ciddi uyarı · 2 uyarı"). */
+    metricSeriousWarnings: (count: number) => `${count} ciddi uyarı`,
     /** "Veri güveni" ölçütünün sade açıklaması. */
     recordsCounted: (ready: number, total: number, userValue: number) => `Hesaba giren kayıtlar: ${ready}/${total}${userValue ? ` · ${userValue} kayıt senin girdiğin değerle` : ""}`,
     /** Canlı kaydı olmayan akvaryumda puan yerine gösterilen durum (kullanılabilirlik turu, 2026-11-12). */

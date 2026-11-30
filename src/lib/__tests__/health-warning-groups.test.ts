@@ -76,11 +76,11 @@ describe("su uyarısı varken 'Su değeri uyumu' yeşil 'Uygun' yazmaz (yalnız 
 
   it("uyarının rengini ve gerçek uyarı sayısını verir; kırmızı ve zaten sarı gösterge bozulmaz", () => {
     expect(metricView(water("good"), [])).toEqual({ status: "good" });
-    expect(metricView(water("good"), [stub("marinePh", "warning")])).toEqual({ status: "warning", warningCount: 1 });
-    expect(metricView(water("good"), [stub("marinePh", "warning"), stub("marineNitrate", "warning"), stub("heaterMissing", "warning")])).toEqual({ status: "warning", warningCount: 2 });
-    expect(metricView(water("good"), [stub("nitriteHigh", "danger"), stub("marinePh", "warning")])).toEqual({ status: "danger", warningCount: 2 });
+    expect(metricView(water("good"), [stub("marinePh", "warning")])).toEqual({ status: "warning", counts: { danger: 0, warning: 1 } });
+    expect(metricView(water("good"), [stub("marinePh", "warning"), stub("marineNitrate", "warning"), stub("heaterMissing", "warning")])).toEqual({ status: "warning", counts: { danger: 0, warning: 2 } });
+    expect(metricView(water("good"), [stub("nitriteHigh", "danger"), stub("marinePh", "warning")])).toEqual({ status: "danger", counts: { danger: 1, warning: 1 } });
     expect(metricView(water("warning"), [stub("marinePh", "warning")])).toEqual({ status: "warning" });
-    expect(metricView(water("warning"), [stub("nitriteHigh", "danger")])).toEqual({ status: "danger", warningCount: 1 });
+    expect(metricView(water("warning"), [stub("nitriteHigh", "danger")])).toEqual({ status: "danger", counts: { danger: 1, warning: 0 } });
     expect(metricView(water("danger"), [stub("marinePh", "warning")])).toEqual({ status: "danger" });
     // Su dışındaki uyarı ve su dışındaki gösterge etkilenmez.
     expect(metricView(water("good"), [stub("heaterMissing", "danger"), stub("phConflict", "danger")])).toEqual({ status: "good" });
@@ -100,22 +100,30 @@ describe("su uyarısı varken 'Su değeri uyumu' yeşil 'Uygun' yazmaz (yalnız 
       const before = JSON.stringify(analysis);
       const metric = analysis.metrics.find((item) => item.key === "water")!;
       expect(metric.status).toBe("good");
-      expect(metricView(metric, analysis.warnings)).toEqual({ status: "warning", warningCount: 1 });
+      expect(metricView(metric, analysis.warnings)).toEqual({ status: "warning", counts: { danger: 0, warning: 1 } });
       expect(JSON.stringify(analysis)).toBe(before);
     }
   });
 
   it("sayfa bu görünümü çizer; metin üç dilde uyarı sayısını yazar", async () => {
     await Promise.all([loadLocaleBundle("en"), loadLocaleBundle("es")]);
-    expect(page()).toContain("status={view.status} warningCount={view.warningCount}");
-    expect(page()).toContain("{warningCount!==undefined?metricWarningLabel(t.health,status,warningCount):");
+    expect(page()).toContain("status={view.status} warningCounts={view.counts}");
+    expect(page()).toContain("{warningCounts?metricWarningLabel(t.health,warningCounts):");
     expect((["tr", "en", "es"] as const).map((locale) => [messagesFor(locale).health.metricWarnings(1), messagesFor(locale).health.metricWarnings(2)])).toEqual([
       ["1 uyarı", "2 uyarı"], ["1 warning", "2 warnings"], ["1 advertencia", "2 advertencias"],
     ]);
-    // Tehlike yalnız renkle değil sözle de ayrılır; sarıda yalnız sayı.
-    const label = (locale: "tr" | "en" | "es", level: Level) => { const view = metricView(water("good"), [stub("nitriteHigh", level)]); return metricWarningLabel(messagesFor(locale).health, view.status, view.warningCount!); };
-    expect((["tr", "en", "es"] as const).map((locale) => [label(locale, "danger"), label(locale, "warning")])).toEqual([
-      ["1 uyarı · Yüksek risk", "1 uyarı"], ["1 warning · High risk", "1 warning"], ["1 advertencia · Riesgo alto", "1 advertencia"],
+    // Tehlike yalnız renkle değil sözle de ayrılır ve ayrı sayılır; genel sonucun sözü ("Yüksek risk") göstergede geçmez.
+    const label = (locale: "tr" | "en" | "es", danger: number, warning: number) => {
+      const own = [...["nitriteHigh", "ammoniaToxic"].slice(0, danger).map((code) => stub(code, "danger")), ...["marinePh", "marineKh"].slice(0, warning).map((code) => stub(code, "warning"))];
+      const text = metricWarningLabel(messagesFor(locale).health, metricView(water("good"), own).counts!);
+      for (const verdict of Object.values(messagesFor(locale).health.overall)) expect(text).not.toContain(verdict);
+      return text;
+    };
+    const combos = [[1, 0], [2, 0], [1, 2], [2, 1], [0, 1], [0, 2]] as const;
+    expect((["tr", "en", "es"] as const).map((locale) => combos.map(([danger, warning]) => label(locale, danger, warning)))).toEqual([
+      ["1 ciddi uyarı", "2 ciddi uyarı", "1 ciddi uyarı · 2 uyarı", "2 ciddi uyarı · 1 uyarı", "1 uyarı", "2 uyarı"],
+      ["1 serious warning", "2 serious warnings", "1 serious warning · 2 warnings", "2 serious warnings · 1 warning", "1 warning", "2 warnings"],
+      ["1 advertencia grave", "2 advertencias graves", "1 advertencia grave · 2 advertencias", "2 advertencias graves · 1 advertencia", "1 advertencia", "2 advertencias"],
     ]);
   });
 });

@@ -25,20 +25,24 @@ export const WATER_WARNING_CODES: ReadonlySet<string> = new Set([
   "nitrateTooHighSaltwater", "nitrateTooHigh", "nitrateHigh", "speciesTemperatureOutOfRange", "speciesPhOutOfRange",
 ]);
 
+/** Bir göstergeye ait uyarıların sayısı; tehlike ve sarı ayrı (toplam çift sayılmaz). */
+export interface MetricWarningCounts { danger: number; warning: number }
+
 /**
  * Göstergenin ekrandaki durumu. Puanı ve durumu motor verir; burada yalnız çelişki giderilir: su uyarısı varken "Su değeri uyumu" yeşil
- * "Uygun" yazmaz, uyarının rengini alır ve uyarı sayısını yazar (`warningCount`). Motorun durumu uyarılar kadar ağırsa aynen kalır.
+ * "Uygun" yazmaz, uyarının rengini alır ve uyarıları sayar (`counts`; tehlike ve sarı ayrı). Motorun durumu uyarılar kadar ağırsa aynen kalır.
  */
-export function metricView(metric: Pick<HealthMetric, "key" | "status">, warnings: readonly Pick<HealthWarning, "level" | "code">[]): { status: HealthMetric["status"]; warningCount?: number } {
+export function metricView(metric: Pick<HealthMetric, "key" | "status">, warnings: readonly Pick<HealthWarning, "level" | "code">[]): { status: HealthMetric["status"]; counts?: MetricWarningCounts } {
   const own = metric.key === "water" ? warnings.filter((warning) => WATER_WARNING_CODES.has(warning.code)) : [];
-  const worst = own.some((warning) => warning.level === "danger") ? "danger" : "warning";
+  const danger = own.filter((warning) => warning.level === "danger").length;
+  const worst = danger ? "danger" : "warning";
   if (!own.length || metric.status === "danger" || metric.status === worst) return { status: metric.status };
-  return { status: worst, warningCount: own.length };
+  return { status: worst, counts: { danger, warning: own.length - danger } };
 }
 
-/** Göstergenin uyarı sayısı metni; tehlikede durum sözü de yazar ("1 uyarı · Yüksek risk"), böylece sarıdan yalnız renkle ayrılmaz. */
-export function metricWarningLabel(health: Pick<Messages["health"], "metricWarnings" | "overall">, status: HealthMetric["status"], count: number): string {
-  return status === "danger" ? `${health.metricWarnings(count)} · ${health.overall.danger}` : health.metricWarnings(count);
+/** Göstergenin uyarı metni: tehlike sözle de ayrılır ("1 ciddi uyarı · 2 uyarı"); yalnız sarıda "2 uyarı". Genel sonucun sözleri kullanılmaz. */
+export function metricWarningLabel(health: Pick<Messages["health"], "metricWarnings" | "metricSeriousWarnings">, counts: MetricWarningCounts): string {
+  return [...(counts.danger ? [health.metricSeriousWarnings(counts.danger)] : []), ...(counts.warning ? [health.metricWarnings(counts.warning)] : [])].join(" · ");
 }
 
 /** Ekranda önce gösterilen seviye küçük sayıdır. */

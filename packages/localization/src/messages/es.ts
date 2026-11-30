@@ -280,6 +280,7 @@ export const es: Messages = {
     metricNoLivestockCounted: "Ningún animal entró en el cálculo",
     metricStatus: { good: "Adecuado", warning: "Al límite", danger: "Insuficiente" },
     metricWarnings: (count: number) => (count === 1 ? "1 advertencia" : `${count} advertencias`),
+    metricSeriousWarnings: (count: number) => (count === 1 ? "1 advertencia grave" : `${count} advertencias graves`),
     recordsCounted: (ready: number, total: number, userValue: number) => `Registros incluidos: ${ready}/${total}${userValue ? ` · ${userValue} con un valor que ingresaste` : ""}`,
     noLivestock: {
       title: "Todavía no hay animales que evaluar",
