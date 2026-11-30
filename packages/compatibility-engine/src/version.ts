@@ -123,5 +123,14 @@
 // boy oranına dayanan av uyarısı en çok "dikkat" kalır. "Tek tutulmalı" kaydında kaynağın kabul ettiği büyük grup (`groupFrom`) ve üstü uyarı almaz, çift
 // ile bu sayı arasındaki grup sarı `conspecificSmallGroup` alır. Birbirine karıştırılmayan gruplara keşiş yengeçleri ve gramma-dottyback eklendi. Yeni sabit
 // (`SPACE_TOTAL_RATIO`), uyarı kodları, kesin tehlike koşulu ve uyarı koşulu değiştiği için kural seti 1.18.0. Sonuç nesnesinin biçimi değişmez.
-export const ENGINE_VERSION = "1.21.0";
-export const RULESET_VERSION = "1.18.0";
+//
+// 1.22.0 başka bir dalın tuzlu su işine ayrıldı (karar 0048); bu dal onu atlar, birleşince sürüm sırası korunur.
+//
+// 1.23.0: harici termostat gerektiren ısıtıcı (bkz. docs/DECISIONS/0049-harici-termostat-gerektiren-isitici.md; fikir Canberk'in dalından, ürün sahibinin
+// kararı 2026-11-30: "Düşmesin, sarı uyarı"). Ekipman profilinde `requiresExternalTemperatureControl` (yalnız üreticinin sabit sıcaklık kontrolü olmadığını
+// açıkça yazdığı cihazda; bugün Dophin AH-1002). Kullanılabilir ısıtıcılardan biri böyleyse sarı `externalThermostatRequired`; puan, ölçütler ve hüküm
+// değişmez. `alone` yalnız metni seçer (yanında işaretsiz ısıtıcı var mı). Cihazın gücü ve hacmi kapasite hesabına bugünkü gibi girer. Elle
+// girilen ve katalog dışı ısıtıcılar kendiliğinden işaretlenmez; geçerli elle değeri olmayan tanınmayan cihaz kullanılabilir listeye girmez. Yeni uyarı
+// kodu ve koşulu geldiği için kural seti 1.20.0 (1.19.0, 1.22.0'a ayrıldı). Sonuç nesnesinin biçimi değişmez.
+export const ENGINE_VERSION = "1.23.0";
+export const RULESET_VERSION = "1.20.0";

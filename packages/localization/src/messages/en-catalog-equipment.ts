@@ -2467,4 +2467,6 @@ export const enCatalogEquipment: EquipmentTexts = {
   "e987d20d65f4356f": "the manufacturer's table gives conflicting volumes in liters and gallons, so the volume is not used",
   "1990043fb65d4d41": "item no. {1}",
   "8eafefc1a441b5ab": "Portable air pump that runs on mains power or a lithium battery",
+  "4564361116bc16db": "Heater without constant temperature control",
+  "de58f58f65701eb9": "the manufacturer asks you to check the water temperature with a thermometer",
 };

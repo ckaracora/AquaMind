@@ -201,6 +201,13 @@ export const trEngine = {
       title: fixed("Isıtıcı akvaryuma göre güçlü olabilir"),
       message: fixed("Yüksek güçlü ısıtıcı küçük hacimde sıcaklığı hızlı değiştirebilir. Güvenilir termostat ve doğru konumlandırma önemlidir."),
     },
+    externalThermostatRequired: {
+      title: fixed("Harici termostat gerekli"),
+      message: (p) => {
+        const many = list(p, "names").length > 1;
+        return `${nameList(list(p, "names"))}: ${many ? "üreticileri bu cihazlarda" : "üreticisi bu cihazda"} sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. ${flag(p, "alone") ? `Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.` : `Akvaryumda başka ısıtıcı olması ${many ? "bu cihazları" : "bu cihazı"} kapatmaz. Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da çıkarın.`}`;
+      },
+    },
     heaterMismatch: {
       title: fixed("Isıtıcı hacimle eşleşmiyor"),
       message: fixed("Seçilen ısıtıcının katalog hacim aralığı bu akvaryumu kapsamıyor."),

@@ -2467,4 +2467,6 @@ export const esCatalogEquipment: EquipmentTexts = {
   "e987d20d65f4356f": "en la tabla del fabricante el volumen en litros y en galones se contradice, por lo que el volumen no se usa",
   "1990043fb65d4d41": "n.º de artículo {1}",
   "8eafefc1a441b5ab": "Bomba de aire portátil que funciona con la red eléctrica o con batería de litio",
+  "4564361116bc16db": "Calentador sin control de temperatura constante",
+  "de58f58f65701eb9": "el fabricante pide vigilar la temperatura del agua con un termómetro",
 };

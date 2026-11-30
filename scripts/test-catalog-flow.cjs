@@ -4043,7 +4043,19 @@ for (const [id, flow, power, minL, maxL] of package1Equipment) {
   assert(/^https:\/\/(www\.qimeigroup\.com|www\.sera\.de|tropical\.pl)\//.test(item.sourceUrl), `${id} üreticinin sayfasına bağlanmalı`);
   assert(!withdrawnEquipmentIds.has(id) && !shopVerified(item), `${id} karar 0019 listelerinde olmamalı`);
 }
-assert.equal(equipmentCatalog.find((entry) => entry.id === "dophin-ah-1002-10"), undefined, "Dophin AH-1002 alınmadı: üretici sabit sıcaklık kontrolü olmadığını yazıyor, motor bunu ayırt etmiyor");
+// 2026-11-29 paket 3 (motor 1.23.0, karar 0049): Dophin AH-1002. Üretici sayfası: "AH-1002 (10W) | 20L/5Gal" ve "No constant temperature heating,
+// do place a thermometer to read water temperature." Harici termostat işareti yalnız bu cümleye dayanır; kardeş AH-1000 ve AH-1001 termostatlıdır.
+{
+  const item = equipmentCatalog.find((entry) => entry.id === "dophin-ah-1002-10");
+  assert.deepEqual([item?.category, item?.brand, item?.model, item?.powerW, item?.recommendedMinL, item?.recommendedMaxL, item?.requiresExternalTemperatureControl, item?.sourceUrl, item?.verifiedAt, item?.capacityDataNote],
+    ["heater", "Dophin", "AH-1002 10 W", 10, undefined, 20, true, "https://www.qimeigroup.com/Products_detail/dophin-preset-plastic-heater-ah1000.html", "2026-11-29", undefined], "Dophin AH-1002 üreticinin yazdığı 10 W, 20 L ve sabit sıcaklık kontrolü olmadığı bilgisini taşımalı");
+  assert.match(item.specifications, /Sabit sıcaklık kontrolü olmayan ısıtıcı/, "AH-1002'nin açıklaması termostatsız olduğunu söylemeli");
+  assert(!withdrawnEquipmentIds.has(item.id) && !shopVerified(item), "AH-1002 karar 0019 listelerinde olmamalı");
+  assert.equal(technicalDataReady(item), true, "AH-1002'nin gücü ve hacmi hesaba hazır");
+  // İşaret yalnız üreticinin açıkça yazdığı cihazdadır; katalog taraması (karar 0049) başka cihaz bulmadı.
+  assert.deepEqual(equipmentCatalog.filter((entry) => entry.requiresExternalTemperatureControl).map((entry) => entry.id), ["dophin-ah-1002-10"], "Harici termostat işareti yalnız AH-1002'de");
+  for (const id of ["dophin-ah-1000-10", "dophin-ah-1001-25"]) assert.equal(equipmentCatalog.find((entry) => entry.id === id)?.requiresExternalTemperatureControl, undefined, `${id} termostatlıdır`);
+}
 assert.equal(equipmentCatalog.find((entry) => entry.id === "tropical-cristal-standard-60")?.requiresAirPump, true, "Tropical Cristal Standard hava motoruyla çalışır");
 for (const id of ["sera-uvc-xtreme-800", "sera-uvc-xtreme-1200", "sera-bioactive-if-400-uv"]) {
   assert.equal(equipmentCatalog.find((entry) => entry.id === id)?.integratedUvcW, 5, `${id} 5 W UV-C lamba taşımalı`);

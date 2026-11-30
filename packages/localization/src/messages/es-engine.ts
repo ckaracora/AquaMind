@@ -191,6 +191,14 @@ export const esEngine: EngineMessages = {
       title: fixed("El calentador puede ser muy potente para el acuario"),
       message: fixed("Un calentador de alta potencia puede cambiar la temperatura rápidamente en un volumen pequeño. Son importantes un termostato confiable y una ubicación correcta."),
     },
+    externalThermostatRequired: {
+      title: fixed("Se necesita un termostato externo"),
+      message: (p) => {
+        const many = list(p, "names").length > 1;
+        const it = many ? "los" : "lo";
+        return `${nameList(list(p, "names"))}: ${many ? "los fabricantes indican que estos dispositivos no tienen" : "el fabricante indica que este dispositivo no tiene"} control de temperatura constante y ${many ? "piden" : "pide"} vigilar la temperatura del agua con un termómetro. ${flag(p, "alone") ? `Te sugerimos conectar${it} a un termostato externo o usar en su lugar un calentador con termostato.` : `Que haya otro calentador en el acuario no ${it} apaga. Te sugerimos conectar${it} a un termostato externo o retirar${it}.`}`;
+      },
+    },
     heaterMismatch: {
       title: fixed("El calentador no corresponde al volumen"),
       message: fixed("El rango de volumen que indica el catálogo para el calentador seleccionado no cubre este acuario."),

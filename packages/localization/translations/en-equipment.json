@@ -2463,5 +2463,7 @@
 {"key": "a28d71661ea08084", "fields": ["equipment.specifications"], "tr": "üretici gücü # W / # W diye iki değerle yazıyor; güç kullanılmaz", "en": "the manufacturer lists the power with two values, {1} W / {2} W; the power is not used"},
 {"key": "e987d20d65f4356f", "fields": ["equipment.specifications"], "tr": "üreticinin tablosunda litre ve galon hacmi çeliştiği için hacim kullanılmaz", "en": "the manufacturer's table gives conflicting volumes in liters and gallons, so the volume is not used"},
 {"key": "1990043fb65d4d41", "fields": ["equipment.specifications"], "tr": "ürün no. #", "en": "item no. {1}"},
-{"key": "8eafefc1a441b5ab", "fields": ["equipment.specifications"], "tr": "Şebeke ve lityum bataryayla çalışan taşınabilir hava motoru", "en": "Portable air pump that runs on mains power or a lithium battery"}
+{"key": "8eafefc1a441b5ab", "fields": ["equipment.specifications"], "tr": "Şebeke ve lityum bataryayla çalışan taşınabilir hava motoru", "en": "Portable air pump that runs on mains power or a lithium battery"},
+{"key": "4564361116bc16db", "fields": ["equipment.specifications"], "tr": "Sabit sıcaklık kontrolü olmayan ısıtıcı", "en": "Heater without constant temperature control"},
+{"key": "de58f58f65701eb9", "fields": ["equipment.specifications"], "tr": "üretici suyun sıcaklığını termometreyle izlemeyi istiyor", "en": "the manufacturer asks you to check the water temperature with a thermometer"}
 ]

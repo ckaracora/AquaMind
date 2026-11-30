@@ -161,6 +161,9 @@ const devices: Record<string, EquipmentProfileInput> = {
   bareFilter4: { id: "bareFilter4", category: "filter", brand: "Stub", model: "Verisiz 4" },
   notedFilter: { id: "notedFilter", category: "filter", brand: "Stub", model: "Notlu", capacityDataNote: "Üretici debi yayımlamıyor." },
   substrateHeater: { id: "substrateHeater", category: "heater", brand: "Stub", model: "Taban kablosu", powerW: 10, recommendedMinL: 40, recommendedMaxL: 120, passiveComponent: true },
+  // Motor 1.23.0 (karar 0049): üreticisi sabit sıcaklık kontrolü olmadığını yazan ısıtıcılar (Dophin AH-1002 gibi).
+  unregulatedHeater: { id: "unregulatedHeater", category: "heater", brand: "Stub", model: "Kontrolsüz", powerW: 100, recommendedMinL: 50, recommendedMaxL: 200, requiresExternalTemperatureControl: true },
+  unregulatedHeater2: { id: "unregulatedHeater2", category: "heater", brand: "Stub", model: "Kontrolsüz 2", powerW: 100, recommendedMinL: 50, recommendedMaxL: 200, requiresExternalTemperatureControl: true },
 };
 const resolver: KnowledgeResolver = {
   speciesForLivestock: (item) => (item.catalogId ? species[item.catalogId] : undefined),
@@ -258,6 +261,10 @@ const scenarios: Array<[string, HealthAnalysis]> = [
   ["kaynak avı adıyla sayıyor", analyze(tank(), [animal("namedHunter", "other"), animal("plain")], [])],
   ["kaynak av boyunu sayıyla veriyor", analyze(tank(), [animal("sizeHunter"), animal("halfCm")], [])],
   ["türlerin toplam alan ihtiyacı yüksek", analyze(tank({ netVolumeLiters: 55 }), [animal("plain"), animal("halfCm"), animal("tropicalStub")], [])],
+  // Motor 1.23.0 (karar 0049).
+  ["harici termostat gerektiren tek ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater")])],
+  ["harici termostat gerektiren iki ayrı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater2")])],
+  ["harici termostat gerektiren ısıtıcı, yanında termostatlı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("wattHeater")])],
 ];
 const scenario = (name: string) => scenarios.find(([label]) => label === name)![1];
 const warningOf = (analysis: HealthAnalysis, code: string) => analysis.warnings.find((warning) => warning.code === code)!;
@@ -278,7 +285,8 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
     // `filterNotRecorded` ve `heaterNotRecorded` geldi. 1.16.0 (karar 0041): `cycleIncomplete`. 1.18.0 (karar 0043): `spaceTooSmall`.
     // 1.19.0 (karar 0044): `conspecificPair` ve `incompatibleGroup` (uyarı), `incompatibleGroup` (ölçüt).
     // 1.21.0 (karar 0046): `conspecificSmallGroup` ve `spaceTotal` (uyarı), `spaceTotal` (ölçüt).
-    expect(sourceWarningCodes.size).toBe(66);
+    // 1.23.0 (karar 0049): `externalThermostatRequired` (uyarı).
+    expect(sourceWarningCodes.size).toBe(67);
     expect(sourceDetailCodes.size).toBe(41);
     expect(new Set(Object.keys(tr.warnings))).toEqual(sourceWarningCodes);
     expect(new Set(Object.keys(tr.metricDetails))).toEqual(sourceDetailCodes);
@@ -899,4 +907,30 @@ describe("ikinci kademe alan değerleri (karar 0045)", () => {
       for (const [messages, format] of [[tr, liters], [en, enLiters], [es, esLiters]] as const) expect(engineWarningText(messages, format, warning).message).not.toMatch(/hobi|hobby|aficionados/);
     }
   });
+});
+
+describe("harici termostat metinleri: üç dilde çözüm ve tekil/çoğul", () => {
+  for (const [locale, messages, replacement, otherHeater, claim] of [
+    ["tr", tr, "ya da yerine termostatlı bir ısıtıcı kullanın", "başka ısıtıcı olması", /durmadan|fazla ısın|termostatlı ısıtıcı bu/],
+    ["en", en, "or using a heater with a thermostat instead", "Another heater in the aquarium does not switch", /nonstop|overheat|The heater with a thermostat/],
+    ["es", es, "usar en su lugar un calentador con termostato", "otro calentador en el acuario no", /sin parar|sobrecalent|El calentador con termostato/],
+  ] as const) {
+    it.each([1, 2])(locale + ": %s modelde öneri yazılır, kaynağın yazmadığı iddia kurulmaz", (count) => {
+      const names = ["Model A", "Model B"].slice(0, count);
+      const source = warningOf(scenario("harici termostat gerektiren tek ısıtıcı"), "externalThermostatRequired");
+      const alone = engineWarningText(messages, liters, { ...source, params: { names, alone: true } });
+      const mixed = engineWarningText(messages, liters, { ...source, params: { names, alone: false } });
+      expect(alone.message).toContain(replacement);
+      expect(mixed.message).toContain(otherHeater);
+      expect(alone.message + mixed.message).not.toMatch(claim);
+      for (const name of names) {
+        expect(alone.message).toContain(name);
+        expect(mixed.message).toContain(name);
+      }
+      expect(alone.message + mixed.message).not.toMatch(/undefined|\[object Object\]/);
+      if (locale === "tr") expect(mixed.message).toContain(count === 1 ? "bu cihazı kapatmaz" : "bu cihazları kapatmaz");
+      if (locale === "en") expect(mixed.message).toContain(count === 1 ? "does not switch it off" : "does not switch them off");
+      if (locale === "es") expect(mixed.message).toContain(count === 1 ? "no lo apaga" : "no los apaga");
+    });
+  }
 });

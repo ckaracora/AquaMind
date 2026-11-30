@@ -2752,7 +2752,7 @@ const canberkPackage1Equipment: EquipmentProfile[] = ([
   {id:"dophin-ap1301",category:"air_pump",brand:"Dophin",model:"AP1301",specifications:"Süper sessiz kompakt hava motoru · 230 V / 50 Hz · 1,6 L/dakika (96 L/saat) · 1,8 W · 40–80 litre",ratedFlowLph:96,powerW:1.8,recommendedMinL:40,recommendedMaxL:80,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1301.html`},
   {id:"dophin-ap1501",category:"air_pump",brand:"Dophin",model:"AP1501",specifications:"Hava çıkışı ayarlanabilir süper sessiz hava motoru · 230 V / 50 Hz · 2,0 L/dakika (120 L/saat) · 1,8 W · 40–80 litre",ratedFlowLph:120,powerW:1.8,recommendedMinL:40,recommendedMaxL:80,adjustableFlow:true,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1501.html`},
   {id:"dophin-ap1502",category:"air_pump",brand:"Dophin",model:"AP1502",specifications:"Hava çıkışı ayarlanabilir süper sessiz hava motoru · 230 V / 50 Hz · 2,4 L/dakika (144 L/saat) · 2 W · 120–200 litre",ratedFlowLph:144,powerW:2,recommendedMinL:120,recommendedMaxL:200,adjustableFlow:true,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1501.html`},
-  // Dophin ön ayarlı plastik ısıtıcılar. AH-1002 alınmadı: üretici sabit sıcaklık kontrolü olmadığını yazıyor, motor bunu ayırt etmiyor.
+  // Dophin ön ayarlı plastik ısıtıcılar. AH-1002 (sabit sıcaklık kontrolü yok) paket 3 olarak motor 1.23.0 ile ayrıca alındı (`canberkPackage3Equipment`).
   {id:"dophin-mf-924",category:"heater",brand:"Dophin",model:"MF-924",specifications:"28 °C ön ayarlı, adaptörlü ısıtıcı · ±1,5 °C kontrol hassasiyeti · 110–240 V giriş, 12 V DC çıkış · aşırı ısınma koruması ve kırmızı durum LED'i · 25 W · 5–25 litre",powerW:25,recommendedMinL:5,recommendedMaxL:25,sourceUrl:`${qimei}dophin-aquarium-preset-plastic-heater-mf924.html`},
   {id:"dophin-ah-1011",category:"heater",brand:"Dophin",model:"AH-1011",specifications:"28 °C ön ayarlı tam dalgıç ısıtıcı · ±2 °C kontrol hassasiyeti · tatlı ve deniz suyu · 50 W · 50–100 litre",powerW:50,recommendedMinL:50,recommendedMaxL:100,sourceUrl:`${qimei}dophin-aquarium-preset-plastic-heater-ah1011.html`},
   {id:"dophin-ah-1000-10",category:"heater",brand:"Dophin",model:"AH-1000 10 W",specifications:"Termostatlı, 26–28 °C ön ayarlı ısıtıcı · tatlı ve deniz suyu · 10 W · 15 litreye kadar",powerW:10,recommendedMaxL:15,sourceUrl:dophinAh1000Source},
@@ -2767,6 +2767,11 @@ const canberkPackage1Equipment: EquipmentProfile[] = ([
   // Tropical: yalnız ürün adındaki litre ile İngilizce açıklamanın aynı olduğu Standard 60 alındı.
   {id:"tropical-cristal-standard-60",category:"filter",brand:"Tropical",model:"Cristal Standard Filter 60 l",specifications:"Hava motoruyla çalışan biyolojik sünger filtre · tatlı ve deniz suyu · 60 litreye kadar · ürün no. 00215",recommendedMaxL:60,requiresAirPump:true,sourceUrl:"https://tropical.pl/tropical/product/-cristal-standard-filter-60-l"},
 ] satisfies EquipmentProfile[]).map((item): EquipmentProfile => ({ ...item, verifiedAt: canberkPackage1VerifiedAt }));
+// Canberk'in dalından paket 3 (2026-11-29, motor 1.23.0, karar 0049): üreticinin "No constant temperature heating, do place a thermometer to read
+// water temperature." dediği ısıtıcı. `requiresExternalTemperatureControl` yalnız üreticinin bunu açıkça yazdığı cihazda true olur.
+const canberkPackage3Equipment: EquipmentProfile[] = [
+  {id:"dophin-ah-1002-10",category:"heater",brand:"Dophin",model:"AH-1002 10 W",specifications:"Sabit sıcaklık kontrolü olmayan ısıtıcı · tatlı ve deniz suyu · üretici suyun sıcaklığını termometreyle izlemeyi istiyor · 10 W · 20 litreye kadar",powerW:10,recommendedMaxL:20,requiresExternalTemperatureControl:true,sourceUrl:dophinAh1000Source,verifiedAt:"2026-11-29"},
+];
 
 export const hardwareEquipmentCatalog: EquipmentProfile[] = [
   ...fluvalCurrentPSeriesHeaters,
@@ -2848,4 +2853,5 @@ export const hardwareEquipmentCatalog: EquipmentProfile[] = [
   ...eheimCurrentInternalAndHangOnFilters,
   ...e4ShopEquipment,
   ...canberkPackage1Equipment,
+  ...canberkPackage3Equipment,
 ];

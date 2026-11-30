@@ -189,6 +189,14 @@ export const enEngine: EngineMessages = {
       title: fixed("The heater may be strong for the aquarium"),
       message: fixed("A high-power heater can change the temperature quickly in a small volume. A reliable thermostat and correct placement are important."),
     },
+    externalThermostatRequired: {
+      title: fixed("External thermostat needed"),
+      message: (p) => {
+        const many = list(p, "names").length > 1;
+        const it = many ? "them" : "it";
+        return `${nameList(list(p, "names"))}: ${many ? "the manufacturers state that these devices have" : "the manufacturer states that this device has"} no constant temperature control and ${many ? "ask" : "asks"} you to check the water temperature with a thermometer. ${flag(p, "alone") ? `We suggest connecting ${it} to an external thermostat or using a heater with a thermostat instead.` : `Another heater in the aquarium does not switch ${it} off. We suggest connecting ${it} to an external thermostat or removing ${it}.`}`;
+      },
+    },
     heaterMismatch: {
       title: fixed("The heater does not match the volume"),
       message: fixed("The selected heater's catalog volume range does not cover this aquarium."),
