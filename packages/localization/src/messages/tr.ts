@@ -571,6 +571,28 @@ export const tr = {
       loadFailed: "Davranış ve bakım bilgisi yüklenemedi.",
       sourcesTitle: "Kaynaklar",
       verifiedAt: (date: string) => `Son doğrulama: ${date}`,
+      /** Bakım zorluğu (2026-11-29): kaynak yazdıysa değer ve kaynağı; yazmıyorsa katalogdan çıkan "dikkat isteyen noktalar" (not değildir). */
+      difficultyTitle: "Bakım zorluğu",
+      difficultyUnknown: "Kaynaklarda zorluk bilgisi yok",
+      attentionTitle: "Dikkat isteyen noktalar",
+      attentionNote: "Katalog verisinden çıkarıldı; bir zorluk notu değildir.",
+      /** Sayı, hacim ve aralıklar ekranın biçimleyicisiyle gelir. */
+      attention: {
+        saltwaterOnly: "Yalnız tuzlu su",
+        noFreshwater: (saltwaterToo: boolean): string => (saltwaterToo ? "Tatlı suda tutulmaz; acı ya da tuzlu su ister" : "Tatlı suda tutulmaz; acı su ister"),
+        largeVolume: (volume: string) => `En az ${volume} akvaryum`,
+        speciesOnly: "Tür akvaryumu önerilir",
+        conspecificAll: "Kendi türüne saldırgan; genellikle tek tutulur",
+        predatory: "Avcı tür",
+        largeGroup: (count: string) => `Grup hâlinde tutulur: en az ${count} birey`,
+        narrowTemperature: (range: string) => `Dar sıcaklık aralığı: ${range}`,
+        narrowPh: (range: string) => `Dar pH aralığı: ${range}`,
+      },
+      confusedTitle: "Karıştırılabilir türler",
+      confusedNote: "Bu tür, listedeki türlerle karıştırılabilir.",
+      similarTitle: "Benzer bakım isteyen türler",
+      similarNote: "Katalog verisinden hesaplandı; birlikte tutulabilir demek değildir.",
+      backTo: (name: string) => `${name} kartına dön`,
     },
     /**
      * "Bu akvaryuma ne uyar?" (veri sprinti F, 2026-11-14; src/components/aquarium-fit.tsx, kurallar src/lib/aquarium-fit.ts). Yalnız davranışı

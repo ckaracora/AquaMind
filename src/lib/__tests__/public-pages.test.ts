@@ -251,3 +251,38 @@ describe("sayfa içeriği", () => {
     }
   });
 });
+
+// Tür kartıyla aynı zorluk, karıştırılabilir ve benzer tür bölümleri (2026-11-29).
+describe("zorluk ve benzer türler", () => {
+  it("kaynaklı zorluk değer ve kaynakla; kaynak yoksa 'bilgi yok' ve dikkat noktaları; bakım satırlarında zorluk yok", async () => {
+    const c = messagesFor("tr").livestock.card;
+    const guppy = (await publicSpeciesView("tr", "guppy"))!;
+    expect(guppy.difficulty.value).toBe(c.difficulties[speciesCare.guppy.difficulty!]);
+    expect(guppy.difficulty.source?.url).toBe(speciesCare.guppy.sources.difficulty);
+    expect(guppy.difficulty.attention).toBeUndefined();
+    expect(guppy.care.some((row) => row.label === c.careLabels.difficulty)).toBe(false);
+    const oscar = (await publicSpeciesView("tr", "oscar"))!;
+    expect(oscar.difficulty.unknown).toBe(c.difficultyUnknown);
+    expect(oscar.difficulty.attention?.items).toContain(c.attention.predatory);
+    expect(oscar.difficulty.attention?.note).toBe(c.attentionNote);
+    const html = plain(renderToStaticMarkup(createElement(PublicSpeciesPage, { view: oscar })));
+    expect(html).toContain(c.difficultyTitle);
+    expect(html).toContain(c.attentionNote);
+  });
+
+  it("benzer türler hesaptan; bağlantı yalnız herkese açık sayfası olan türe, o dilin adresiyle; not her dilde", async () => {
+    for (const locale of LOCALES) {
+      const view = (await publicSpeciesView(locale, "neon-tetra"))!;
+      const c = messagesFor(locale).livestock.card;
+      expect(view.similar?.note, locale).toBe(c.similarNote);
+      const cardinal = view.similar!.items.find((item) => item.scientificName === speciesById("cardinal-tetra")!.scientificName);
+      expect(cardinal?.href, locale).toBe(speciesPagePath(locale, "cardinal-tetra"));
+      for (const item of view.similar!.items) {
+        expect(item.name, locale).toBeTruthy();
+        if (item.href) expect(PUBLIC_SPECIES_IDS.some((id) => item.href === speciesPagePath(locale, id)), `${locale} ${item.href}`).toBe(true);
+      }
+    }
+    const html = renderToStaticMarkup(createElement(PublicSpeciesPage, { view: (await publicSpeciesView("en", "neon-tetra"))! }));
+    expect(html).toContain(`href="${speciesPagePath("en", "cardinal-tetra")}"`);
+  });
+});

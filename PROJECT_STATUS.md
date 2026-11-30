@@ -2,7 +2,19 @@
 
 Son güncelleme: 2026-11-30
 
-## Son iş: Canberk'in dalından paket 3, Dophin AH-1002 ve sabit sıcaklık kontrolü uyarısı (motor 1.23.0, karar 0049; 2026-11-29, dal `claude/canberk-heater-1`, `76ff1e7`; `main` `409f1cb` merge commit ile alındı (`a83e2b3`), PR #108 açık)
+## Son iş: bakım zorluğu ve karıştırılabilir türler (karar 0050, 2026-11-30, dal `claude/exciting-hugle-670d1d`, `55f8132`; `main` `ad21446` merge commit ile alındı)
+
+- **Ne:** tür kartında ve herkese açık tür sayfasında "Bakım zorluğu" (kaynaklı; yoksa katalogdan "dikkat isteyen noktalar"), "Karıştırılabilir türler" (her küme kendi kaynağıyla) ve "Benzer bakım isteyen türler" (hesap). Veri dondurması ürün sahibinin 2026-11-29 onayıyla yalnız bu iş için açıldı.
+- **Veri:** zorluk 41 → 99 tür (76 kolay, 21 yeni başlayana değil, 2 yalnız ileri düzey); 99'u alıntılı. Devin denetiminde 19 zorluk değeri ve 14 karıştırma kaydı, sonraki Claude kontrolünde `pearlscale-cichlid` zorluğu kaldırıldı. Karıştırılabilir tür 153 türde 232 kayıt. Kanıt `src/data/species-care-evidence.ts`; ayrıntı `docs/CATALOG_LOG.md` 2026-11-30, ham kayıtlar `docs/research/difficulty-2026-11/`.
+- **Denetim:** kararlar Gemini 4 Argon, denetim Claude Opus (parti başına), son tutarlılık taraması Claude (`audit/consistency.md`); ilk işlemede son kapı `pnpm verify` yeşildi (vitest 87 dosya / 1.187 test). Devin düzeltmesi sonrası `verify_decisions.py` 1–6: 0 hata, `npx tsc --noEmit -p .` temiz, hedefli altı test dosyası 81/81; bu düzeltmede `pnpm verify` işçi talimatı gereği koşulmadı.
+- **Açık:** işlenen veri ve kod değişikliğinin karşı firma kontrolü; sınır vakalar `audit/consistency.md`; bilimsel adı yazılmamış 5 karıştırma kaydı eklenmedi. Eşikler onaylandı (Burak, 2026-11-30, karar 0050).
+- **`main` alındıktan sonra (2026-11-30):** katalog 484 tür. 471 tür tarandı; sonradan eklenen 13 balık (Canberk paket 2, PR #106) bu taramanın dışında, zorluk ve karıştırılan tür alanları boş (zorluğu olmayan tür 484'te 385). `plain-silver-dollar` (Metynnis hypsauchen) artık katalogda olduğu için iki karıştırma kaydına kimliği bağlandı (59 → 61). Benzer tür testinde neon tetra listesine `yellow-phantom-tetra` girdi (kurala uygun). `pnpm verify` yeşil: tip denetimi, katalog akışı, sağlık senaryoları, hesaplayıcılar, katalog denetimi, 90 Vitest dosyasında 1265 test, üretim derlemesi, dil paketi sınırı (93 herkese açık sayfa). Telefon genişliğinde neon tetra, diskus ve katil salyangoz kartı ile `/tr/tur/neon-tetra` görüldü: taşma ve konsol hatası yok.
+
+## Birleştirme kaydı: PR #108
+
+- PR #108 (`claude/canberk-heater-1`, Dophin AH-1002 ve sabit sıcaklık kontrolü uyarısı, motor 1.23.0, kural seti 1.20.0, karar 0049) `main` dalına merge commit ile birleşti: `ad21446`, 2026-11-30.
+
+## Önceki iş: Canberk'in dalından paket 3, Dophin AH-1002 ve sabit sıcaklık kontrolü uyarısı (motor 1.23.0, karar 0049; 2026-11-29, dal `claude/canberk-heater-1`, `76ff1e7`; `main` `409f1cb` merge commit ile alındı (`a83e2b3`), PR #108 ile birleşti, `ad21446`)
 
 - **Ne:** paket 1'de bırakılan Dophin AH-1002 10 W kataloğa eklendi ve Canberk'in dalındaki termostatsız ısıtıcı fikri bizim motorumuza uyarlandı. Üretici sayfası: "No constant temperature heating, do place a thermometer to read water temperature." ve "AH-1002 (10W) | 20L/5Gal". Yeni alan `requiresExternalTemperatureControl` yalnız bu kayıtta true (283 ısıtıcı tarandı, kaynağı bunu açıkça yazan başka cihaz yok). Dalın kodu, sürümü (1.14.0), fikstürü ve karar 0035'i alınmadı.
 - **Kural (motor 1.23.0, kural seti 1.20.0; `docs/DECISIONS/0049-harici-termostat-gerektiren-isitici.md`):** Burak'ın kararı 2026-11-30, "Düşmesin, sarı uyarı": kullanılabilir ısıtıcılardan biri işaretliyse yalnız sarı "Isıtıcıda sabit sıcaklık kontrolü yok" (`externalThermostatRequired`); tek ısıtıcı olsa bile puan, ölçütler ve hüküm değişmez. `alone` yalnız metni seçer (yanında işaretsiz ısıtıcı var mı); metin öbür cihazın özelliği hakkında iddia kurmaz. Cihazın gücü ve hacmi kapasite hesabına bugünkü gibi girer. Metinler TR/EN/ES. Kırmızı seçenek reddedildi (0049). Motor 1.22.0 (karar 0048, PR #107) bu dalın altında.

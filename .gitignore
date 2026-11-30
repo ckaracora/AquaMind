@@ -10,3 +10,5 @@ out
 supabase/.temp/
 supabase/.branches/
 .DS_Store
+# Zorluk araştırmasının aday cümleleri (kaynak metin parçaları); yerel kalır, betiklerle yeniden üretilir
+docs/research/difficulty-2026-11/candidates/
