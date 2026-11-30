@@ -77,7 +77,7 @@ export function cardSources(profile: SpeciesProfile, records: readonly BehaviorR
   const urls = [
     ...(profile.sourceUrl ? [profile.sourceUrl] : []), ...(profile.additionalSourceUrls ?? []), ...Object.values(profile.secondarySources ?? {}).flat(),
     ...(records ?? []).flatMap((record) => [record.sourceUrl, ...(record.additionalSourceUrls ?? [])]),
-    ...Object.values(care?.sources ?? {}),
+    ...Object.values(care?.sources ?? {}), ...(care?.confusedWith ?? []).map((entry) => entry.sourceUrl),
   ].filter((url): url is string => typeof url === "string" && /^https:\/\//.test(url));
   const dates = [profile.verifiedAt, ...(records ?? []).map((record) => record.verifiedAt), care?.verifiedAt].filter((date): date is string => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date));
   return {
@@ -89,4 +89,67 @@ export function cardSources(profile: SpeciesProfile, records: readonly BehaviorR
 /** Bakım bilgisinin metin alanları; ekran sırası budur. */
 export const CARE_TEXT_FIELDS = ["diet", "sexing", "breeding"] as const;
 /** Kartta gösterilecek bakım bilgisi var mı? (Olmayan bölüm çizilmez.) */
-export const hasCareInfo = (care: SpeciesCare | undefined): care is SpeciesCare => Boolean(care && (CARE_TEXT_FIELDS.some((field) => care[field]) || care.lifespan || care.difficulty || care.swimLevels?.length || care.hardnessDgh));
+export const hasCareInfo = (care: SpeciesCare | undefined): care is SpeciesCare => Boolean(care && (CARE_TEXT_FIELDS.some((field) => care[field]) || care.lifespan || care.difficulty || care.swimLevels?.length || care.hardnessDgh || care.confusedWith?.length));
+
+/**
+ * "Dikkat isteyen noktalar" (2026-11-29): kaynakta zorluk bilgisi olmayan türde, katalogdaki kaynaklı alanlardan çıkan olgular. Not ya da puan
+ * değildir, bir zorluk derecesine çevrilmez; ekran altına "Katalog verisinden çıkarıldı; bir zorluk notu değildir." yazar. Eşikler yalnız burada
+ * tutulur (ürün sahibine gösterilecek, değişirse yalnız bu sabit değişir).
+ */
+export const ATTENTION_THRESHOLDS = {
+  /** En az akvaryum hacmi bu değer ya da üstündeyse (litre). */
+  largeVolumeL: 300,
+  /** En az grup bu sayı ya da üstündeyse. */
+  largeGroup: 6,
+  /** Sıcaklık aralığının genişliği bu değer ya da altındaysa (°C). */
+  narrowTemperatureC: 3,
+  /** pH aralığının genişliği bu değer ya da altındaysa. */
+  narrowPh: 0.5,
+} as const;
+
+export type AttentionPoint =
+  | { kind: "saltwaterOnly" }
+  | { kind: "noFreshwater"; saltwaterToo: boolean }
+  | { kind: "largeVolume"; volumeL: number }
+  | { kind: "speciesOnly" }
+  | { kind: "conspecificAll" }
+  | { kind: "predatory" }
+  | { kind: "largeGroup"; count: number }
+  | { kind: "narrowTemperature"; range: [number, number] }
+  | { kind: "narrowPh"; range: [number, number] };
+
+/**
+ * Türün dikkat isteyen noktaları, ekran sırasıyla: su türü, hacim, tür akvaryumu, kendi türüne saldırganlık, avcılık, grup, sıcaklık, pH. Davranış
+ * maddeleri davranış özetiyle aynı kuraldan gelir (`behaviorSummary`: kaynak türün asıl avcı olmadığını yazıyorsa "avcı" çıkmaz; kaynakların
+ * çeliştiği kayıt madde olmaz). Hiçbir alan eşiği geçmiyorsa boş liste.
+ */
+export function attentionPoints(profile: SpeciesProfile, records: readonly BehaviorRecord[] | undefined): AttentionPoint[] {
+  const points: AttentionPoint[] = [];
+  const water = new Set(profile.waterTypes ?? ["freshwater"]);
+  if (water.size === 1 && water.has("saltwater")) points.push({ kind: "saltwaterOnly" });
+  else if (!water.has("freshwater")) points.push({ kind: "noFreshwater", saltwaterToo: water.has("saltwater") });
+  if (profile.minVolumeL >= ATTENTION_THRESHOLDS.largeVolumeL) points.push({ kind: "largeVolume", volumeL: profile.minVolumeL });
+  const behavior = new Set(behaviorSummary(profile, records).lines.filter((line) => !line.conflict).map((line) => line.kind));
+  if (behavior.has("speciesOnly")) points.push({ kind: "speciesOnly" });
+  if (behavior.has("conspecificAll")) points.push({ kind: "conspecificAll" });
+  if (behavior.has("predatory")) points.push({ kind: "predatory" });
+  if (profile.minGroup >= ATTENTION_THRESHOLDS.largeGroup) points.push({ kind: "largeGroup", count: profile.minGroup });
+  const [low, high] = profile.temperature;
+  if (high - low <= ATTENTION_THRESHOLDS.narrowTemperatureC) points.push({ kind: "narrowTemperature", range: [low, high] });
+  // Kayan nokta farkı (ör. 7,2 − 6,7) eşiği kaçırmasın diye onda bire yuvarlanır.
+  if (profile.ph && Math.round((profile.ph[1] - profile.ph[0]) * 10) / 10 <= ATTENTION_THRESHOLDS.narrowPh) points.push({ kind: "narrowPh", range: [profile.ph[0], profile.ph[1]] });
+  return points;
+}
+
+/** Kaynaklı bakım zorluğu: değer ve kaynağın adı/adresi. Kaynak adresi olmayan zorluk gösterilmez (veri testi her zorluğun adresini ister). */
+export function sourcedDifficulty(care: SpeciesCare | undefined): { value: NonNullable<SpeciesCare["difficulty"]>; source: { name: string; url: string } } | undefined {
+  const url = care?.sources.difficulty;
+  return care?.difficulty && url ? { value: care.difficulty, source: { name: sourceNameFromUrl(url), url } } : undefined;
+}
+
+/** Kaynağın karıştırılabilir dediği türler, kaynak sayfasına göre kümelenmiş (her küme kendi kaynak bağlantısıyla yazılır); alan boşsa boş liste. */
+export function confusedSpecies(care: SpeciesCare | undefined): { species: NonNullable<SpeciesCare["confusedWith"]>; source: { name: string; url: string } }[] {
+  const groups = new Map<string, NonNullable<SpeciesCare["confusedWith"]>>();
+  for (const entry of care?.confusedWith ?? []) groups.set(entry.sourceUrl, [...(groups.get(entry.sourceUrl) ?? []), entry]);
+  return [...groups].map(([url, species]) => ({ species, source: { name: sourceNameFromUrl(url), url } }));
+}

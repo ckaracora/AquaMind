@@ -1,8 +1,15 @@
 # AquaMind proje durumu
 
-Son güncelleme: 2026-11-21
+Son güncelleme: 2026-11-30
 
-## Son iş: herkese açık tür sayfaları, 1. paket (B1, 2026-11-21, dal `claude/google-pages-1`, commit edildi, push edilmedi)
+## Son iş: bakım zorluğu ve karıştırılabilir türler (karar 0050, 2026-11-30, dal `claude/exciting-hugle-670d1d`, commit edilmedi)
+
+- **Ne:** tür kartında ve herkese açık tür sayfasında "Bakım zorluğu" (kaynaklı; yoksa katalogdan "dikkat isteyen noktalar"), "Karıştırılabilir türler" (her küme kendi kaynağıyla) ve "Benzer bakım isteyen türler" (hesap). Veri dondurması ürün sahibinin 2026-11-29 onayıyla yalnız bu iş için açıldı.
+- **Veri:** zorluk 41 → 99 tür (76 kolay, 21 yeni başlayana değil, 2 yalnız ileri düzey); 99'u alıntılı. Devin denetiminde 19 zorluk değeri ve 14 karıştırma kaydı, sonraki Claude kontrolünde `pearlscale-cichlid` zorluğu kaldırıldı. Karıştırılabilir tür 153 türde 232 kayıt. Kanıt `src/data/species-care-evidence.ts`; ayrıntı `docs/CATALOG_LOG.md` 2026-11-30, ham kayıtlar `docs/research/difficulty-2026-11/`.
+- **Denetim:** kararlar Gemini 4 Argon, denetim Claude Opus (parti başına), son tutarlılık taraması Claude (`audit/consistency.md`); ilk işlemede son kapı `pnpm verify` yeşildi (vitest 87 dosya / 1.187 test). Devin düzeltmesi sonrası `verify_decisions.py` 1–6: 0 hata, `npx tsc --noEmit -p .` temiz, hedefli altı test dosyası 81/81; bu düzeltmede `pnpm verify` işçi talimatı gereği koşulmadı.
+- **Açık:** işlenen veri ve kod değişikliğinin karşı firma kontrolü; sınır vakalar `audit/consistency.md`; bilimsel adı yazılmamış 5 karıştırma kaydı eklenmedi. Eşikler onaylandı (Burak, 2026-11-30, karar 0050).
+
+## Önceki iş: herkese açık tür sayfaları, 1. paket (B1, 2026-11-21, dal `claude/google-pages-1`, commit edildi, push edilmedi)
 
 - **Ne:** her tür için sade, derleme anında düz HTML olarak üretilen, herkese açık bilgi sayfası; Google'a kapalı başlar (karar 0047, `docs/DECISIONS/0047-herkese-acik-tur-sayfalari.md`). 30 tatlı su türü × Türkçe, İngilizce, İspanyolca + üç dizin sayfası = 93 sayfa: `/tr/tur/<kimlik>`, `/en/species/<kimlik>`, `/es/especies/<kimlik>`. Her sayfada `noindex` (açma ayarı kapalıyken), tek `canonical`, üç dilin `hreflang` bağlantısı; altta kaynak adları ve bağlantıları küçük yazıyla; "Kendi akvaryumunda dene" canlılar sayfasını tür seçili açar. İçerik yalnız katalogdan (yeni veri yok).
 - **Yerleşim:** uygulama ekranları `src/app/(app)/` altına taşındı (adresler aynı; testlerdeki dosya yolları güncellendi), herkese açık sayfalar `src/app/(public)/<dil>/` altında kendi kök yerleşimleriyle (dil betiği ve sağlayıcı yok). Eşleşmeyen uygulama adresleri kontrol turunda eklenen `(app)/[...notFound]/page.tsx` ile önceki gibi uygulama yerleşimi içinde 404 verir.

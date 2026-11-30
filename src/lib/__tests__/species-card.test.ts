@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { speciesCatalog, type SpeciesProfile } from "@/data/catalog-species";
+import { speciesById, speciesCatalog, type SpeciesProfile } from "@/data/catalog-species";
 import { speciesBehavior, type BehaviorRecord } from "@/data/species-behavior";
 import { speciesCare } from "@/data/species-care";
-import { behaviorSummary, cardSources, hasCareInfo, sourceNameFromUrl } from "@/lib/species-card";
+import { ATTENTION_THRESHOLDS, attentionPoints, behaviorSummary, cardSources, confusedSpecies, hasCareInfo, sourcedDifficulty, sourceNameFromUrl } from "@/lib/species-card";
 import { en } from "../../../packages/localization/src/messages/en";
 import { es } from "../../../packages/localization/src/messages/es";
 import { tr } from "../../../packages/localization/src/messages/tr";
@@ -120,5 +120,54 @@ describe("tür kartı ekranları", () => {
       expect(script).toContain(`["${file}", "${marker}"]`);
       expect(readFileSync(`packages/localization/src/messages/${file}`, "utf8")).toContain(marker);
     }
+  });
+});
+
+// "Dikkat isteyen noktalar" (2026-11-29): katalogdaki kaynaklı alanlardan çıkan olgular; eşikler `ATTENTION_THRESHOLDS`'ta, not vermez.
+describe("dikkat isteyen noktalar", () => {
+  const base = speciesById("zebra-danio")!;
+  const calm = { ...base, waterTypes: ["freshwater" as const], minVolumeL: 60, minGroup: 2, temperature: [18, 26] as [number, number], ph: [6, 8] as [number, number], predatory: false, speciesOnly: false };
+  const kinds = (profile: typeof base, records?: Parameters<typeof attentionPoints>[1]) => attentionPoints(profile, records).map((point) => point.kind);
+
+  it("eşikler tek yerde: 300 L, 6 birey, 3 °C, 0,5 pH", () => {
+    expect(ATTENTION_THRESHOLDS).toEqual({ largeVolumeL: 300, largeGroup: 6, narrowTemperatureC: 3, narrowPh: 0.5 });
+  });
+
+  it("eşiği geçmeyen türde boş liste; eşikler dahil sayılır", () => {
+    expect(attentionPoints(calm, [])).toEqual([]);
+    expect(attentionPoints({ ...calm, minVolumeL: 300, minGroup: 6, temperature: [24, 27], ph: [6.5, 7] }, [])).toEqual([
+      { kind: "largeVolume", volumeL: 300 }, { kind: "largeGroup", count: 6 }, { kind: "narrowTemperature", range: [24, 27] }, { kind: "narrowPh", range: [6.5, 7] },
+    ]);
+    expect(kinds({ ...calm, minVolumeL: 299, minGroup: 5, temperature: [24, 27.5], ph: [6.7, 7.3] }, [])).toEqual([]);
+    expect(kinds({ ...calm, ph: [6.7, 7.2] }, [])).toEqual(["narrowPh"]);
+  });
+
+  it("su türü: yalnız tuzlu su; tatlı su yoksa acı (ya da acı ve tuzlu) su", () => {
+    expect(attentionPoints({ ...calm, waterTypes: ["saltwater"], ph: undefined }, [])).toEqual([{ kind: "saltwaterOnly" }]);
+    expect(attentionPoints({ ...calm, waterTypes: ["brackish"] }, [])).toEqual([{ kind: "noFreshwater", saltwaterToo: false }]);
+    expect(attentionPoints({ ...calm, waterTypes: ["brackish", "saltwater"] }, [])).toEqual([{ kind: "noFreshwater", saltwaterToo: true }]);
+    expect(kinds({ ...calm, waterTypes: ["freshwater", "brackish"] }, [])).toEqual([]);
+  });
+
+  it("davranış maddeleri davranış özetiyle aynı: tür akvaryumu, kendi türüne saldırgan, avcı; çelişkili kayıt ve 'asıl avcı değil' madde olmaz", () => {
+    const record = (flag: BehaviorRecord["flag"], extra: Partial<BehaviorRecord> = {}): BehaviorRecord => ({ flag, confidence: "explicit", evidence: "x", source: "Seriously Fish", sourceUrl: "https://www.seriouslyfish.com/species/x/", verifiedAt: "2026-11-14", ...extra } as BehaviorRecord);
+    expect(kinds({ ...calm, speciesOnly: true, predatory: true }, [record("conspecificAggression", { value: "all" })])).toEqual(["speciesOnly", "conspecificAll", "predatory"]);
+    expect(kinds({ ...calm, predatory: true }, [record("notPiscivorous")])).toEqual([]);
+    expect(kinds(calm, [record("conspecificAggression", { value: "all", confidence: "conflict" })])).toEqual([]);
+    expect(kinds(speciesById("oscar")!, speciesBehavior.oscar)).toEqual(expect.arrayContaining(["largeVolume", "predatory"]));
+  });
+
+  it("kaynaklı zorluk yalnız kaynak adresiyle; karıştırılan türler kaynak sayfasına göre kümeli", () => {
+    expect(sourcedDifficulty(speciesCare.guppy)).toEqual({ value: speciesCare.guppy.difficulty, source: { name: sourceNameFromUrl(speciesCare.guppy.sources.difficulty!), url: speciesCare.guppy.sources.difficulty } });
+    expect(sourcedDifficulty({ difficulty: "easy", sources: {}, verifiedAt: "2026-11-14" })).toBeUndefined();
+    expect(sourcedDifficulty(undefined)).toBeUndefined();
+    const url = "https://www.practicalfishkeeping.co.uk/x/";
+    const other = "https://www.seriouslyfish.com/species/x/";
+    const [a, b, d] = [{ scientificName: "A a", sourceUrl: url }, { scientificName: "B b", sourceUrl: other }, { scientificName: "D d", sourceUrl: url }];
+    const care = { confusedWith: [a, b, d], sources: {}, verifiedAt: "2026-11-29" };
+    expect(confusedSpecies(care)).toEqual([{ species: [a, d], source: { name: "Practical Fishkeeping", url } }, { species: [b], source: { name: "Seriously Fish", url: other } }]);
+    expect(confusedSpecies({ confusedWith: [], sources: {}, verifiedAt: "2026-11-29" })).toEqual([]);
+    expect(confusedSpecies(undefined)).toEqual([]);
+    expect(cardSources(speciesById("guppy")!, undefined, care).sources.map((source) => source.url)).toEqual(expect.arrayContaining([url, other]));
   });
 });

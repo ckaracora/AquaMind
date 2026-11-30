@@ -7,6 +7,7 @@ import { enCatalogSpeciesCare } from "../../../packages/localization/src/message
 import { speciesById, type SpeciesProfile } from "@/data/catalog-species";
 import { speciesBehavior, type BehaviorRecord } from "@/data/species-behavior";
 import { speciesCare } from "@/data/species-care";
+import { sourceNameFromUrl } from "@/lib/species-card";
 
 // Tür kartının çizimi (veri sprinti F): katalog değerleri, davranış özeti, bakım bilgisi ve kaynaklar; olmayan alan çizilmez. Dil ve görüntü
 // biçimi sağlayıcı yerine sınama değerleriyle verilir (src/lib/__tests__/livestock-search.test.ts ile aynı yöntem).
@@ -122,5 +123,86 @@ describe("ikinci kademe değerler (karar 0045)", () => {
     expect(html).toContain("<details");
     expect(html).toMatch(/class="break-all /);
     expect(html).toMatch(/<details class="mt-1 min-w-0 /);
+  });
+});
+
+// Bakım zorluğu, karıştırılabilir türler ve benzer bakım isteyen türler (2026-11-29). Karıştırılan tür sahte bakım kaydıyla (katalog verisi değil).
+describe("zorluk, karıştırılabilir ve benzer türler", () => {
+  const renderWith = (id: string, data: Parameters<typeof SpeciesCardContent>[0]["data"], openSpecies?: (profile: SpeciesProfile) => void) =>
+    plain(renderToStaticMarkup(createElement(SpeciesCardContent, { profile: speciesById(id)!, titleId: "t", data, failed: false, retry: () => {}, close: () => {}, careText: (text: string) => text, openSpecies })));
+
+  it("kaynaklı zorluk: değer ve kaynağın adı; dikkat noktaları çizilmez; bakım bölümünde ayrıca satır yok", () => {
+    const c = messagesFor("tr").livestock.card;
+    expect(speciesCare.guppy.difficulty).toBeDefined();
+    const text = render("guppy");
+    expect(text).toContain(c.difficultyTitle);
+    expect(text).toContain(c.difficulties[speciesCare.guppy.difficulty!]);
+    expect(text).toContain(`${c.difficulties[speciesCare.guppy.difficulty!]} ${c.source(sourceNameFromUrl(speciesCare.guppy.sources.difficulty!))}`);
+    expect(text).not.toContain(c.difficultyUnknown);
+    expect(text).not.toContain(c.attentionTitle);
+    expect(text.split(c.difficulties[speciesCare.guppy.difficulty!]).length - 1).toBe(1);
+  });
+
+  it("kaynakta zorluk yoksa 'bilgi yok' ve katalogdan çıkan dikkat noktaları, altında 'zorluk notu değildir'", () => {
+    const c = messagesFor("tr").livestock.card;
+    expect(speciesCare.oscar?.difficulty).toBeUndefined();
+    const text = render("oscar");
+    expect(text).toContain(c.difficultyUnknown);
+    expect(text).toContain(c.attentionTitle);
+    expect(text).toContain(c.attention.largeVolume("540 L"));
+    expect(text).toContain(c.attention.predatory);
+    expect(text).toContain(c.attentionNote);
+    expect(text).not.toContain(c.difficulties.easy);
+  });
+
+  it("yüklenmeden zorluk bölümü çizilmez; dikkat noktası olmayan türde yalnız 'bilgi yok' yazar", () => {
+    const c = messagesFor("tr").livestock.card;
+    expect(render("oscar", false)).not.toContain(c.difficultyTitle);
+    const calm: SpeciesProfile = { ...speciesById("zebra-danio")!, minGroup: 2, temperature: [18, 26], ph: [6, 8], minVolumeL: 60, predatory: false, speciesOnly: false };
+    const text = plain(renderToStaticMarkup(createElement(SpeciesCardContent, { profile: calm, titleId: "t", data: { behavior: [], care: undefined }, failed: false, retry: () => {}, close: () => {}, careText: (value: string) => value })));
+    expect(text).toContain(c.difficultyUnknown);
+    expect(text).not.toContain(c.attentionTitle);
+  });
+
+  it("benzer bakım isteyen türler: hesaplanan sıra, her biri karta bağlantı; 'birlikte tutulabilir demek değildir' notu", () => {
+    const c = messagesFor("tr").livestock.card;
+    const similar = ["cardinal-tetra", "green-neon-tetra"].map((id) => speciesById(id)!);
+    const opened: string[] = [];
+    const html = renderToStaticMarkup(createElement(SpeciesCardContent, { profile: speciesById("neon-tetra")!, titleId: "t", data: { similar }, failed: false, retry: () => {}, close: () => {}, careText: (text: string) => text, openSpecies: (profile) => opened.push(profile.id) }));
+    const text = plain(html);
+    expect(text).toContain(c.similarTitle);
+    expect(text).toContain(c.similarNote);
+    expect(text.indexOf(speciesById("cardinal-tetra")!.scientificName)).toBeLessThan(text.indexOf("Paracheirodon simulans"));
+    expect(html).toContain(`aria-label="${c.openFor(speciesById("cardinal-tetra")!.commonName)}"`);
+    expect(renderWith("neon-tetra", { similar: [] })).not.toContain(c.similarTitle);
+  });
+
+  it("karıştırılabilir türler yalnız alan doluysa: kaynağın bağlantısı, katalogdaki tür bağlantılı, yaygın ad yalnız Türkçede", () => {
+    const c = messagesFor("tr").livestock.card;
+    const url = "https://www.seriouslyfish.com/species/paracheirodon-innesi/";
+    const care = { confusedWith: [{ scientificName: "Paracheirodon axelrodi", speciesId: "cardinal-tetra", sourceUrl: url }, { scientificName: null, commonName: "Sahte ad", sourceUrl: "https://www.fishkeeper.co.uk/x" }], sources: {}, verifiedAt: "2026-11-29" };
+    const profiles = { "cardinal-tetra": speciesById("cardinal-tetra")! };
+    const text = renderWith("neon-tetra", { care, profiles }, () => {});
+    expect(text).toContain(c.confusedTitle);
+    expect(text).toContain("Paracheirodon axelrodi");
+    expect(text).toContain("Sahte ad");
+    expect(text.indexOf(c.source("Seriously Fish"))).toBeGreaterThan(text.indexOf("Paracheirodon axelrodi"));
+    expect(text.indexOf(c.source("Seriously Fish"))).toBeLessThan(text.indexOf("Sahte ad"));
+    expect(text.indexOf(c.source("Fishkeeper"))).toBeGreaterThan(text.indexOf("Sahte ad"));
+    expect(renderWith("neon-tetra", { care: { sources: {}, verifiedAt: "2026-11-29" } })).not.toContain(c.confusedTitle);
+    store.locale = "en";
+    const english = renderWith("neon-tetra", { care, profiles }, () => {});
+    expect(english).toContain(messagesFor("en").livestock.card.confusedTitle);
+    expect(english).not.toContain("Sahte ad");
+  });
+
+  it("üç dilde başlıklar ve not o dilde", () => {
+    for (const locale of ["tr", "en", "es"] as const) {
+      store.locale = locale;
+      const c = messagesFor(locale).livestock.card;
+      const text = render("oscar");
+      expect(text, locale).toContain(c.difficultyUnknown);
+      expect(text, locale).toContain(c.attentionNote);
+    }
   });
 });

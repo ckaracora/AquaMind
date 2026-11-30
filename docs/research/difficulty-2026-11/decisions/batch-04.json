@@ -1,0 +1,1322 @@
+{
+  "batch": 4,
+  "decidedAt": "2026-11-29",
+  "decidedBy": "antigravity gemini-4-argon-high",
+  "species": [
+    {
+      "id": "long-tentacle-anemone",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "notForBeginners",
+      "sourceUrl": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-invertebrates/how-to-look-after-anemones/",
+      "quote": "Anemones can have specific requirements and are best kept by more experienced aquarists.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Kayıtlı OATA anemon bakım rehberinde anemonların özel gereksinimleri olduğu ve deneyimli akvaristlere uygun olduğu açıkça belirtilmiş; Meerwasser-Lexikon'da yapısal 'Schwierigkeitsgrad: Mittel' etiketi ve düzyazıda bubble-tip anemona göre biraz daha hassas olduğu ('etwas empfindlicher als z. B. die Kupferanemone') geçiyor."
+    },
+    {
+      "id": "lujans-pleco-l127",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "ScotCat factsheet i=115'te satır sonu etiketleriyle bölünmüş tam cümle: '[T]his is an ideal community catfish as it is quite a hardy character living quite happily in different water conditions as long as they are not too extreme and they are aclimatised slowly to them.' FishBase i=86-87'de aynı bölgede yaşayan P. caenosa ile yavruyken ayrımının zor olduğu ve nasıl ayırt edildiği anlatılıyor (i=83 genel cins içi tanımdır). Denetim (Claude, lider kararı 2, 2026-11-30): Peckoltia caenosa çıkarıldı; tek dayanak FishBase idi. Tutarlılık taraması (2026-11-30): eski alıntı koşulluydu (\"as long as they are not too extreme\"); aynı sayfadaki koşulsuz başlangıç önerisiyle değiştirildi. Devin denetimi 2026-11-30: alıntı zorluk hükmü değil dolaylı övgü olduğu için kaldırıldı."
+    },
+    {
+      "id": "lyretail-killifish",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.seriouslyfish.com/species/aphyosemion-australe/",
+      "quote": "It's generally regarded as ideal for aquarists new to killifishes since it's beautiful, easy to spawn, quite long-lived (over 3 years in captivity is not uncommon), plus the ornamental forms are relatively hardy and adaptable.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF i=146'da killifish beslemeye yeni başlayanlar için ideal olduğu ve akvaryum formlarının oldukça dayanıklı ('relatively hardy and adaptable') olduğu açıkça belirtilmiş; i=132 yumurtaların ışığa hassasiyetiyle ilgili."
+    },
+    {
+      "id": "maccullochs-rainbowfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; düzyazıdaki i=111 üreme kolaylığı ('not a difficult species to breed') ile ilgili. FishBase i=83 belirli bir karıştırılan tür adı vermeden genel morfolojik tanım yapıyor."
+    },
+    {
+      "id": "madagascar-rainbowfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Bedotia geayi",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/bedotia-madagascariensis",
+          "quote": "First imported in the 1950s, it continues to be misidentified and traded as Bedotia geayi, a congener from the Mananjary River system further south.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Denetim (Claude): SF'deki 'Fairly undemanding provided the water is well oxygenated and high quality is maintained' koşullu; aynı paragrafta 'requires spotless water at all times' ve haftalık %30-50 su değişiminin zorunlu olduğu yazıyor. mascara-barb ve panda-garra ile aynı ölçüt: null. Önceki not: SF i=80 ve i=110 ('Undemanding and non-aggressive.') ile 'easy' kararı destekleniyor (i=128 yalnızca yavruların ilk haftalardaki hassasiyetiyle ilgili). Hem SF i=53/131 hem Fishkeeper i=37'de ticarette sıkça Bedotia geayi olarak yanlış tanımlanıp satıldığı açıkça belirtilmiş."
+    },
+    {
+      "id": "maingano-cichlid",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Pseudotropheus johannii",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/electric-blue-maingano-johanni",
+          "quote": "It has also been confused with P. johannii, and although males of both species are very similar-looking, the female P. johannii are bright orange, as opposed to blue in P. cyaneorhabdos.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishkeeper i=21 ve SF i=105 yalnızca cinsiyet ayrımının zorluğu ('Difficult to sex') ile ilgili. Hem Fishkeeper i=39 hem SF i=50/131-132'de P. johannii ile karıştırıldığı ve yanlışlıkla 'electric blue johanni' adıyla satıldığı belirtiliyor."
+    },
+    {
+      "id": "malawi-eyebiter",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Açılan kaynakların düzyazısında zorluk veya karıştırılan tür ifadesi yok (SF ve Fishipedia'da yalnızca yapısal etiketler var)."
+    },
+    {
+      "id": "malayan-river-sole",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "İndirilen tek kabul edilen kaynak olan FishBase'te zorluk veya karıştırılan tür ifadesi yok."
+    },
+    {
+      "id": "malaysian-trumpet-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "OATA genel tatlı su karides ve salyangoz rehberindeki 'undemanding of water chemistry' ifadesi yalnızca su kimyası bağlamında genel grup ifadesi olduğu için türe özgü zorluk olarak alınmadı; PFK 'natural-born-killers' i=90 ise jelimsi salyangoz yumurtalarının balık yumurtasıyla karıştırılması hakkında."
+    },
+    {
+      "id": "manacapuru-bristlenose-l148",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Kayıtta davranış kaynağı olarak bağlı PFK makalesindeki 'fairly easy to keep and well-suited to beginner fishkeepers' ifadesi yaygın üretim cüce vatoz (common bristlenose) için yazılmış olup doğadan yakalanan L148'i doğrudan anmadığı için ihtiyatlı davranılarak null bırakıldı."
+    },
+    {
+      "id": "marine-turbo-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper tür sayfasındaki i=35 yalnızca su kimyası ve sıcaklık dalgalanmalarına hassasiyet ('sensitive to fluctuations in water chemistry and temperature') ile ilgili; OATA deniz yumuşakçaları rehberindeki ifadeler ise genel su kimyası ve dekor bağlamında."
+    },
+    {
+      "id": "marliers-julie",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF i=108 yumurtladıklarını fark etmenin zorluğu, Fishkeeper i=20 cinsiyet ayrımı ile ilgili; SF i=50'deki 'also sold as the chequered julie' başka bir tür değil, aynı türün alternatif yaygın adıdır."
+    },
+    {
+      "id": "maroon-clownfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "OATA palyaço balıkları rehberi aynı bölümde maroon türünü (Amphiprion biaculeatus) adıyla sayıyor; cümle grup düzeyinde ('Most clownfish in the trade'). Denetim (Claude): önceki nottaki PFK 'hardiness' dayanağı yanlıştı (o cümle domates palyaço kompleksi için), çıkarıldı. PFK 'Ridiculously territorial' ve Fishkeeper 'bullied, often to the death' uyarıları mizaç/topluluk uyumudur, zorluk değildir. Denetim (Claude, lider kararı 2026-11-30): değer null yapıldı; tek dayanak OATA'nın 'Most clownfish in the trade are tank-bred ... excellent beginner species' grup cümlesiydi, kayıtlı öteki sayfalarda türe özgü açık ifade yok."
+    },
+    {
+      "id": "mascara-barb",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Puntius mahecola",
+          "commonName": "mahecola barb",
+          "sourceUrl": "https://www.seriouslyfish.com/species/dawkinsia-assimilis/",
+          "quote": "Misidentified in the past as Puntius mahecola, it still appears on trade lists as 'mahecola barb', and some populations might represent distinct species.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Dawkinsia filamentosa",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/dawkinsia-assimilis/",
+          "quote": "Dawkinsia filamentosus (A) and D. assimilis (B) are not easy to tell apart",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Dawkinsia rohani",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/dawkinsia-assimilis/",
+          "quote": "Within the group the most similar-looking species are D. filamentosa and D. rohani, but the former is readily identifiable by possession of a subterminal mouth... while in the latter the caudal-fin lobes lack transverse black bands.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=86'da koşullu olarak 'Not difficult to keep in a well-maintained set-up' denirken hemen ardından organik kirleticilere tahammülsüz olduğu ve tertemiz su gerektirdiği vurgulandığı, açık bir 'easy' ifadesi kullanılmadığı için null bırakıldı. SF i=54/145'te Puntius mahecola olarak yanlış tanımlandığı, i=144 ve FishBase i=84'te ise D. filamentosa ve D. rohani ile ayrımı anlatılıyor. Denetim (Claude, lider kararı 2, 2026-11-30): D. filamentosa için bıyık ölçüsü teşhisi yerine fotoğraf altı \"not easy to tell apart\" ifadesi alındı."
+    },
+    {
+      "id": "masked-julie",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Açılan kaynakların düzyazısında bakım zorluğu veya karıştırılan tür ifadesi yok (SF i=47 cins adının etimolojisiyle ilgili)."
+    },
+    {
+      "id": "medaka",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "FishBase i=98'de açıkça 'Are easy to maintain in the aquarium' yazıyor. SF i=120 üreme kolaylığı, i=140 ise belirli bir tür adı vermeden genel 'distinguishable from congeners' morfolojik tanımı. Denetim (Claude, lider kararı 2, 2026-11-30): değer null; tek dayanak FishBase idi."
+    },
+    {
+      "id": "mega-clown-pleco-l340",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "ScotCat i=123'te 'Similar to L129 (Hypancistrus debilittera).' ifadesi geçiyor ancak açık bir karıştırılma ya da ayırt edilme ifadesi olmadığı (ve bilimsel ad sonraki satıra bölündüğü) için confusedWith'e eklenmedi."
+    },
+    {
+      "id": "melon-barb",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.seriouslyfish.com/species/haludaria-fasciata/",
+      "quote": "it is relatively peaceful and hardy, but a vigorous feeder that may outcompete slower or more timid fishes.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF i=54 ve i=147 ('relatively peaceful and hardy') de 'easy' kararını destekliyor. SF i=19/197'deki 'resembles' ifadesi Jerdon'un orijinal tür tanımındaki bireye benzerlikle ilgili. Denetim (Claude): alıntıya koşulsuz 'hardy' ifadesi eklendi; yalnız koşullu 'fairly undemanding' dayanak değildir. Tutarlılık taraması (2026-11-30): alıntı iki ayrı bölümü birleştiriyordu (biri koşullu); tek cümleye indirildi."
+    },
+    {
+      "id": "metae-cory",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Hoplisoma melini",
+          "commonName": "falso metae",
+          "sourceUrl": "https://www.fishipedia.es/pez/corydoras-metae",
+          "quote": "Varios corydoras con banda oscura se le parecen tanto que a menudo se confunden con él en el comercio. ... El más parecido es Hoplisoma melini, a veces apodado «falso metae».",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Hoplisoma davidsandsi",
+          "commonName": null,
+          "sourceUrl": "https://www.fishi-pedia.com/fishes/corydoras-metae",
+          "quote": "Hoplisoma davidsandsi is distinguished by a distinctly elongated body, a background with orange to copper reflections, and a band that slightly extends onto the tail.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishipedia ES i=232 / IT i=233'teki 'mantenida por expertos / appassionati esperti' cümlesi Fransızca sayfada boilerplate=6 olan kalıp 'Espèce rare' (bulunabilirlik) kutusudur; bakım zorluğu değildir. Fishipedia EN/FR/ES/IT sayfalarında (i=66-70) ticarette sıkça karıştırıldığı türler olarak Hoplisoma melini ve Hoplisoma davidsandsi ile farkları anlatılıyor."
+    },
+    {
+      "id": "mexican-dwarf-crayfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishipedia FR i=217 yalnızca üreme kolaylığı ('faciles à reproduire') ile ilgili; diğer adaylar yapısal etiket. Denetim (Claude): wirbellose.de 'ähnlich c. montezuma, jedoch leuchtend rot/orange' yalnız morfoloji tarifi; karıştırma/ayırt etme ifadesi olmadığı için çıkarıldı."
+    },
+    {
+      "id": "midas-cichlid",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Amphilophus labiatus",
+          "commonName": "red devil",
+          "sourceUrl": "https://www.seriouslyfish.com/species/amphilophus-citrinellus/",
+          "quote": "It is often confused with the red devil, A. labiatus, but has a bigger nuchal hump and a more thick-set build.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishipedia FR/ES/IT'deki 'aquariophiles avertis / acuariófilos más experimentados / acquariofili esperti' cümleleri yapısal 'Difficulté de maintenance' alanından geldiği için kural gereği kullanılmadı. SF i=53 ve i=147'de A. labiatus (red devil) ile sıkça karıştırıldığı açıkça belirtilmiş."
+    },
+    {
+      "id": "mini-nerite-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Yalnızca OATA'nın genel tatlı su karides ve salyangoz rehberi açık; oradaki 'undemanding of water chemistry' genel grup su kimyası ifadesi olduğu için türe özgü zorluk atanmadı."
+    },
+    {
+      "id": "mini-tiger-nerite-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Yalnızca OATA'nın genel tatlı su karides ve salyangoz rehberi açık; oradaki 'undemanding of water chemistry' genel grup su kimyası ifadesi olduğu için türe özgü zorluk atanmadı."
+    },
+    {
+      "id": "molly",
+      "existingDifficulty": "easy",
+      "action": "keep",
+      "difficulty": "easy",
+      "sourceUrl": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-guppies-and-mollies/",
+      "quote": "Most guppies and mollies are undemanding aquarium inhabitants and are easy to keep.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Mevcut zorluk kaynağındaki (OATA) i=4 alıntısıyla birebir doğrulanıyor. SF i=124-126'da yabani formun çok dayanıklı ('very hardy') olduğu ve yeni başlayanlara sıkça önerildiği, ancak aşırı soy içi üretim kültür formlarının yumuşak/asidik tatlı suda hastalığa yatkın olup sert/alkali veya hafif acı suda daha iyi geliştiği belirtiliyor. Denetim (Claude, lider kararı 2, 2026-11-30): Poecilia mexicana çıkarıldı; tek dayanak FishBase idi."
+    },
+    {
+      "id": "monoculus-peacock-bass",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "notForBeginners",
+      "sourceUrl": "https://www.seriouslyfish.com/species/cichla-monoculus/",
+      "quote": "Due to their large size, Peacock Bass are only really recommended for the experienced fishkeeper that can house them adequately.",
+      "accessedAt": "2026-11-29",
+      "conflict": "Seriously Fish (https://www.seriouslyfish.com/species/cichla-monoculus/): \"Due to their large size, Peacock Bass are only really recommended for the experienced fishkeeper that can house them adequately.\" (notForBeginners) vs. \"That said, they are a hardy and robust species that will adapt to a variety of conditions.\" (easy)",
+      "confusedWith": [
+        {
+          "scientificName": "Cichla kelberi",
+          "commonName": null,
+          "sourceUrl": "https://www.fishipedia.fr/fr/poissons/cichla-monoculus",
+          "quote": "Il est très souvent confondu, en tant que juvénile, avec Cichla kelberi ou Cichla ocellaris, auxquels il est très semblable durant les premiers mois.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Cichla ocellaris",
+          "commonName": null,
+          "sourceUrl": "https://www.fishipedia.fr/fr/poissons/cichla-monoculus",
+          "quote": "Il est très souvent confondu, en tant que juvénile, avec Cichla kelberi ou Cichla ocellaris, auxquels il est très semblable durant les premiers mois.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=105'te büyük boyutu nedeniyle yalnızca deneyimli akvaristlere önerildiği açıkça belirtilmiş (hemen ardından i=106'da 'hardy and robust' deniyor; koruyucu kural gereği 'notForBeginners' seçildi). Fishipedia FR i=266'da da esaret altında avlanma ve akıntı koşullarını taklit etmenin zor olduğu yazıyor."
+    },
+    {
+      "id": "moonlight-gourami",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/moonlight-gourami-",
+      "quote": "A hardy fish best kept in groups in a large aquarium away from tender plants",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=3'te açıkça 'A hardy fish' olarak tanımlanmış; SF i=116 yalnızca yavruların su kimyası değişimlerine hassasiyetiyle, FishBase i=87 ise belirli bir tür adı vermeden genel cins içi morfolojik tanımla ilgili."
+    },
+    {
+      "id": "multifasciatus-shelldweller",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Neolamprologus similis",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/multifasciatus-shelldweller",
+          "quote": "This species may be confused with the closely related N. similis, which has a more extensive pattern of bands.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Açılan kaynakların düzyazısında bakım zorluğu ifadesi yok (SF ve Fishipedia'da yalnızca yapısal 'Easy / easy' etiketleri var)."
+    },
+    {
+      "id": "napo-cory",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Gastrodermus elegans",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/gastrodermus-napoensis/",
+          "quote": "This species is superficially similar to several others in the genus, the most common of which is Gastrodermus elegans. ... They can be quite tough to tell apart, the main distinguishing feature of G. napoensis being the dark marking in the upper part of the dorsal fin in males.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Gastrodermus bilineatus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/gastrodermus-napoensis/",
+          "quote": "other members of which include G. bilineatus and G. nanus. They can be quite tough to tell apart",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Gastrodermus nanus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/gastrodermus-napoensis/",
+          "quote": "other members of which include G. bilineatus and G. nanus. They can be quite tough to tell apart",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=78 ve i=80 yalnızca bozulan su koşullarına ve kirli tabana hassasiyet ('sensitive to deteriorating water conditions') ile ilgili. SF i=180-182'de G. elegans (ve elegans grubundaki G. bilineatus, G. nanus) ile ayırt edilmesinin zor olduğu ve özellikle G. elegans ile karışık sevkiyatlarda birlikte satışa çıktığı anlatılıyor. Denetim (Claude): aynı cümlede anılan G. bilineatus ve G. nanus eklendi."
+    },
+    {
+      "id": "nassarius-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Tritia obsoleta",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/marine/invertebrates/marine-clean-up-crew/nassarius-snail",
+          "quote": "Please beware of vendors selling the similar-looking species Tritia (formerly Ilyanassa) obsoleta under the Nassarius Snail nametag.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishkeeper i=41 doğadaki planktonik larva evresiyle ilgili; OATA deniz yumuşakçaları rehberindeki ifadeler ise genel su kimyası/dekor bağlamında. Fishkeeper i=31-33'te resif için güvenli olmayan ılıman tür Tritia (eski Ilyanassa) obsoleta'nın Nassarius etiketiyle satıldığı ve nasıl ayırt edileceği açıkça vurgulanmış."
+    },
+    {
+      "id": "neon-tetra",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Paracheirodon axelrodi",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/paracheirodon-innesi/",
+          "quote": "P. innesi differing from P. axelrodi in possessing relatively less red pigment on the body, a narrower blue lateral stripe which extends less posteriorly and a more distinct white line on the anal-fin.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Paracheirodon simulans",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/paracheirodon-innesi/",
+          "quote": "It differs from P. simulans in possessing a bluer (vs. greener) lateral stripe which extends only as far as the adipose-fin (vs. extending to caudal-fin base)",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; düzyazıdaki i=54 ve i=144 adayları neon tetra hastalığının ileri evresinin ('once advanced') tedavi edilememesi ile ilgili. Denetim (Claude, lider kararı 2, 2026-11-30): diş sayısı teşhisi yerine SF'nin \"For aquarists perhaps more useful\" renk farkı cümleleri alındı."
+    },
+    {
+      "id": "nerite-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=33 dayanıklı bitkiler, i=63 ise veliger larvalarını büyütmenin çok zor olduğu ('very difficult to get the young past this veliger stage') ile ilgili; OATA genel rehberindeki ifade yalnızca su kimyası bağlamında."
+    },
+    {
+      "id": "ninja-woodcat",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=28 dayanıklı bitkilerle ilgili; Fishipedia'da yalnızca yapısal etiket var. Fishkeeper i=33'te (devamındaki parçada '\"ninja\" nametags.' ile bitiyor) ticarette Tatia sp. aff. musaica veya Tatia sp. \"ninja\" adıyla görülen çok benzer görünümlü bir türden söz ediliyor. Denetim (Claude, lider kararı 2026-11-30): Tatia sp. aff. musaica çıkarıldı (ayrı tür olduğu belirsiz)."
+    },
+    {
+      "id": "normans-lampeye",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Poropanchax luxophthalmus",
+          "commonName": null,
+          "sourceUrl": "https://www.fishipedia.fr/fr/poissons/poropanchax-normani",
+          "quote": "Très proche de Poropanchax luxophthalmus, Ce poisson s'en distingue par l'absence de lignes bleues au niveau du flanc.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishkeeper i=29'da 'Lampeyes are a relatively delicate fish and require stable water conditions' geçiyor ancak açık bir bakım zorluğu sınıfı ('not for beginners', 'demanding', 'difficult to keep') belirtilmemiş (Fishipedia'da ise yapısal etiket 'facile' ve i=276 üreme kolaylığı); i=35 genel topluluk akvaryumu uyumuyla ilgili. Denetim (Claude): Fishipedia FR 'Comment reconnaître' bölümündeki açık ayırt etme cümlesi eklendi."
+    },
+    {
+      "id": "northern-purple-spotted-gudgeon",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mogurnda-mogurnda",
+      "quote": "A good species of gudgeon for the beginner, being tolerant of a wide range of water conditions, hardy and easily bred.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Mogurnda adspersa",
+          "commonName": "Southern purple spotted gudgeon",
+          "sourceUrl": "https://www.seriouslyfish.com/species/mogurnda-mogurnda",
+          "quote": "It's easily confused with the similar looking, but rarer Southern purple spotted gudgeon, Mogurnda adspersa, a fish which is now being farmed for the trade despite being endangered in nature.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=51 ve i=123'te yeni başlayanlar için uygun ve dayanıklı olduğu, i=53 ve i=125'te ise M. adspersa ile kolayca karıştırıldığı açıkça belirtilmiş."
+    },
+    {
+      "id": "ocellaris-clownfish",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/",
+      "quote": "Often recommended for beginners, these hardy fish are full of character, but they still require the right setup and care before you bring your own \"Nemo\" home",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Amphiprion percula",
+          "commonName": "percula clownfish",
+          "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/",
+          "quote": "The common clownfish (Amphiprion ocellaris) and percula clownfish (Amphiprion percula) look very similar and are often confused.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "PFK i=24, i=54, i=75, i=212, i=240 ve OATA palyaço balıkları rehberi i=24 ile 'easy' kararı açıkça destekleniyor. Hem PFK i=207 hem Fishipedia FR i=82'de A. percula ile benzerliği ve karıştırıldığı belirtilmiş."
+    },
+    {
+      "id": "ocellaris-peacock-bass",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "notForBeginners",
+      "sourceUrl": "https://www.seriouslyfish.com/species/cichla-ocellaris/",
+      "quote": "Due to their large size, Peacock Bass are only really recommended for the experienced fishkeeper that can house them adequately.",
+      "accessedAt": "2026-11-29",
+      "conflict": "Seriously Fish (https://www.seriouslyfish.com/species/cichla-ocellaris/): \"Due to their large size, Peacock Bass are only really recommended for the experienced fishkeeper that can house them adequately.\" (notForBeginners) vs. \"That said, they are a hardy and robust species that will adapt to a variety of conditions.\" (easy)",
+      "confusedWith": [
+        {
+          "scientificName": "Cichla monoculus",
+          "commonName": null,
+          "sourceUrl": "https://www.fishipedia.fr/fr/poissons/cichla-ocellaris",
+          "quote": "Les juvéniles sont très difficilement dissociables des C. monoculus ou C. kelberi.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Cichla kelberi",
+          "commonName": null,
+          "sourceUrl": "https://www.fishipedia.fr/fr/poissons/cichla-ocellaris",
+          "quote": "Les juvéniles sont très difficilement dissociables des C. monoculus ou C. kelberi.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=106'da büyük boyutu nedeniyle yalnızca deneyimli akvaristlere önerildiği açıkça belirtilmiş (i=107'de 'hardy and robust' deniyor; koruyucu kural gereği 'notForBeginners' seçildi). Fishipedia FR i=65'te yavruların C. monoculus ve C. kelberi'den çok zor ayırt edildiği yazıyor (FishBase i=84-87 genel cins içi taksonomik anahtardır)."
+    },
+    {
+      "id": "ocellatus-shelldweller",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Neolamprologus brevis",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/neolamprologus-ocellatus/",
+          "quote": "It can be distinguished from the similar N. brevis by the lack of vertical barring on the flanks of this species.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF ve Fishipedia'da yalnızca yapısal 'Easy / facile' etiketleri var; Fishkeeper i=37 su değişimlerindeki koşul farklılıklarına hassasiyet, Fishipedia FR i=92 / ES i=86 ise kumlu tabanla kamufle olması ('se confondre avec les fonds sablonneux') ile ilgili."
+    },
+    {
+      "id": "odessa-barb",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Pethia didi",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/pethia-padamya/",
+          "quote": "It's most similar to P. didi but can be told apart by the extent of the humeral marking which extends down to the lateral line (vs. reaching pectoral-fin base in P. didi)...",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; düzyazıda zorluk ifadesi yok. SF i=144 ve FishBase i=84'te kendisine en çok benzeyen P. didi'den nasıl ayırt edildiği anlatılıyor (SF i=133-135 ise tür tanımlanmadan önce P. conchonius, P. ticto ve P. cumingii melezi sanılmasıyla ilgili tarihsel arka plan)."
+    },
+    {
+      "id": "orange-rili-shrimp",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/",
+      "quote": "All Neocaridina are easy to keep.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "PFK 'an-introduction-to-shrimp' i=58'de de renk fark etmeksizin tüm N. davidi formlarının 'quite undemanding' olduğu belirtiliyor."
+    },
+    {
+      "id": "orange-sakura-shrimp",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/",
+      "quote": "All Neocaridina are easy to keep.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "PFK 'an-introduction-to-shrimp' i=58'de de renk fark etmeksizin tüm N. davidi formlarının 'quite undemanding' olduğu belirtiliyor."
+    },
+    {
+      "id": "orange-seam-pleco-l106",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=29 akıntıya dayanıklı bitkiler ('hardy vegetation'), i=31 ise azotlu atık birikimine hassasiyet ('sensitive to the build up of nitrogenous waste') ile ilgili; açık bir bakım zorluğu sınıfı yok."
+    },
+    {
+      "id": "orange-tiger-pleco-l243",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Peckoltia lineola",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/peckoltia-wernekei/",
+          "quote": "It is sometimes confused with Peckoltia lineola, alongside which it is often exported for the aquarium trade.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF'de yalnızca yapısal 'Moderate' etiketi var; i=49 ve i=81'de birlikte ihraç edildiği Peckoltia lineola ile bazen karıştırıldığı açıkça belirtilmiş."
+    },
+    {
+      "id": "orange-venezuela-cory",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; i=65 taksonomik belirsizlikle, i=136-138 O. aenea kompleksi içindeki siyah ve altın çizgili formların ('C. venezuelanus black', C. schultzei, CW010, CW014/C023) adlandırma karmaşasıyla, Fishkeeper i=29 ise hassas bıyıkların ('delicate sensory organs') korunmasıyla ilgili."
+    },
+    {
+      "id": "orchid-dottyback",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.fishkeeper.co.uk/fish/marine/dottybacks-grammas/orchid-dottyback",
+      "quote": "This hardy fish is perhaps the most sociable and peaceable of the dottyback species, but it can still be somewhat quarrelsome at times.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Pseudochromis porphyreus",
+          "commonName": "Strawberry Fish",
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/marine/dottybacks-grammas/orchid-dottyback",
+          "quote": "May be confused with the Strawberry Fish (Pseudochromis porphyreus), but can be distinguished by the black stripe running across its head and over its eyes (vs. no black stripe in P. porphyreus).",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishkeeper i=29'da açıkça 'This hardy fish' olarak tanımlanmış (i=38 akvaryuma sonradan eklenen balıklara agresyon, i=40 zıplama, i=54 ise larva büyütme zorluğu ile ilgili). Fishkeeper i=41'de P. porphyreus ile karıştırılabileceği ve başındaki siyah çizgiyle ayırt edildiği belirtiliyor."
+    },
+    {
+      "id": "orinoco-angel-pleco-l201",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": null,
+          "commonName": "Mini snowball L471",
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201",
+          "quote": "When viewed from the side, L201 has a flatter profile than contradens and grows larger than L471, with more pronounced odontodes. inspector can be distinguished by its dark, unspotted fin margins.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Hypancistrus contradens",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201",
+          "quote": "When viewed from the side, L201 has a flatter profile than contradens and grows larger than L471, with more pronounced odontodes. inspector can be distinguished by its dark, unspotted fin margins.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Hypancistrus inspector",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201",
+          "quote": "When viewed from the side, L201 has a flatter profile than contradens and grows larger than L471, with more pronounced odontodes. inspector can be distinguished by its dark, unspotted fin margins.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishkeeper i=19 yapısal 'Compatibility: Specialist community' alanı, i=21 erkeklerin kafa yapısı ('robust heads'), i=30 ise dayanıklı bitkiler ('hardy vegetation') ile ilgili. Fishkeeper i=37-38 ve i=42'de Mini snowball L471, H. contradens ve H. inspector'a çok benzediği ve nasıl ayırt edildiği anlatılıyor. Denetim (Claude, lider kararı 2026-11-30): alıntılar \"closely resembles\" yerine ayırt etme ölçütünü veren cümlelerle değiştirildi."
+    },
+    {
+      "id": "orinoco-wood-pleco-lda38",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Hypostomus hondae",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/",
+          "quote": "Of the others, it's very difficult to distinguish it from H. hondae, H. pagei and H. taphorni in particular.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Hypostomus pagei",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/",
+          "quote": "Of the others, it's very difficult to distinguish it from H. hondae, H. pagei and H. taphorni in particular.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Hypostomus taphorni",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/",
+          "quote": "Of the others, it's very difficult to distinguish it from H. hondae, H. pagei and H. taphorni in particular.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF'de yalnızca yapısal 'Moderate' etiketi var; i=53 ve i=121'deki 'very difficult to tell/distinguish' ifadeleri H. hondae, H. pagei ve H. taphorni türlerinden ayırt edilmesinin zorluğuyla ilgili."
+    },
+    {
+      "id": "ornate-snakehead",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishipedia FR i=192'deki 'Channa ornatipinnis est une espèce dont la maintenance est plutôt reservée à des aquariophiles avertis.' cümlesi yapısal 'Difficulté de maintenance' alanından geldiği için kural gereği kullanılmadı."
+    },
+    {
+      "id": "ornate-tetra",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'de yalnızca yapısal 'Moderate' etiketi var. SF i=54'te bilimsel ad verilmeden 'very similar to a number of congeners, some of them undescribed, and the rosy tetra is the one most often seen in the trade' deniyor; açık bir karıştırılma ya da ayırt edilme ifadesi olmadığı için confusedWith'e eklenmedi (i=55 ise türün kendi ticari eş adları)."
+    },
+    {
+      "id": "oscar",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Astronotus crassipinnis",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/astronotus-ocellatus/",
+          "quote": "A. ocellatus can be told apart from its only congener, A. crassipinnis, by presence (vs. absence) of ocellated spots at the base of the dorsal-fin, having the anteriormost light vertical body bar located above the anal-fin base (vs. anterior to the pectoral-fin tip)...",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=81'deki 'Unsuitable for the carefully-aquascaped aquarium' tabanı kazması nedeniyle bitkili/tasarımlı akvaryuma uygun olmamasıyla, Fishkeeper adayları ise cinsiyet ayrımı, topluluk akvaryumuna uygunsuzluk ve sağlam dekorla ilgili."
+    },
+    {
+      "id": "otocinclus",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Otocinclus vittatus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/otocinclus-macrospilus/",
+          "quote": "The similarity between O. macrospilus, O. vittatus and O. vestitus has frequently confused hobbyists.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Otocinclus vestitus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/otocinclus-macrospilus/",
+          "quote": "The similarity between O. macrospilus, O. vittatus and O. vestitus has frequently confused hobbyists.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Otocinclus affinis",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/otocinclus-macrospilus/",
+          "quote": "This species is frequently mislabelled in stores, usually as O. affinis or O. vittatus.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=54, i=127 ve i=129'da ilk ithal edildiğinde açlık nedeniyle hassas ('delicate when first imported', 'sensitive to water quality') olduğu, ancak başlangıç aşamasını atlatıp beslenmeye başladığında bakımının çok daha kolaylaştığı (i=132.before: 'maintenance becomes much easier') belirtildiği için açık bir zorluk sınıfı atanmadı. SF i=54.before'da ayrıca sıkça O. affinis veya O. vittatus olarak yanlış etiketlendiği, i=137-138'de ise O. vittatus ve O. vestitus ile karıştırıldığı ve kuyruk lekesiyle O. vestitus'tan ayrıldığı anlatılıyor. Denetim (Claude): mağazalarda yanlış etiketlendiği O. affinis eklendi (aynı sayfa Macrotocinclus cinsine taşındığını yazıyor)."
+    },
+    {
+      "id": "owroewefi-guianacara",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "İndirilen tek kabul edilen kaynak olan FishBase'te zorluk veya karıştırılan tür ifadesi yok."
+    },
+    {
+      "id": "pacific-blue-eye",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=38 alıştırma sırasında su kimyası ve sıcaklık değişimlerine hassasiyet, i=50 yavruların hassasiyeti, SF i=148 ise türün kendi eş anlamlı adları (P. signatus vb.) ile ilgili."
+    },
+    {
+      "id": "pagoda-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Emin olunmayan vaka: wirbellose.de i=22'de 'Die artgerechte Fütterung dieser beeindruckenden Schnecken mit dem bizarren Gehäuse ist sehr schwierig.' (uygun beslenmesinin çok zor olduğu) yazıyor; doğrudan genel bakım zorluğu ('Haltung schwierig / nicht für Anfänger') ifadesi olmadığı için ihtiyatlı davranılarak null bırakıldı."
+    },
+    {
+      "id": "panda-garra",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF i=105'teki koşullu 'Not difficult to keep in a well-maintained set-up' ifadesi açık bir 'easy' sınıfı sayılmadığı için null bırakıldı (SF yapısal etiketi 'Moderate 7 of 8'). PFK i=50/51'de diğer türlerle karıştırılmasının zor olduğu ('difficult to confuse with other species'), i=52/53'te ise tek tutulduğunda Crossocheilus veya balitorid loach gibi benzer görünümlü balıklara bölgesel davranabileceği belirtiliyor."
+    },
+    {
+      "id": "panda-loach",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF i=59 çok küçük nano akvaryumlara uygun olmaması ('not suitable for tiny nano aquaria'), i=128 satışta zayıf düşmüş bireyleri iyileştirmenin zorluğu, i=154 ve FishBase i=81 ise genel cins/tür morfolojik tanımı ile ilgili."
+    },
+    {
+      "id": "panda-shrimp",
+      "existingDifficulty": "notForBeginners",
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Denetim (lider kararı): E3 değerinin Fishkeeper kaynağı yalnız Black Crystal Bee'yi anlatıyor; Panda yalnız geliştirilen formlar arasında anılıyor, zorluk hükmü ona verilmiyor. PFK'deki 'not aimed at beginners' yeni ve pahalı formlar için. Devin denetimi 2026-11-30: alıntısı yoktu; kayıtlı kaynak bu formun/türün zorluğunu açıkça yazmadığı için kaldırıldı."
+    },
+    {
+      "id": "pantano-cichlid",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'de yalnızca yapısal 'Difficult' etiketi var; i=112 Herichthys cinsinin karmaşık taksonomik geçmişiyle ilgili."
+    },
+    {
+      "id": "paradise-fish",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/paradise-fish",
+      "quote": "This hardy species is closely related to the Siamese Fighting Fish and single males are a better choice for small, unheated set-ups.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=3'te açıkça 'This hardy species' olarak tanımlanmış; i=39'daki 'similar-looking fish, such as dwarf gouramis and Bettas' ifadesi tür karışıklığı değil, agresyon nedeniyle birlikte tutulmaması gereken tank arkadaşları uyarısı."
+    },
+    {
+      "id": "parkinsons-rainbowfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Açılan Fishkeeper kaynağında zorluk veya karıştırılan tür adayı yok."
+    },
+    {
+      "id": "pea-puffer",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Carinotetraodon imitator",
+          "commonName": null,
+          "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/how-to-keep-dwarf-puffers/",
+          "quote": "Because of problems distinguishing the two species, it isn’t clear which reports belong to Carinotetraodon travancoricus and which to C. imitator, but in all probability their breeding behaviours are identical.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Emin olunmayan vaka: PFK 'all-you-need-to-know-about-dwarf-pufferfish' i=118.before'da sohbet üslubuyla 'On the whole, keeping pygmy puffers is so easy you’ll be left wondering why you don’t have tanks of them all over the house.' denirken hemen ardından i=118'de beslenmenin tek zor yön olduğu ('The only single, difficult aspect is feeding'), SF i=75'te ise bozulan su koşullarına çok hassas olduğu ('very sensitive to deteriorating water conditions', yapısal etiket Moderate) belirtildiği için ihtiyatlı davranılarak null bırakıldı. PFK'nın iki makalesinde de (i=28, i=34, i=46, i=52, i=90, i=176) C. imitator ile ayırt edilmesinin zor olduğu ve mağazalarda karışık satılabildiği anlatılıyor."
+    },
+    {
+      "id": "peacock-gudgeon",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; Fishkeeper i=34 zıplama ('expert jumpers'), SF i=112 ise genç bireylerde cinsiyet ayrımı ile ilgili."
+    },
+    {
+      "id": "peacock-snakehead",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "PFK i=35 Alman uzman Pascal Antler'e atıf, Fishipedia i=56 ise erişkin dişilerin vücut yapısı ('more robust') ile ilgili; Fishipedia'daki zorluk alanı yapısal etiket."
+    },
+    {
+      "id": "pearl-cichlid",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Gymnogeophagus australis",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/geophagus-brasiliensis",
+          "quote": "Fish sold as Gymnogeophagus australis in Europe are more often this species, and non-native populations exist in several countries.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishkeeper i=29 dayanıklı bitkiler, i=32 ise bozulan su koşullarına hassasiyet ('sensitive to deteriorating water conditions') ile ilgili. SF i=56 ve i=120'de Avrupa'da Gymnogeophagus australis adıyla satılan balıkların çoğunlukla bu tür olduğu açıkça belirtilmiş."
+    },
+    {
+      "id": "pearl-danio",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; i=86 dayanıklı bitki cinsleri (Microsorum, Bolbitis, Anubias) ile ilgili. SF i=142'de Malezya (D. tweediei) formunun akvaryum literatüründe D. kerri olarak yanlış tanımlandığı, i=145'te ise Yunnan formunun D. roseus'a yüzeysel olarak benzediği belirtiliyor. Denetim (Claude): D. roseus çıkarıldı: cümle yalnız ticarete girmesi beklenmeyen Yunnan formunun yüzeysel benzerliğinden söz ediyor; devamı melez bilgisi. Denetim (Claude, lider kararı 2026-11-30): D. kerri çıkarıldı (yalnız Malezya formu için)."
+    },
+    {
+      "id": "pearl-gourami",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-leerii/",
+      "quote": "A very hardy, beautiful species which is highly recommended to the beginner.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF i=124 (ve i=51 'hardy and fairly long-lived') ile yeni başlayanlara kuvvetle önerildiği açıkça belirtilmiş."
+    },
+    {
+      "id": "pearlscale-cichlid",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Herichthys cyanoguttatus",
+          "commonName": "True Texas Cichlid",
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/texas-cichlid",
+          "quote": "The common name is often applied to two different species, and this fish should not be confused with the similar-looking True Texas Cichlid (H. cyanoguttatus).",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF i=122'de açıkça 'relatively easy to keep fish' olarak tanımlanmış (i=52 ve i=118'de de 'Not difficult to keep / look after' deniyor). Hem Fishkeeper i=35 hem SF i=52.before'da H. cyanoguttatus (Texas cichlid) ile karıştırıldığı ve yanlış etiketlendiği belirtiliyor. Denetim 2026-11-30: aynı cümle bakım şartı taşıdığı için (\"require large aquaria with good filtration, but ... relatively easy\") zorluk değeri kaldırıldı."
+    },
+    {
+      "id": "peckoltia-l103",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "İndirilen tek kabul edilen kaynak olan ScotCat'te zorluk veya karıştırılan tür ifadesi yok."
+    },
+    {
+      "id": "penguin-tetra",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Thayeria obliqua",
+          "commonName": "penguin tetra",
+          "sourceUrl": "https://www.seriouslyfish.com/species/thayeria-boehlkei/",
+          "quote": "T. boehlkei is usually sold under the same name ... The two are easy to tell apart, as in T. boehlkei the thick black stripe extending from the lower lobe of the caudal fin travels laterally down the body to the opercle (gill flap).",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF'de yalnızca yapısal 'Easy' etiketi var; Fishkeeper i=35'teki 'more delicate nature' ifadesi T. boehlkei için değil, nadiren ithal edilen T. obliqua için kullanılmış. Hem SF i=51 hem Fishkeeper i=31'de T. obliqua ile ortak 'penguin tetra' adını paylaştığı ve ayırt edilmeleri gerektiği belirtiliyor. Denetim (Claude, lider kararı 2026-11-30): alıntı, iki türü ayırt etme ölçütünü veren cümleyle değiştirildi (önceki yalnız ortak addı)."
+    },
+    {
+      "id": "peppered-cory",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.fishi-pedia.com/fishes/corydoras-paleatus",
+      "quote": "Easy to maintain, it has a few specific needs, directly linked to its lifestyle on the bottom of the water.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Hoplisoma froehlichi",
+          "commonName": null,
+          "sourceUrl": "https://www.fishi-pedia.com/fishes/corydoras-paleatus",
+          "quote": "Hoplisoma froehlichi, long confused with it, is recognised by its striped markings from the snout to the nape and the thicker bands of its tail.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Osteogaster aeneus",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/catfish/peppered-cory-peppered-cory-",
+          "quote": "An albino form is also seen and this can be distinguished from the more frequently seen O. aeneus albino by the presence of iridescent blue markings.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "Fishipedia düzyazısında (yapısal etiket dışında, i=272) açıkça 'Easy to maintain' deniyor. Fishipedia i=90'da uzun süre kendisiyle karıştırılan Hoplisoma froehlichi (ve önceki cümlede H. steindachneri) ile farkları, Fishkeeper i=37'de ise albino formunun O. aeneus albinosundan nasıl ayırt edildiği anlatılıyor."
+    },
+    {
+      "id": "peppermint-shrimp",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=42 larva büyütme zorluğu ('raising the larvae is extremely challenging') ile ilgili; OATA deniz kabukluları rehberindeki ifadeler ise genel su kimyası ve dekor bağlamında."
+    },
+    {
+      "id": "percula-clownfish",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/",
+      "quote": "Their care requirements, behaviour and suitability for reef aquariums are almost identical, making either species an excellent choice for beginners.",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Amphiprion ocellaris",
+          "commonName": "Common clown",
+          "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/percula-clownfish-amphiprion-percula/",
+          "quote": "There’s confusion in hobby and trade between the ‘true’ Percula clown (Amphiprion percula) and ‘false’ (A. ocellaris) which is also known as the Common clown. ‘Percula clown’ is often misleadingly used as a seemingly generic term and interchangeable between the two species.",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "OATA palyaço balıkları rehberi i=24 ile 'easy' destekleniyor; PFK i=58'de doğadan yakalanan bireylerin (Brooklynella hastalığına karşı) oldukça hassas olduğu ('rather sensitive when wild caught'), ancak üretim bireylerinde aynı hastalık sorunlarının görülmediği belirtiliyor. Hem PFK i=66 hem FishBase i=90'da A. ocellaris ile sıkça karıştırıldığı açıkça yazıyor. Denetim (Claude, lider kararı 2026-11-30): değer null yapıldı; tek dayanak OATA'nın 'Most clownfish in the trade are tank-bred ... excellent beginner species' grup cümlesiydi, kayıtlı öteki sayfalarda türe özgü açık ifade yok. Tutarlılık taraması (2026-11-30): PFK ocellaris rehberindeki soru \"What is the difference between an ocellaris clownfish and a percula clownfish?\"; cevap iki türü bilimsel adıyla (Amphiprion ocellaris, Amphiprion percula) sayıp \"either species\" diyor. Adres ocellaris kaydının kaynağıdır (crossSourceFrom).",
+      "crossSourceFrom": "ocellaris-clownfish"
+    },
+    {
+      "id": "petricola-catfish",
+      "existingDifficulty": null,
+      "action": "add",
+      "difficulty": "easy",
+      "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/catfish/petricola-catfish",
+      "quote": "This hardy catfish can be kept alongside Tanganikan cichlids and may breed if kept in groups",
+      "accessedAt": "2026-11-29",
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishkeeper i=3'te açıkça 'This hardy catfish' olarak tanımlanmış; i=21 uzmanların anüs/üreme açıklığıyla cinsiyet ayrımı yapabilmesi, i=28 ise dayanıklı bitkiler ile ilgili."
+    },
+    {
+      "id": "phoenix-rasbora",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Boraras brigittae",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/boraras-merah/",
+          "quote": "This species is sometimes confused with B. brigittae (see 'notes').",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "SF'de yalnızca yapısal 'Moderate' etiketi var; i=255'te B. brigittae ile bazen karıştırıldığı açıkça belirtilmiş (i=53'teki 'phoenix rasbora' türün kendi yaygın adıdır)."
+    },
+    {
+      "id": "physa-snail",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "wirbellose.de i=32 kabuğun hafif yarı saydam olması ('leicht durchscheinend') ile ilgili; OATA genel rehberindeki ifade yalnızca su kimyası bağlamında."
+    },
+    {
+      "id": "pictus-catfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Zorluk adayları yalnızca dayanıklı tank arkadaşları ve bitkiler (Fishkeeper i=4/30, SF i=75/114), bozulan su koşullarına hassasiyet (SF i=78), taksonomi uzmanları (SF i=127) ve pulsuz derisinin ilaçlara hassasiyeti (SF i=140) ile ilgili. SF i=134'te 'angelicus catfish' ticari adının Synodontis angelicus ile karışıklığa yol açabildiği belirtiliyor. Denetim (Claude, lider kararı 2026-11-30): Synodontis angelicus çıkarıldı (yalnız ticari ad karışıklığı)."
+    },
+    {
+      "id": "pink-lipped-moray",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "İndirilen tek kabul edilen kaynak olan FishBase'te zorluk veya karıştırılan tür ifadesi yok."
+    },
+    {
+      "id": "pink-skunk-clownfish",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Amphiprion leucokranos",
+          "commonName": null,
+          "sourceUrl": "https://www.fishipedia.fr/fr/poissons/amphiprion-perideraion",
+          "quote": "Il possède également des ressemblances avec l'Amphiprion leucokranos (Melanésie) mais ce dernier a une bande blanche élargie en forme de goutte sur les joues.",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Amphiprion sandaracinos",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/marine/damselfish/pink-skunk-clownfish",
+          "quote": "several very similar species, but the combination of white head bar and dorsal stripe distinguishes it from A. akallopisos, A. pacificus, and A. sandaracinos (which all lack the white head bar)",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Amphiprion akallopisos",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/marine/damselfish/pink-skunk-clownfish",
+          "quote": "several very similar species, but the combination of white head bar and dorsal stripe distinguishes it from A. akallopisos, A. pacificus, and A. sandaracinos (which all lack the white head bar)",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "scientificName": "Amphiprion pacificus",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/marine/damselfish/pink-skunk-clownfish",
+          "quote": "several very similar species, but the combination of white head bar and dorsal stripe distinguishes it from A. akallopisos, A. pacificus, and A. sandaracinos (which all lack the white head bar)",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "note": "OATA palyaço balıkları rehberi i=24 ve Fishkeeper tür sayfası i=26 ('This is a popular and robust aquarium fish which thrives in mature reef aquaria.') ile destekleniyor. Fishipedia FR i=64'te A. leucokranos ile, PFK i=90'da ise A. sandaracinos ile benzerliği ve nasıl ayırt edildiği anlatılıyor. Denetim (Claude): Fishkeeper tür sayfasındaki ayırt etme cümlesiyle A. akallopisos ve A. pacificus eklendi, A. sandaracinos alıntısı aynı cümleyle değiştirildi; 'possibly A. nigripes' kesin olmadığından alınmadı. Zorluk alıntısı grup düzeyinde; OATA sayfası bu türü adıyla saymıyor. Denetim (Claude, lider kararı 2026-11-30): değer null yapıldı; tek dayanak OATA'nın 'Most clownfish in the trade are tank-bred ... excellent beginner species' grup cümlesiydi, kayıtlı öteki sayfalarda türe özgü açık ifade yok."
+    },
+    {
+      "id": "pinocchio-shrimp",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "wirbellose.de i=53 yalnızca üreme zorluğu ('Aufgrund der sehr geringen Ei-Größe Zucht wohl sehr schwierig.') ile ilgili; PFK i=26'daki 'frequently sold as freshwater shrimp' başka bir tür değil, acı su karidesinin tatlı su diye satılması uyarısı. OATA genel tatlı su karides rehberi bu acı su türü için geçerli sayılmadı."
+    },
+    {
+      "id": "piquiti-peacock-bass",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Fishipedia FR i=216'daki 'plutôt reservée à des aquariophiles avertis' cümlesi yapısal 'Difficulté de maintenance' alanından geldiği için kural gereği kullanılmadı (diğer iki Cichla kaydından farklı olarak bu kayıtta Seriously Fish sayfası bağlı değil). Fishipedia FR i=56'da yavruların C. temensis ve C. pinima'ya benzediği belirtiliyor. Denetim (Claude, lider kararı 2026-11-30): C. temensis ve C. pinima çıkarıldı ('font ressembler à' yalnız benzerlik; karıştırma ya da ayırt etme ölçütü yok)."
+    }
+  ]
+}

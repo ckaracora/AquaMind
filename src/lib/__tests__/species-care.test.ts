@@ -21,7 +21,7 @@ describe("tür bakım bilgisi verisi", () => {
   it("her kayıt katalogdaki bir türe ait ve en az bir alanı dolu", () => {
     for (const [id, care] of Object.entries(speciesCare)) {
       expect(ids.has(id), id).toBe(true);
-      expect(Object.keys(SOURCE_OF).some((field) => (care as unknown as Record<string, unknown>)[field] !== undefined), id).toBe(true);
+      expect([...Object.keys(SOURCE_OF), "confusedWith"].some((field) => (care as unknown as Record<string, unknown>)[field] !== undefined), id).toBe(true);
     }
   });
 

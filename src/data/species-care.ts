@@ -6,11 +6,21 @@
 // `lifespan.qualifier`: yok = aralık, atLeast = en az, upTo = en çok, about = yaklaşık, maxRecorded = kayıtlı en yüksek yaş.
 // `difficulty`: easy = kaynak kolay bakım ya da yeni başlayana uygun diyor, notForBeginners = yeni başlayana önerilmiyor ya da bakımı zor,
 // expertsOnly = yalnız ileri düzey akvaryumculara. Seriously Fish'in "Difficulty: N of 8" ölçeği zorluk sayılmaz.
+// `difficulty` ve `confusedWith` alanlarının kaynak alıntısı tarayıcıya gitmeyen `src/data/species-care-evidence.ts` dosyasındadır (testi `src/data/__tests__/species-care-evidence.test.ts`).
 
 export type CareDifficulty = "easy" | "notForBeginners" | "expertsOnly";
 export type SwimLevel = "top" | "middle" | "bottom";
 export type LifespanQualifier = "atLeast" | "upTo" | "about" | "maxRecorded";
 export type CareSourceField = "diet" | "sexing" | "breeding" | "lifespan" | "difficulty" | "swimLevel" | "hardness";
+
+/**
+ * Kaynağın açıkça "karıştırılır / çok benzer görünür / şundan ayırt edilir" dediği tür (2026-11-29). Yalnız kaynak yazdıysa kaydedilir; aynı cins ya da
+ * aile listesi, akrabalık ya da sınıflandırma bilgisi karıştırılan tür sayılmaz. `scientificName` kaynağın yazdığı bilimsel addır (kaynak yalnız yaygın ad
+ * verdiyse `null`). `commonName` Türkçe yaygın addır; çevirisi olmadığı için yalnız Türkçe ekranda gösterilir. `speciesId`: bilimsel ad katalogda harfi
+ * harfine aynıysa o türün kimliği (ekran o türe bağlantı verir). `sourceUrl` kaydın kendi kaynağıdır: bir türün kayıtları farklı sayfalardan gelebilir.
+ * Alıntısı `src/data/species-care-evidence.ts` içindedir.
+ */
+export interface ConfusedSpecies { scientificName: string | null; commonName?: string; speciesId?: string; sourceUrl: string }
 
 export interface SpeciesCare {
   /** Türkçe, en çok 2 kısa cümle; çevirisi `speciesCareTranslator` ile (anahtar Türkçe metin). */
@@ -23,7 +33,9 @@ export interface SpeciesCare {
   swimLevels?: SwimLevel[];
   /** [alt, üst] dGH; kaynak yalnız üst ya da yalnız alt sınır verdiyse öbürü `null`. */
   hardnessDgh?: [number | null, number | null];
-  /** Alanı veren kaynak sayfasının adresi. */
+  /** Kaynağın karıştırılabilir dediği türler (yukarıda `ConfusedSpecies`); kaynak yazmıyorsa alan yoktur. */
+  confusedWith?: ConfusedSpecies[];
+  /** Alanı veren kaynak sayfasının adresi (karıştırılan türlerde adres kaydın kendisindedir). */
   sources: Partial<Record<CareSourceField, string>>;
   verifiedAt: string;
 }
@@ -35,6 +47,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Cinsin diğer üyelerine göre üretilmesi biraz daha zordur.",
     swimLevels: ["bottom"],
     hardnessDgh: [null, 15],
+    confusedWith: [
+      { scientificName: "Hoplisoma duplicareus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/adolfos-cory-" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/adolfos-cory-", sexing: "https://www.fishi-pedia.com/fishes/corydoras-adolfoi", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/adolfos-cory-", swimLevel: "https://www.fishi-pedia.com/fishes/corydoras-adolfoi", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/adolfos-cory-" },
     verifiedAt: "2026-11-14",
   },
@@ -42,15 +57,20 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Spirulina pulları ve haşlanmış ıspanak gibi bitkisel madde beslenmenin büyük bölümünü oluşturmalıdır.",
     sexing: "Erkekler dişilerden çok daha renklidir.",
     breeding: "Dişi yumurtalarını birer ikişer bırakır.",
+    difficulty: "easy",
     hardnessDgh: [10, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/cynotilapia-afra/", sexing: "https://www.seriouslyfish.com/species/cynotilapia-afra/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/red-top-afra", hardness: "https://www.seriouslyfish.com/species/cynotilapia-afra/" },
+    confusedWith: [
+      { scientificName: "Pseudotropheus spp.", sourceUrl: "https://www.seriouslyfish.com/species/cynotilapia-afra/" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/cynotilapia-afra/", sexing: "https://www.seriouslyfish.com/species/cynotilapia-afra/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/red-top-afra", difficulty: "https://www.seriouslyfish.com/species/cynotilapia-afra/", hardness: "https://www.seriouslyfish.com/species/cynotilapia-afra/" },
     verifiedAt: "2026-11-14",
   },
   "african-butterfly-fish": {
     diet: "Doğada esas olarak böcekçildir.",
     breeding: "Üretimi zordur.",
+    difficulty: "easy",
     hardnessDgh: [5, 15],
-    sources: { diet: "https://www.seriouslyfish.com/species/pantodon-buchholzi", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-butterfly-fish-", hardness: "https://www.seriouslyfish.com/species/pantodon-buchholzi" },
+    sources: { diet: "https://www.seriouslyfish.com/species/pantodon-buchholzi", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-butterfly-fish-", difficulty: "https://www.seriouslyfish.com/species/pantodon-buchholzi", hardness: "https://www.seriouslyfish.com/species/pantodon-buchholzi" },
     verifiedAt: "2026-11-14",
   },
   "african-clawed-frog": {
@@ -60,6 +80,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     lifespan: { years: [20, 20], qualifier: "atLeast" },
     difficulty: "easy",
     hardnessDgh: [12, null],
+    confusedWith: [
+      { scientificName: "Hymenochirus spp.", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog", lifespan: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog" },
     verifiedAt: "2026-11-14",
   },
@@ -68,6 +91,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler daha incedir ve ön bacaklarının arkasında küçük bezler gelişir.",
     swimLevels: ["bottom"],
     hardnessDgh: [null, 20],
+    confusedWith: [
+      { scientificName: "Xenopus laevis", speciesId: "african-clawed-frog", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-dwarf-frog" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-dwarf-frog", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-dwarf-frog", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-dwarf-frog", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-dwarf-frog" },
     verifiedAt: "2026-11-14",
   },
@@ -75,8 +101,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Bu balıklara düzenli olarak canlı yem sunulması gerekir.",
     sexing: "Cinsiyeti ayırmak zordur.",
     breeding: "Altum melek balığında üretim çok zor olabilir.",
+    difficulty: "notForBeginners",
     hardnessDgh: [0, 5],
-    sources: { diet: "https://www.seriouslyfish.com/species/pterophyllum-altum/", sexing: "https://www.seriouslyfish.com/species/pterophyllum-altum/", breeding: "https://www.seriouslyfish.com/species/pterophyllum-altum/", hardness: "https://www.seriouslyfish.com/species/pterophyllum-altum/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/pterophyllum-altum/", sexing: "https://www.seriouslyfish.com/species/pterophyllum-altum/", breeding: "https://www.seriouslyfish.com/species/pterophyllum-altum/", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/altum-angelfish", hardness: "https://www.seriouslyfish.com/species/pterophyllum-altum/" },
     verifiedAt: "2026-11-14",
   },
   "amano-shrimp": {
@@ -91,6 +118,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
   "amazon-puffer": {
     diet: "Düzenli öğünlerde salyangoz, yengeç bacağı ve midye gibi kabuklu omurgasızlar yer.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Colomesus tocantinensis", sourceUrl: "https://www.seriouslyfish.com/species/colomesus-asellus/" },
+      { scientificName: "Colomesus psittacus", sourceUrl: "https://www.seriouslyfish.com/species/colomesus-asellus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/colomesus-asellus/", hardness: "https://www.seriouslyfish.com/species/colomesus-asellus/" },
     verifiedAt: "2026-11-14",
   },
@@ -100,6 +131,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Mağara yumurtlayıcısıdır; yavru bakımını erkek üstlenir.",
     difficulty: "easy",
     hardnessDgh: [1, 15],
+    confusedWith: [
+      { scientificName: "Ancistrus dolichopterus", sourceUrl: "https://www.seriouslyfish.com/species/ancistrus-cf-cirrhosus/" },
+      { scientificName: "Ancistrus temminckii", sourceUrl: "https://www.seriouslyfish.com/species/ancistrus-cf-cirrhosus/" },
+      { scientificName: "Ancistrus hoplogenys", speciesId: "blue-spotted-bristlenose-l059a", sourceUrl: "https://www.seriouslyfish.com/species/ancistrus-cf-cirrhosus/" },
+    ],
     sources: { diet: "https://www.practicalfishkeeping.co.uk/features/bristlenose-catfish-the-hardworking-ancistrus/", sexing: "https://www.practicalfishkeeping.co.uk/features/bristlenose-catfish-the-hardworking-ancistrus/", breeding: "https://www.seriouslyfish.com/species/ancistrus-cf-cirrhosus/", difficulty: "https://www.practicalfishkeeping.co.uk/features/bristlenose-catfish-the-hardworking-ancistrus/", hardness: "https://www.seriouslyfish.com/species/ancistrus-cf-cirrhosus/" },
     verifiedAt: "2026-11-14",
   },
@@ -108,6 +144,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi daha iri olur ve yapısı daha ağır olma eğilimindedir.",
     breeding: "Erkeğin ağzında kuluçka yaptığı bir türdür; düzenli olarak üretilmiştir.",
     hardnessDgh: [2, 20],
+    confusedWith: [
+      { scientificName: "Channa bleheri", speciesId: "rainbow-snakehead", sourceUrl: "https://www.seriouslyfish.com/species/channa-andrao/" },
+      { scientificName: "Channa amphibeus", sourceUrl: "https://www.seriouslyfish.com/species/channa-andrao/" },
+      { scientificName: "Channa stewartii", speciesId: "assamese-snakehead", sourceUrl: "https://www.seriouslyfish.com/species/channa-andrao/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/channa-andrao/", sexing: "https://www.seriouslyfish.com/species/channa-andrao/", breeding: "https://www.seriouslyfish.com/species/channa-andrao/", hardness: "https://www.seriouslyfish.com/species/channa-andrao/" },
     verifiedAt: "2026-11-14",
   },
@@ -122,6 +163,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
   "anthrax-flyer-pleco-l235": {
     diet: "Hepçildir; yeşil yem ve sebze tableti gibi bitkisel ve hayvansal yemleri yer.",
     sexing: "Dişinin başı daha dar, gövdesi daha iridir.",
+    confusedWith: [
+      { scientificName: "Pseudolithoxus nicoi", sourceUrl: "https://www.scotcat.com/loricariidae/pseudolithoxus_anthrax.htm" },
+    ],
     sources: { diet: "https://www.scotcat.com/loricariidae/pseudolithoxus_anthrax.htm", sexing: "https://www.scotcat.com/loricariidae/pseudolithoxus_anthrax.htm" },
     verifiedAt: "2026-11-14",
   },
@@ -187,6 +231,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler daha iri ve daha renklidir; yüzgeçleri daha uzun gelişir.",
     breeding: "Yumurtalarını genellikle çatlak ya da boşluklara bırakır.",
     hardnessDgh: [0, 5],
+    confusedWith: [
+      { scientificName: "Apistogramma viejita", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/macmasters-apisto" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/macmasters-apisto", sexing: "https://www.seriouslyfish.com/species/apistogramma-macmasteri/", breeding: "https://www.seriouslyfish.com/species/apistogramma-macmasteri/", hardness: "https://www.seriouslyfish.com/species/apistogramma-macmasteri/" },
     verifiedAt: "2026-11-14",
   },
@@ -237,6 +284,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     lifespan: { years: [25, 25], qualifier: "about" },
     swimLevels: ["top"],
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Osteoglossum ferreirai", sourceUrl: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum" },
+    ],
     sources: { diet: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", sexing: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", breeding: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum", lifespan: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", swimLevel: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum", hardness: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum" },
     verifiedAt: "2026-11-14",
   },
@@ -253,9 +303,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi ile erkek arasında dıştan belirgin bir fark yoktur.",
     breeding: "Nispeten yavaş bir hızla ürer.",
     lifespan: { years: [2, 2], qualifier: "atLeast" },
-    difficulty: "easy",
     hardnessDgh: [10, 25],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", lifespan: "https://www.wirbellose.de/artendatenbank/clea-helena-raubschnecke-suesswasser-raubschnecke/", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-", lifespan: "https://www.wirbellose.de/artendatenbank/clea-helena-raubschnecke-suesswasser-raubschnecke/", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/assassin-snail-snail-eating-snail-" },
     verifiedAt: "2026-11-14",
   },
   "auratus-cichlid": {
@@ -263,8 +312,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkekler daha iridir ve siyah-mavi renklidir.",
     breeding: "Dişi yumurtaları ağzında kuluçkalar; ev akvaryumunda üretilmiştir.",
     lifespan: { years: [8, 8], qualifier: "about" },
+    difficulty: "notForBeginners",
     hardnessDgh: [8, 15],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/auratus", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/auratus", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/auratus", lifespan: "https://www.fishi-pedia.com/fishes/melanochromis-auratus", hardness: "https://www.fishi-pedia.com/fishes/melanochromis-auratus" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/auratus", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/auratus", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/auratus", lifespan: "https://www.fishi-pedia.com/fishes/melanochromis-auratus", difficulty: "https://www.seriouslyfish.com/species/melanochromis-auratus/", hardness: "https://www.fishi-pedia.com/fishes/melanochromis-auratus" },
     verifiedAt: "2026-11-14",
   },
   "axolotl": {
@@ -275,6 +325,16 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [5, 20],
     sources: { diet: "https://www.practicalfishkeeping.co.uk/features/a-complete-guide-to-caring-for-axolotls/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/axolotl", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/axolotl", lifespan: "https://www.fishi-pedia.com/amphibians/ambystoma-mexicanum", hardness: "https://www.practicalfishkeeping.co.uk/features/a-complete-guide-to-caring-for-axolotls/" },
     verifiedAt: "2026-11-14",
+  },
+  "azure-damsel": {
+    difficulty: "easy",
+    confusedWith: [
+      { scientificName: "Pomacentrus caeruleus", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/regal-damselfish-azure-damselfish-" },
+      { scientificName: "Pomacentrus auriventris", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/regal-damselfish-azure-damselfish-" },
+      { scientificName: "Chrysiptera taupou", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/regal-damselfish-azure-damselfish-" },
+    ],
+    sources: { difficulty: "https://www.fishkeeper.co.uk/fish/marine/damselfish/regal-damselfish-azure-damselfish-" },
+    verifiedAt: "2026-11-29",
   },
   "baenschi-peacock": {
     diet: "Dipte yaşayan omurgasızlarla beslenir.",
@@ -297,6 +357,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Üretimi çok zordur.",
     lifespan: { years: [2, 2], qualifier: "about" },
     hardnessDgh: [6, 15],
+    confusedWith: [
+      { scientificName: "Atyopsis spinipes", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/fans-of-flow-keeping-bamboo-shrimp/" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/bamboo-shrimp-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/bamboo-shrimp-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/bamboo-shrimp-", lifespan: "https://www.practicalfishkeeping.co.uk/features/fans-of-flow-keeping-bamboo-shrimp/", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/bamboo-shrimp-" },
     verifiedAt: "2026-11-14",
   },
@@ -305,6 +368,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Hobide üremesi bildirilmemiştir.",
     lifespan: { years: [20, 20], qualifier: "atLeast" },
     hardnessDgh: [2, 30],
+    confusedWith: [
+      { scientificName: "Pseudoplatystoma tigrinum", speciesId: "tiger-shovelnose-catfish", sourceUrl: "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum/", breeding: "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum/", lifespan: "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum/", hardness: "https://www.seriouslyfish.com/species/pseudoplatystoma-fasciatum/" },
     verifiedAt: "2026-11-14",
   },
@@ -332,6 +398,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkek daha renklidir ve yüzgeçleri uzamıştır.",
     breeding: "Su yüzeyinde köpük yuvası yapar.",
     hardnessDgh: [1, 10],
+    confusedWith: [
+      { scientificName: "Betta splendens", speciesId: "betta", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta" },
+      { scientificName: "Betta mahachaiensis", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/crescent-betta", hardness: "https://www.seriouslyfish.com/species/betta-imbellis/" },
     verifiedAt: "2026-11-14",
   },
@@ -353,9 +423,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "black-ghost-knifefish": {
@@ -370,6 +439,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Planlanmamış üremelere dair raporlar çok azdır.",
     swimLevels: ["bottom"],
     hardnessDgh: [0, 8],
+    confusedWith: [
+      { scientificName: "Pangio spp.", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-kuhli-loach" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pangio-oblonga/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-kuhli-loach", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-kuhli-loach", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-kuhli-loach", hardness: "https://www.seriouslyfish.com/species/pangio-oblonga/" },
     verifiedAt: "2026-11-14",
   },
@@ -393,9 +465,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "black-rose-shrimp": {
@@ -403,8 +474,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "black-ruby-barb": {
@@ -412,6 +484,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkekler daha iri ve çok daha parlak renklidir.",
     breeding: "Ayrı bir yumuşak su üreme akvaryumunda yumurtlar.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Puntigrus tetrazona", speciesId: "tiger-barb", sourceUrl: "https://www.fishipedia.es/pez/pethia-nigrofasciata" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-ruby-barb", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-ruby-barb", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/black-ruby-barb", hardness: "https://www.seriouslyfish.com/species/pethia-nigrofasciata" },
     verifiedAt: "2026-11-14",
   },
@@ -424,8 +499,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Son derece seçici olmayan bir hepçildir.",
     sexing: "Erkekler dişilerden belirgin biçimde daha ince ve biraz daha küçüktür.",
     breeding: "Oldukça kolay ürer.",
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", sexing: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", breeding: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", hardness: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi" },
+    sources: { diet: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", sexing: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", breeding: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", difficulty: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi", hardness: "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi" },
     verifiedAt: "2026-11-14",
   },
   "black-spotted-flyer-pleco-l244": {
@@ -447,6 +523,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişi daha iridir ve yukarıdan bakılınca daha dolgun görünür.",
     breeding: "Ev akvaryumunda üretilmiştir.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Corydoras venezuelanus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/black-cory", hardness: "https://www.seriouslyfish.com/species/osteogaster-aenea/" },
     verifiedAt: "2026-11-14",
   },
@@ -464,6 +543,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler belirgin biçimde daha iri olur ve daha yoğun renklidir.",
     breeding: "Yumurta saçar; ebeveyn bakımı göstermez.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Megalamphodus pyrrhonotus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/characins/bleeding-heart-tetra-" },
+      { scientificName: "Megalamphodus socolofi", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/characins/bleeding-heart-tetra-" },
+    ],
     sources: { diet: "https://seriouslyfish.com/species/hyphessobrycon-erythrostigma", sexing: "https://seriouslyfish.com/species/hyphessobrycon-erythrostigma", breeding: "https://seriouslyfish.com/species/hyphessobrycon-erythrostigma", hardness: "https://seriouslyfish.com/species/hyphessobrycon-erythrostigma" },
     verifiedAt: "2026-11-14",
   },
@@ -487,16 +570,18 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "blue-acara": {
     diet: "Ağırlıklı olarak etçildir; kan kurdu ve artemia gibi etli yemler uygundur.",
     sexing: "Olgun erkeklerin sırt ve anal yüzgeçleri hafifçe sivrileşir.",
     breeding: "Hobide üretilmesi en kolay zemin yumurtlayan ciklitlerden biridir.",
+    difficulty: "easy",
     hardnessDgh: [5, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", sexing: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", breeding: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", hardness: "https://www.seriouslyfish.com/species/andinoacara-pulcher/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", sexing: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", breeding: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", difficulty: "https://www.seriouslyfish.com/species/andinoacara-pulcher/", hardness: "https://www.seriouslyfish.com/species/andinoacara-pulcher/" },
     verifiedAt: "2026-11-14",
   },
   "blue-angel-shrimp": {
@@ -504,8 +589,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "blue-black-rili-shrimp": {
@@ -513,17 +599,17 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "blue-bolt-shrimp": {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "blue-dolphin-cichlid": {
@@ -540,8 +626,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "blue-emperor-tetra": {
@@ -549,6 +636,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre çok daha az renkli ve gövde yapısı daha tıknazdır.",
     breeding: "Hobi akvaryumlarında düzenli olarak ürütülmüştür.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Nematobrycon palmeri", speciesId: "emperor-tetra", sourceUrl: "https://www.seriouslyfish.com/species/inpaichthys-kerri" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/inpaichthys-kerri", sexing: "https://www.seriouslyfish.com/species/inpaichthys-kerri", breeding: "https://www.seriouslyfish.com/species/inpaichthys-kerri", hardness: "https://www.seriouslyfish.com/species/inpaichthys-kerri" },
     verifiedAt: "2026-11-14",
   },
@@ -557,8 +647,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "blue-neon-goby-atropurpureus": {
@@ -567,6 +658,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Bu cinsin yavrularını esaret altında büyütmeyi kimse başaramamıştır.",
     lifespan: { years: [2, 2], qualifier: "about" },
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Stiphodon elegans", sourceUrl: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus" },
+      { scientificName: "Stiphodon semoni", speciesId: "cobalt-blue-goby-semoni", sourceUrl: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus" },
+      { scientificName: "Stiphodon kalfatak", sourceUrl: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus", sexing: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus", breeding: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus", lifespan: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus", hardness: "https://www.seriouslyfish.com/species/stiphodon-atropurpureus" },
     verifiedAt: "2026-11-14",
   },
@@ -583,8 +679,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Doğal beslenmesi esas olarak perifiton ve ilişkili mikroorganizmalardan oluşur.",
     sexing: "Yetişkin erkekte nispeten daha uzun odontodlar gelişir.",
     breeding: "Mağara yumurtlayıcıdır; yumurtlamadan sonra dişi dışarı atılır.",
+    difficulty: "notForBeginners",
     hardnessDgh: [1, 10],
-    sources: { diet: "https://www.seriouslyfish.com/species/baryancistrus-beggini/", sexing: "https://www.seriouslyfish.com/species/baryancistrus-beggini/", breeding: "https://www.seriouslyfish.com/species/baryancistrus-beggini/", hardness: "https://www.seriouslyfish.com/species/baryancistrus-beggini/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/baryancistrus-beggini/", sexing: "https://www.seriouslyfish.com/species/baryancistrus-beggini/", breeding: "https://www.seriouslyfish.com/species/baryancistrus-beggini/", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/blue-black-panaque-l239", hardness: "https://www.seriouslyfish.com/species/baryancistrus-beggini/" },
     verifiedAt: "2026-11-14",
   },
   "blue-peru-tetra": {
@@ -606,19 +703,25 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "blue-spotted-bristlenose-l059a": {
     diet: "Yosun tabletleri, yayın balığı peletleri, granül, pul ve dondurulmuş yem yer.",
     sexing: "Erkekte kıllar daha belirgindir.",
     breeding: "Küçük bir mağara veya yarığa iri, altın renkli bir yumurta kümesi bırakır.",
-    difficulty: "easy",
     hardnessDgh: [null, 12],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059", difficulty: "https://www.scotcat.com/loricariidae/ancistrus_hoplogenys.htm", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/starlight-bristlenose-plec-l059" },
     verifiedAt: "2026-11-14",
+  },
+  "blue-striped-sea-slug": {
+    difficulty: "notForBeginners",
+    confusedWith: [
+      { scientificName: "Philinopsis gardineri", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/invertebrates/marine-clean-up-crew/blue-velvet-sea-slug" },
+    ],
+    sources: { difficulty: "https://www.fishkeeper.co.uk/fish/marine/invertebrates/marine-clean-up-crew/blue-velvet-sea-slug" },
+    verifiedAt: "2026-11-29",
   },
   "blue-tiger-shrimp": {
     sexing: "Dişiler daha dolgundur.",
@@ -650,6 +753,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yetişkin erkekte gövdenin arka kısmında bir dizi odontod bulunur.",
     breeding: "Mağara yumurtlayıcıdır; yavru bakımını erkek yapar.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Peckoltia caenosa", sourceUrl: "https://www.seriouslyfish.com/species/peckoltichthys-bachi/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/peckoltichthys-bachi/", sexing: "https://www.seriouslyfish.com/species/peckoltichthys-bachi/", breeding: "https://www.seriouslyfish.com/species/peckoltichthys-bachi/", hardness: "https://www.seriouslyfish.com/species/peckoltichthys-bachi/" },
     verifiedAt: "2026-11-14",
   },
@@ -657,8 +763,12 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Pul, mikropelet ve Daphnia gibi küçük dondurulmuş yemler yer.",
     sexing: "Erişkin erkekler dişilerden daha iri olur ve yüzgeçleri biraz daha uzundur.",
     breeding: "Her iki ebeveynin baktığı bir zemin yumurtlayıcısıdır; özel bir kurulumda üretilmesi en iyisidir.",
+    difficulty: "easy",
     hardnessDgh: [1, 10],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/bolivian-ram-", sexing: "https://www.seriouslyfish.com/species/mikrogeophagus-altispinosus", breeding: "https://www.seriouslyfish.com/species/mikrogeophagus-altispinosus", hardness: "https://www.seriouslyfish.com/species/mikrogeophagus-altispinosus" },
+    confusedWith: [
+      { scientificName: "Mikrogeophagus maculicauda", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/bolivian-ram-" },
+    ],
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/bolivian-ram-", sexing: "https://www.seriouslyfish.com/species/mikrogeophagus-altispinosus", breeding: "https://www.seriouslyfish.com/species/mikrogeophagus-altispinosus", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/bolivian-ram-", hardness: "https://www.seriouslyfish.com/species/mikrogeophagus-altispinosus" },
     verifiedAt: "2026-11-14",
   },
   "brichardi-cichlid": {
@@ -666,6 +776,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi ile erkeği ayırt etmek kolay değildir. Yetişkin erkekler genellikle dişilerden biraz daha iridir.",
     breeding: "Mağara yumurtlayıcıdır. Çiftlerin kurduğu bağ güçlüdür.",
     hardnessDgh: [9, 19],
+    confusedWith: [
+      { scientificName: "Neolamprologus pulcher", sourceUrl: "https://www.seriouslyfish.com/species/neolamprologus-brichardi/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/neolamprologus-brichardi/", sexing: "https://www.seriouslyfish.com/species/neolamprologus-brichardi/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/fairy-cichlid", hardness: "https://www.seriouslyfish.com/species/neolamprologus-brichardi/" },
     verifiedAt: "2026-11-14",
   },
@@ -684,12 +797,18 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/osteogaster-aenea", sexing: "https://www.seriouslyfish.com/species/osteogaster-aenea", breeding: "https://www.seriouslyfish.com/species/osteogaster-aenea", hardness: "https://www.seriouslyfish.com/species/osteogaster-aenea" },
     verifiedAt: "2026-11-14",
   },
+  "bubble-tip-anemone": {
+    difficulty: "notForBeginners",
+    sources: { difficulty: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-invertebrates/how-to-look-after-anemones/" },
+    verifiedAt: "2026-11-29",
+  },
   "buenos-aires-tetra": {
     diet: "Muhtemelen yem arayarak beslenen bir hepçildir; esas olarak solucan ve böcek yer.",
     sexing: "Erkekler belirgin biçimde daha yoğun renkli ve daha ince gövdelidir.",
     breeding: "Yumurta saçan serbest yumurtlayıcıdır; ebeveyn bakımı yoktur.",
+    difficulty: "easy",
     hardnessDgh: [1, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", breeding: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi" },
+    sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", breeding: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", difficulty: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi" },
     verifiedAt: "2026-11-14",
   },
   "bumblebee-goby": {
@@ -697,6 +816,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler genellikle daha renklidir; dişiler daha dolgun gövdeli olma eğilimindedir.",
     breeding: "Mağara yumurtlayıcıdır; 150-200 yumurta bırakır.",
     hardnessDgh: [8, 20],
+    confusedWith: [
+      { scientificName: "Brachygobius nunus", sourceUrl: "https://www.seriouslyfish.com/species/brachygobius-doriae" },
+      { scientificName: "Brachygobius xanthozona", sourceUrl: "https://www.seriouslyfish.com/species/brachygobius-doriae" },
+      { scientificName: "Brachygobius sabanus", sourceUrl: "https://www.seriouslyfish.com/species/brachygobius-doriae" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/brachygobius-doriae/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/bumblebee-goby", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/bumblebee-goby", hardness: "https://www.seriouslyfish.com/species/brachygobius-doriae/" },
     verifiedAt: "2026-11-14",
   },
@@ -737,6 +861,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Zemine yumurtlar; ev akvaryumunda üretilmiştir.",
     lifespan: { years: [15, 15], qualifier: "about" },
     hardnessDgh: [15, 25],
+    confusedWith: [
+      { scientificName: "Altolamprologus compressiceps", sourceUrl: "https://www.fishi-pedia.com/fishes/altolamprologus-calvus" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/calvus-cichlid", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/calvus-cichlid", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/calvus-cichlid", lifespan: "https://www.fishi-pedia.com/fishes/altolamprologus-calvus", hardness: "https://www.fishi-pedia.com/fishes/altolamprologus-calvus" },
     verifiedAt: "2026-11-14",
   },
@@ -745,8 +872,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "cardinal-sulawesi-shrimp": {
@@ -754,14 +882,19 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler biraz daha küçük kalır ve daha incedir.",
     breeding: "En fazla 20 yumurta bırakır; yaklaşık her 6 haftada bir.",
     lifespan: { years: [2, 2], qualifier: "about" },
+    difficulty: "notForBeginners",
     hardnessDgh: [4, 8],
-    sources: { diet: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", sexing: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", breeding: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", lifespan: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", hardness: "https://www.practicalfishkeeping.co.uk/features/the-jewels-of-sulawesi/" },
+    sources: { diet: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", sexing: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", breeding: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", lifespan: "https://www.wirbellose.de/artendatenbank/caridina-dennerli-kardinalsgarnele/", difficulty: "https://www.practicalfishkeeping.co.uk/features/the-jewels-of-sulawesi/", hardness: "https://www.practicalfishkeeping.co.uk/features/the-jewels-of-sulawesi/" },
     verifiedAt: "2026-11-14",
   },
   "cardinal-tetra": {
     diet: "Muhtemelen hepçildir.",
     sexing: "Dişi belirgin biçimde daha yuvarlak gövdelidir ve erkekten biraz daha iridir.",
     breeding: "Çiftler halinde üretilmesi en iyisidir.",
+    confusedWith: [
+      { scientificName: "Paracheirodon innesi", speciesId: "neon-tetra", sourceUrl: "https://www.seriouslyfish.com/species/paracheirodon-axelrodi/" },
+      { scientificName: "Paracheirodon simulans", speciesId: "green-neon-tetra", sourceUrl: "https://www.seriouslyfish.com/species/paracheirodon-axelrodi/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/paracheirodon-axelrodi/", sexing: "https://www.seriouslyfish.com/species/paracheirodon-axelrodi/", breeding: "https://www.seriouslyfish.com/species/paracheirodon-axelrodi/" },
     verifiedAt: "2026-11-14",
   },
@@ -829,6 +962,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Sürekli yumurtlar; ebeveyn bakımı göstermez.",
     swimLevels: ["middle"],
     hardnessDgh: [2, 10],
+    confusedWith: [
+      { scientificName: "Rasbora borapetensis", speciesId: "red-tailed-rasbora", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/cherry-spot-rasbora" },
+      { scientificName: "Rasbora beauforti", sourceUrl: "https://www.seriouslyfish.com/species/rasbora-rubrodorsalis/" },
+    ],
     sources: { sexing: "https://www.seriouslyfish.com/species/rasbora-rubrodorsalis/", breeding: "https://www.seriouslyfish.com/species/rasbora-rubrodorsalis/", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/cherry-spot-rasbora", hardness: "https://www.seriouslyfish.com/species/rasbora-rubrodorsalis/" },
     verifiedAt: "2026-11-14",
   },
@@ -837,6 +974,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişiler erkeklere göre belirgin biçimde daha yuvarlak karınlıdır ve çoğu zaman biraz daha iridir.",
     breeding: "Yumurta saçan, sürekli yumurtlayan bir türdür; hiç ebeveyn bakımı göstermez.",
     hardnessDgh: [1, 10],
+    confusedWith: [
+      { scientificName: "Boraras merah", speciesId: "phoenix-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/boraras-brigittae/" },
+      { scientificName: "Boraras urophthalmoides", sourceUrl: "https://www.seriouslyfish.com/species/boraras-brigittae/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/boraras-brigittae/", sexing: "https://www.seriouslyfish.com/species/boraras-brigittae/", breeding: "https://www.seriouslyfish.com/species/boraras-brigittae/", hardness: "https://www.seriouslyfish.com/species/boraras-brigittae/" },
     verifiedAt: "2026-11-14",
   },
@@ -846,6 +987,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Akvaryumlarda üretilmemiştir.",
     lifespan: { years: [15, 15], qualifier: "atLeast" },
     hardnessDgh: [2, 20],
+    confusedWith: [
+      { scientificName: "Garra cambodgiensis", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
+      { scientificName: "Epalzeorhynchos kalopterus", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
+      { scientificName: "Crossocheilus spp.", sourceUrl: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", sexing: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", breeding: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", lifespan: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/", hardness: "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/" },
     verifiedAt: "2026-11-14",
   },
@@ -878,8 +1024,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "clown-killifish": {
@@ -893,6 +1040,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
   "clown-knifefish": {
     breeding: "Esaret altında üremesi bildirilmemiştir.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Chitala chitala", sourceUrl: "https://www.seriouslyfish.com/species/chitala-ornata/" },
+    ],
     sources: { breeding: "https://www.seriouslyfish.com/species/chitala-ornata/", hardness: "https://www.seriouslyfish.com/species/chitala-ornata/" },
     verifiedAt: "2026-11-14",
   },
@@ -910,6 +1060,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkekte göğüs yüzgeçleri boyunca uzamış, diş benzeri çıkıntılar gelişir.",
     breeding: "Olgun bir erkek-dişi çiftin küçük, dar mağaralar arasında üremesi tetiklenebilir.",
     hardnessDgh: [null, 18],
+    confusedWith: [
+      { scientificName: "Peckoltia vittata", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/clown-plec" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/clown-plec", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/clown-plec", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/clown-plec", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/clown-plec" },
     verifiedAt: "2026-11-14",
   },
@@ -919,6 +1072,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Bu cinsin yavrularını esaret altında büyütmeyi kimse başaramamıştır.",
     lifespan: { years: [2, 2], qualifier: "about" },
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Stiphodon elegans", sourceUrl: "https://www.seriouslyfish.com/species/stiphodon-semoni" },
+      { scientificName: "Stiphodon atropurpureus", speciesId: "blue-neon-goby-atropurpureus", sourceUrl: "https://www.seriouslyfish.com/species/stiphodon-semoni" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/stiphodon-semoni", sexing: "https://www.seriouslyfish.com/species/stiphodon-semoni", breeding: "https://www.seriouslyfish.com/species/stiphodon-semoni", lifespan: "https://www.seriouslyfish.com/species/stiphodon-semoni", hardness: "https://www.seriouslyfish.com/species/stiphodon-semoni" },
     verifiedAt: "2026-11-14",
   },
@@ -929,6 +1086,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     lifespan: { years: [8, 8], qualifier: "about" },
     difficulty: "easy",
     hardnessDgh: [8, 25],
+    confusedWith: [
+      { scientificName: "Maylandia estherae", speciesId: "red-zebra-mbuna", sourceUrl: "https://www.seriouslyfish.com/species/maylandia-callainos/" },
+      { scientificName: "Maylandia benetos", sourceUrl: "https://www.seriouslyfish.com/species/maylandia-callainos/" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/cobalt-zebra", sexing: "https://www.seriouslyfish.com/species/maylandia-callainos/", breeding: "https://www.seriouslyfish.com/species/maylandia-callainos/", lifespan: "https://www.fishi-pedia.com/fishes/maylandia-callainos", difficulty: "https://www.seriouslyfish.com/species/maylandia-callainos/", hardness: "https://www.seriouslyfish.com/species/maylandia-callainos/" },
     verifiedAt: "2026-11-14",
   },
@@ -938,6 +1099,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Jelatinli bir kütle içinde en fazla 200 yumurta bırakılır.",
     lifespan: { years: [2.5, 4] },
     hardnessDgh: [10, 25],
+    confusedWith: [
+      { scientificName: "Marisa planogyra", sourceUrl: "https://www.fishipedia.fr/fr/mollusques/marisa-cornuarietis" },
+      { scientificName: "Marisa rotula", sourceUrl: "https://www.fishipedia.fr/fr/mollusques/marisa-cornuarietis" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/colombian-giant-ramshorn-snail-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/colombian-giant-ramshorn-snail-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/colombian-giant-ramshorn-snail-", lifespan: "https://www.wirbellose.de/artendatenbank/marisa-cornuarietis-paradies-schnecke/", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/colombian-giant-ramshorn-snail-" },
     verifiedAt: "2026-11-14",
   },
@@ -946,6 +1111,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler belirgin biçimde daha yoğun renkli, daha ince gövdeli ve biraz daha küçüktür.",
     breeding: "Yumurta saçan serbest yumurtlayıcıdır; ebeveyn bakımı yoktur.",
     hardnessDgh: [1, 10],
+    confusedWith: [
+      { scientificName: "Hyphessobrycon panamensis", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-columbianus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-columbianus", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-columbianus", breeding: "https://www.seriouslyfish.com/species/hyphessobrycon-columbianus", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-columbianus" },
     verifiedAt: "2026-11-14",
   },
@@ -960,6 +1128,12 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Beslenmesinin çoğunluğunu bitkisel yem oluşturmalıdır.",
     sexing: "Olgun yetişkin erkekte göğüs yüzgeci ışınları kalınlaşmıştır.",
     breeding: "Ev akvaryumunda üremesi beklenmez.",
+    confusedWith: [
+      { scientificName: "Pterygoplichthys joselimaianus", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/articles/the-common-plec-a-big-problem" },
+      { scientificName: "Pterygoplichthys gibbiceps", speciesId: "leopard-sailfin-pleco", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/articles/the-common-plec-a-big-problem" },
+      { scientificName: "Pterygoplichthys multiradiatus", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/articles/the-common-plec-a-big-problem" },
+      { scientificName: "Hypostomus plecostomus", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/articles/the-common-plec-a-big-problem" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/common-plec-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/common-plec-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/common-plec-" },
     verifiedAt: "2026-11-14",
   },
@@ -983,8 +1157,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler dişilerden daha iri olma eğilimindedir ve sivri sırt ve anal yüzgeçleri gelişir.",
     breeding: "Hobide en kolay üreyen türlerden biridir.",
     lifespan: { years: [5, 5], qualifier: "about" },
+    difficulty: "easy",
     hardnessDgh: [5, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", sexing: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", breeding: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", lifespan: "https://www.fishi-pedia.com/fishes/amatitlania-nigrofasciata", hardness: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/" },
+    confusedWith: [
+      { scientificName: "Amatitlania siquia", sourceUrl: "https://www.fishi-pedia.com/fishes/amatitlania-nigrofasciata" },
+      { scientificName: "Amatitlania kanna", sourceUrl: "https://www.fishi-pedia.com/fishes/amatitlania-nigrofasciata" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", sexing: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", breeding: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", lifespan: "https://www.fishi-pedia.com/fishes/amatitlania-nigrofasciata", difficulty: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/", hardness: "https://www.seriouslyfish.com/species/amatitlania-nigrofasciata/" },
     verifiedAt: "2026-11-14",
   },
   "coral-red-pencilfish": {
@@ -993,6 +1172,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Akvaryumlarda, nadiren de olsa, başarılmıştır.",
     swimLevels: ["middle", "top"],
     hardnessDgh: [1, 5],
+    confusedWith: [
+      { scientificName: "Nannostomus marginatus", sourceUrl: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/" },
+      { scientificName: "Nannostomus rubrocaudatus", speciesId: "purple-pencilfish", sourceUrl: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/", sexing: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/", breeding: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/", swimLevel: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/", hardness: "https://www.seriouslyfish.com/species/nannostomus-mortenthaleri/" },
     verifiedAt: "2026-11-14",
   },
@@ -1000,8 +1183,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Hepçildir ve beslenmesi kolaydır.",
     sexing: "Dişinin karnı daha yuvarlaktır ve muhtemelen biraz daha iridir.",
     breeding: "Diğer birçok Corydoras türüne benzer biçimde üretilebilir.",
+    difficulty: "easy",
     hardnessDgh: [1, 12],
-    sources: { diet: "https://www.seriouslyfish.com/species/hoplisoma-panda", sexing: "https://www.seriouslyfish.com/species/hoplisoma-panda", breeding: "https://www.seriouslyfish.com/species/hoplisoma-panda", hardness: "https://www.seriouslyfish.com/species/hoplisoma-panda" },
+    sources: { diet: "https://www.seriouslyfish.com/species/hoplisoma-panda", sexing: "https://www.seriouslyfish.com/species/hoplisoma-panda", breeding: "https://www.seriouslyfish.com/species/hoplisoma-panda", difficulty: "https://www.seriouslyfish.com/species/hoplisoma-panda", hardness: "https://www.seriouslyfish.com/species/hoplisoma-panda" },
     verifiedAt: "2026-11-14",
   },
   "croaking-gourami": {
@@ -1026,6 +1210,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yetişkin erkek belirgin biçimde daha renklidir ve daha uzun sırt ve anal yüzgeçlere sahiptir.",
     breeding: "Oldukça kolay üretilir ve oldukça verimlidir.",
     hardnessDgh: [5, 15],
+    confusedWith: [
+      { scientificName: "Oryzias wolasi", sourceUrl: "https://www.seriouslyfish.com/species/oryzias-woworae" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/oryzias-woworae", sexing: "https://www.seriouslyfish.com/species/oryzias-woworae", breeding: "https://www.seriouslyfish.com/species/oryzias-woworae", hardness: "https://www.seriouslyfish.com/species/oryzias-woworae" },
     verifiedAt: "2026-11-14",
   },
@@ -1042,6 +1229,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi çok daha az renklidir.",
     breeding: "Yumurta ve yavru bakımından yalnızca erkek sorumludur.",
     hardnessDgh: [1, 4],
+    confusedWith: [
+      { scientificName: "Parosphromenus spp.", sourceUrl: "https://parosphromenus-project.org/species/parosphromenus-deissneri/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/parosphromenus-deissneri/", sexing: "https://www.seriouslyfish.com/species/parosphromenus-deissneri/", breeding: "https://www.seriouslyfish.com/species/parosphromenus-deissneri/", hardness: "https://www.seriouslyfish.com/species/parosphromenus-deissneri/" },
     verifiedAt: "2026-11-14",
   },
@@ -1069,6 +1259,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler daha iri ve daha ağır gövdelidir.",
     breeding: "Toplu halde yumurtladığı sanılmaktadır.",
     hardnessDgh: [5, 25],
+    confusedWith: [
+      { scientificName: "Dawkinsia chalakkudiensis", sourceUrl: "https://www.seriouslyfish.com/species/sahyadria-denisonii/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/sahyadria-denisonii/", sexing: "https://www.seriouslyfish.com/species/sahyadria-denisonii/", breeding: "https://www.seriouslyfish.com/species/sahyadria-denisonii/", hardness: "https://www.seriouslyfish.com/species/sahyadria-denisonii/" },
     verifiedAt: "2026-11-14",
   },
@@ -1093,6 +1286,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yetişkin dişi tipik olarak daha ağır gövdelidir.",
     breeding: "Esaret altında üreme raporları azdır.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Cobitis spp.", sourceUrl: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/" },
+      { scientificName: "Paramisgurnus dabryanus", sourceUrl: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/" },
+      { scientificName: "Misgurnus fossilis", sourceUrl: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/", sexing: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/", breeding: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/", hardness: "https://www.seriouslyfish.com/species/misgurnus-anguillicaudatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -1100,6 +1298,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Neredeyse yalnızca etçildir.",
     breeding: "Yağmur mevsiminin başında yumurtlar.",
     hardnessDgh: [1, 20],
+    confusedWith: [
+      { scientificName: "Sorubim elongatus", sourceUrl: "https://www.seriouslyfish.com/species/sorubim-lima/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/sorubim-lima/", breeding: "https://www.seriouslyfish.com/species/sorubim-lima/", hardness: "https://www.seriouslyfish.com/species/sorubim-lima/" },
     verifiedAt: "2026-11-14",
   },
@@ -1108,6 +1309,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Burun biraz uzamış, dudaklar belirgin biçimde etli ve kalındır.",
     breeding: "Üretimi hâlâ başarılamamıştır.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Yasuhikotakia nigrolineata", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/dwarf-chain-loach-yasuhikotakia-sidthimunki/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/ambastaia-sidthimunki/", sexing: "https://www.seriouslyfish.com/species/ambastaia-sidthimunki/", breeding: "https://www.seriouslyfish.com/species/ambastaia-sidthimunki/", hardness: "https://www.seriouslyfish.com/species/ambastaia-sidthimunki/" },
     verifiedAt: "2026-11-14",
   },
@@ -1131,8 +1335,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Günlük öğünler küçük canlı ve dondurulmuş yemlerden oluşur.",
     sexing: "Erişkin erkekler dişilerden belirgin biçimde daha incedir.",
     breeding: "Bilinen bir üreme kaydı yoktur.",
+    difficulty: "notForBeginners",
     hardnessDgh: [1, 8],
-    sources: { diet: "https://www.seriouslyfish.com/species/eirmotus-octozona", sexing: "https://www.seriouslyfish.com/species/eirmotus-octozona", breeding: "https://www.seriouslyfish.com/species/eirmotus-octozona", hardness: "https://www.seriouslyfish.com/species/eirmotus-octozona" },
+    sources: { diet: "https://www.seriouslyfish.com/species/eirmotus-octozona", sexing: "https://www.seriouslyfish.com/species/eirmotus-octozona", breeding: "https://www.seriouslyfish.com/species/eirmotus-octozona", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/eight-banded-false-barb", hardness: "https://www.seriouslyfish.com/species/eirmotus-octozona" },
     verifiedAt: "2026-11-14",
   },
   "electric-blue-crayfish": {
@@ -1196,6 +1401,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Zorunlu avcıdır.",
     lifespan: { years: [20, 20], qualifier: "about" },
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Channa marulius", sourceUrl: "https://www.seriouslyfish.com/species/channa-marulioides/" },
+      { scientificName: "Channa melanoptera", sourceUrl: "https://www.seriouslyfish.com/species/channa-marulioides/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/channa-marulioides/", lifespan: "https://www.fishi-pedia.com/fishes/channa-marulioides", hardness: "https://www.seriouslyfish.com/species/channa-marulioides/" },
     verifiedAt: "2026-11-14",
   },
@@ -1203,8 +1412,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Mikro-avcıdır; küçük böcek, solucan ve kabuklularla beslenir.",
     sexing: "Erkekler daha iri ve daha renklidir; sırt, anal ve kuyruk yüzgeçleri çok daha fazla uzar.",
     breeding: "Üretimi zor bir tür değildir.",
+    difficulty: "easy",
     hardnessDgh: [1, 12],
-    sources: { diet: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", sexing: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", breeding: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", hardness: "https://www.seriouslyfish.com/species/nematobrycon-palmeri" },
+    confusedWith: [
+      { scientificName: "Nematobrycon lacortei", sourceUrl: "https://www.seriouslyfish.com/species/nematobrycon-palmeri" },
+      { scientificName: "Inpaichthys kerri", speciesId: "blue-emperor-tetra", sourceUrl: "https://www.seriouslyfish.com/species/nematobrycon-palmeri" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", sexing: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", breeding: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", difficulty: "https://www.seriouslyfish.com/species/nematobrycon-palmeri", hardness: "https://www.seriouslyfish.com/species/nematobrycon-palmeri" },
     verifiedAt: "2026-11-14",
   },
   "empire-gudgeon": {
@@ -1251,6 +1465,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkeklerin yüzgeçleri daha parlaktır; dişiler daha dolgun gövdelidir.",
     breeding: "Üretilmesi orta derecede zordur.",
     hardnessDgh: [1, 5],
+    confusedWith: [
+      { scientificName: "Desmopuntius hexazona", speciesId: "six-banded-barb", sourceUrl: "https://www.seriouslyfish.com/species/desmopuntius-pentazona" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/desmopuntius-pentazona", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/five-banded-barb-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/five-banded-barb-", hardness: "https://www.seriouslyfish.com/species/desmopuntius-pentazona" },
     verifiedAt: "2026-11-14",
   },
@@ -1267,6 +1484,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler belirgin biçimde daha iri olur ve daha yoğun renklidir.",
     breeding: "Kayıt yoktur, ancak kesinlikle yumurta saçıcıdır.",
     hardnessDgh: [1, 8],
+    confusedWith: [
+      { scientificName: "Hyphessobrycon erythrostigma", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
+      { scientificName: "Hyphessobrycon socolofi", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus", breeding: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-pyrrhonotus" },
     verifiedAt: "2026-11-14",
   },
@@ -1284,6 +1505,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun balıklarda dişiler daha dolgun gövdelidir.",
     breeding: "Ev akvaryumunda üretilmemiştir.",
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Garra cambodgiensis", sourceUrl: "https://www.seriouslyfish.com/species/epalzeorhynchos-kalopterum/" },
+      { scientificName: "Gyrinocheilus aymonieri", speciesId: "chinese-algae-eater", sourceUrl: "https://www.seriouslyfish.com/species/epalzeorhynchos-kalopterum/" },
+      { scientificName: "Crossocheilus siamensis", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/flying-fox", hardness: "https://www.seriouslyfish.com/species/epalzeorhynchos-kalopterum/" },
     verifiedAt: "2026-11-14",
   },
@@ -1292,6 +1518,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkek dişiye göre daha desenli ve renklidir.",
     breeding: "Yumurtalarını saçar; ebeveyn bakımı göstermez.",
     hardnessDgh: [15, 30],
+    confusedWith: [
+      { scientificName: "Pseudomugil connieae", sourceUrl: "https://www.seriouslyfish.com/species/pseudomugil-furcatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pseudomugil-furcatus/", sexing: "https://www.seriouslyfish.com/species/pseudomugil-furcatus/", breeding: "https://www.seriouslyfish.com/species/pseudomugil-furcatus/", hardness: "https://www.seriouslyfish.com/species/pseudomugil-furcatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -1300,6 +1529,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler dişilerden daha küçüktür.",
     breeding: "Erkek bakımlı mağara yumurtlayıcılardır.",
     swimLevels: ["bottom"],
+    confusedWith: [
+      { scientificName: "Brachygobius kabiliensis", sourceUrl: "https://www.seriouslyfish.com/species/brachygobius-aggregatus/" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/gobies/freshwater-bumblebee-goby", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/gobies/freshwater-bumblebee-goby", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/gobies/freshwater-bumblebee-goby", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/gobies/freshwater-bumblebee-goby" },
     verifiedAt: "2026-11-14",
   },
@@ -1317,6 +1549,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erişkin erkekler daha iri olur, yüzgeçleri daha uzundur ve daha büyük bir ense kabarıklığı gelişir.",
     breeding: "Yumurtaseverdir; dişi yumurtaları ağzında kuluçkalar ve akvaryumda sık üretilir.",
     hardnessDgh: [10, 25],
+    confusedWith: [
+      { scientificName: "Cyphotilapia gibberosa", sourceUrl: "https://www.seriouslyfish.com/species/cyphotilapia-frontosa/" },
+    ],
     sources: { diet: "https://www.fishbase.se/summary/Cyphotilapia-frontosa.html", sexing: "https://www.seriouslyfish.com/species/cyphotilapia-frontosa/", breeding: "https://www.seriouslyfish.com/species/cyphotilapia-frontosa/", hardness: "https://www.seriouslyfish.com/species/cyphotilapia-frontosa/" },
     verifiedAt: "2026-11-14",
   },
@@ -1339,8 +1574,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Canlı ya da dondurulmuş yemlerin düzenli olarak sunulması gerekir.",
     sexing: "Erkek daha iri, daha parlak renkli ve daha uzamış yüzgeçlidir.",
     breeding: "Yetişkinler yumurtaları yediği için yumurtaları her gün almak en iyisidir.",
+    difficulty: "easy",
     hardnessDgh: [1, 10],
-    sources: { diet: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", sexing: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", breeding: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", hardness: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", sexing: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", breeding: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", difficulty: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/", hardness: "https://www.seriouslyfish.com/species/fundulopanchax-gardneri/" },
     verifiedAt: "2026-11-14",
   },
   "gertrudae-rainbowfish": {
@@ -1356,6 +1592,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişilerin karnı daha yuvarlak ve daha az renklidir.",
     breeding: "Yumurta saçar; ebeveyn bakımı göstermez.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Devario aequipinnatus", sourceUrl: "https://www.seriouslyfish.com/species/devario-malabaricus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/devario-malabaricus/", sexing: "https://www.seriouslyfish.com/species/devario-malabaricus/", breeding: "https://www.seriouslyfish.com/species/devario-malabaricus/", hardness: "https://www.seriouslyfish.com/species/devario-malabaricus/" },
     verifiedAt: "2026-11-14",
   },
@@ -1363,6 +1602,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekte sivri sırt ve anal yüzgeçler gelişir.",
     lifespan: { years: [20, 20], qualifier: "atLeast" },
     hardnessDgh: [5, 25],
+    confusedWith: [
+      { scientificName: "Osphronemus laticlavius", sourceUrl: "https://www.seriouslyfish.com/species/osphronemus-goramy" },
+    ],
     sources: { sexing: "https://www.seriouslyfish.com/species/osphronemus-goramy", lifespan: "https://www.seriouslyfish.com/species/osphronemus-goramy", hardness: "https://www.seriouslyfish.com/species/osphronemus-goramy" },
     verifiedAt: "2026-11-14",
   },
@@ -1371,6 +1613,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkek biraz daha küçüktür; gonopodyumu ve büyük, uzun, yelken benzeri bir sırt yüzgeci vardır.",
     breeding: "Bazı canlı doğuranlara göre nispeten zordur.",
     hardnessDgh: [15, 35],
+    confusedWith: [
+      { scientificName: "Poecilia latipinna", speciesId: "sailfin-molly", sourceUrl: "https://seriouslyfish.com/species/poecilia-velifera" },
+    ],
     sources: { diet: "https://seriouslyfish.com/species/poecilia-velifera", sexing: "https://seriouslyfish.com/species/poecilia-velifera", breeding: "https://seriouslyfish.com/species/poecilia-velifera", hardness: "https://seriouslyfish.com/species/poecilia-velifera" },
     verifiedAt: "2026-11-14",
   },
@@ -1386,6 +1631,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     lifespan: { years: [8, 8], qualifier: "about" },
     swimLevels: ["middle"],
     hardnessDgh: [null, 20],
+    confusedWith: [
+      { scientificName: "Kryptopterus bicirrhis", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/glass-catfish-" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/glass-catfish-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/glass-catfish-", lifespan: "https://www.fishi-pedia.com/fishes/kryptopterus-vitreolus", swimLevel: "https://www.fishi-pedia.com/fishes/kryptopterus-vitreolus", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/glass-catfish-" },
     verifiedAt: "2026-11-14",
   },
@@ -1401,17 +1649,19 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Beslenmesi kolaydır; sunulan hemen her şeyi hevesle kabul eder.",
     sexing: "Olgun dişilerin karnı erkeklere göre daha yuvarlaktır.",
     breeding: "Oldukça kolay ürer.",
+    difficulty: "easy",
     hardnessDgh: [2, 15],
-    sources: { diet: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", sexing: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", breeding: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", hardness: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus" },
+    sources: { diet: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", sexing: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", breeding: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", difficulty: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus", hardness: "https://www.seriouslyfish.com/species/hemigrammus-erythrozonus" },
     verifiedAt: "2026-11-14",
   },
   "gold-barb": {
     diet: "Hepçildir.",
     sexing: "Dişilerin karnı daha yuvarlaktır ve biraz daha iridirler.",
     breeding: "Yumurtalarını serbestçe saçarak yumurtlar.",
+    difficulty: "easy",
     swimLevels: ["bottom"],
     hardnessDgh: [2, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", sexing: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", breeding: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", swimLevel: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", hardness: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", sexing: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", breeding: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", difficulty: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", swimLevel: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/", hardness: "https://www.seriouslyfish.com/species/barbodes-semifasciolatus/" },
     verifiedAt: "2026-11-14",
   },
   "golden-king-tiger-pleco-l333": {
@@ -1434,8 +1684,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Doğal olarak solucan, böcek ve diğer omurgasızları arayarak beslenen bir mikro-avcıdır.",
     sexing: "Erkek çok daha iridir ve genellikle soluk mavi ve kırmızı tonlar gösterir.",
     breeding: "Yumurtalara ve yavrulara (en çok 300) yalnızca dişi bakar.",
+    difficulty: "easy",
     hardnessDgh: [3, 8],
-    sources: { diet: "https://www.seriouslyfish.com/species/nannacara-anomala/", sexing: "https://www.seriouslyfish.com/species/nannacara-anomala/", breeding: "https://www.fishbase.se/summary/Nannacara-anomala.html", hardness: "https://www.seriouslyfish.com/species/nannacara-anomala/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/nannacara-anomala/", sexing: "https://www.seriouslyfish.com/species/nannacara-anomala/", breeding: "https://www.fishbase.se/summary/Nannacara-anomala.html", difficulty: "https://www.seriouslyfish.com/species/nannacara-anomala/", hardness: "https://www.seriouslyfish.com/species/nannacara-anomala/" },
     verifiedAt: "2026-11-14",
   },
   "goldfish": {
@@ -1443,8 +1694,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişilerin gövdesi erkeklere göre daha derindir.",
     breeding: "Suyun yavaş yavaş yaklaşık 20 °C'ye ısıtılması anılmaktadır.",
     lifespan: { years: [6, 20] },
+    difficulty: "easy",
     hardnessDgh: [5, 19],
-    sources: { diet: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", sexing: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", breeding: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", lifespan: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", hardness: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/" },
+    sources: { diet: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", sexing: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", breeding: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", lifespan: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-goldfish/", hardness: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/" },
     verifiedAt: "2026-11-14",
   },
   "grants-peacock": {
@@ -1468,8 +1720,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "green-jelly-shrimp": {
@@ -1477,8 +1730,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "green-laser-cory-cw009": {
@@ -1493,6 +1747,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Muhtemelen hepçildir; küçük omurgasızlarla beslenir.",
     sexing: "Cinsel olgunluğa ulaşmış dişiler normalde belirgin biçimde daha yuvarlak gövdelidir.",
     hardnessDgh: [1, 8],
+    confusedWith: [
+      { scientificName: "Paracheirodon innesi", speciesId: "neon-tetra", sourceUrl: "https://www.seriouslyfish.com/species/paracheirodon-simulans/" },
+      { scientificName: "Paracheirodon axelrodi", speciesId: "cardinal-tetra", sourceUrl: "https://www.seriouslyfish.com/species/paracheirodon-simulans/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/paracheirodon-simulans/", sexing: "https://www.seriouslyfish.com/species/paracheirodon-simulans/", hardness: "https://www.seriouslyfish.com/species/paracheirodon-simulans/" },
     verifiedAt: "2026-11-14",
   },
@@ -1500,6 +1758,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Her tür kabuklu deniz ürününü, solucanları ve diğer canlı ile dondurulmuş yemleri sever.",
     sexing: "Dişi ile erkeği dış özelliklerden ayırt etmek imkânsız görünür.",
     hardnessDgh: [10, 20],
+    confusedWith: [
+      { scientificName: "Dichotomyctere fluviatilis", sourceUrl: "https://www.seriouslyfish.com/species/dichotomyctere-nigroviridis/" },
+      { scientificName: "Tetraodon schoutedeni", speciesId: "spotted-congo-puffer", sourceUrl: "https://www.seriouslyfish.com/species/dichotomyctere-nigroviridis/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/dichotomyctere-nigroviridis/", sexing: "https://www.seriouslyfish.com/species/dichotomyctere-nigroviridis/", hardness: "https://www.seriouslyfish.com/species/dichotomyctere-nigroviridis/" },
     verifiedAt: "2026-11-14",
   },
@@ -1532,8 +1794,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Küçük böcek, solucan, kabuklu ve diğer zooplanktonla beslenen bir mikro-avcıdır.",
     sexing: "Olgun dişiler genellikle daha yuvarlak karınlıdır ve çoğu zaman biraz daha iridir.",
     breeding: "Ebeveyn bakımı göstermez, ancak farklı bir yumurtlama yöntemi kullanır.",
+    difficulty: "easy",
     hardnessDgh: [1, 12],
-    sources: { diet: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", sexing: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", breeding: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", hardness: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/" },
+    confusedWith: [
+      { scientificName: "Trigonostigma espei", speciesId: "lambchop-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/" },
+      { scientificName: "Trigonostigma hengeli", speciesId: "hengeli-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", sexing: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", breeding: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", difficulty: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/", hardness: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha/" },
     verifiedAt: "2026-11-14",
   },
   "head-and-tail-light-tetra": {
@@ -1550,6 +1817,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler daha derin gövdeli ve biraz daha iridir.",
     breeding: "Yumurta saçar; ebeveyn bakımı göstermez.",
     hardnessDgh: [1, 10],
+    confusedWith: [
+      { scientificName: "Trigonostigma heteromorpha", speciesId: "harlequin-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/trigonostigma-hengeli/" },
+      { scientificName: "Trigonostigma espei", speciesId: "lambchop-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/trigonostigma-hengeli/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/trigonostigma-hengeli/", sexing: "https://www.seriouslyfish.com/species/trigonostigma-hengeli/", breeding: "https://www.seriouslyfish.com/species/trigonostigma-hengeli/", hardness: "https://www.seriouslyfish.com/species/trigonostigma-hengeli/" },
     verifiedAt: "2026-11-14",
   },
@@ -1558,6 +1829,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yetişkin erkekte baş profili daha geniş ve biraz daha yassı gelişir.",
     breeding: "Esaret altında üretilmiştir.",
     hardnessDgh: [1, 10],
+    confusedWith: [
+      { scientificName: "Hemiancistrus subviridis", sourceUrl: "https://www.seriouslyfish.com/species/baryancistrus-demantoides/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/baryancistrus-demantoides/", sexing: "https://www.seriouslyfish.com/species/baryancistrus-demantoides/", breeding: "https://www.seriouslyfish.com/species/baryancistrus-demantoides/", hardness: "https://www.seriouslyfish.com/species/baryancistrus-demantoides/" },
     verifiedAt: "2026-11-14",
   },
@@ -1579,8 +1853,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Bol miktarda küçük canlı ya da dondurulmuş yem sunulması gerekir.",
     sexing: "Yetişkin dişi kahverengimsidir ve erkekten belirgin biçimde daha iridir.",
     breeding: "Köpük yuvası yapar ve geçici çift bağı kurar.",
+    difficulty: "easy",
     hardnessDgh: [2, 15],
-    sources: { diet: "https://www.seriouslyfish.com/species/trichogaster-chuna/", sexing: "https://www.seriouslyfish.com/species/trichogaster-chuna/", breeding: "https://www.seriouslyfish.com/species/trichogaster-chuna/", hardness: "https://www.seriouslyfish.com/species/trichogaster-chuna/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/trichogaster-chuna/", sexing: "https://www.seriouslyfish.com/species/trichogaster-chuna/", breeding: "https://www.seriouslyfish.com/species/trichogaster-chuna/", difficulty: "https://www.seriouslyfish.com/species/trichogaster-chuna/", hardness: "https://www.seriouslyfish.com/species/trichogaster-chuna/" },
     verifiedAt: "2026-11-14",
   },
   "horned-nerite": {
@@ -1597,6 +1872,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Ev akvaryumunda üretilmiştir ancak yaygın değildir.",
     swimLevels: ["top"],
     hardnessDgh: [1, 15],
+    confusedWith: [
+      { scientificName: "Ctenolucius beani", sourceUrl: "https://www.seriouslyfish.com/species/ctenolucius-hujeta" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/characins/rocket-garfish", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/characins/rocket-garfish", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/characins/rocket-garfish", swimLevel: "https://www.seriouslyfish.com/species/ctenolucius-hujeta", hardness: "https://www.seriouslyfish.com/species/ctenolucius-hujeta" },
     verifiedAt: "2026-11-14",
   },
@@ -1613,6 +1891,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkeğin sırt ve anal yüzgeçlerinde mavi kenar bulunur.",
     breeding: "Çok zor değildir, ancak yavruları büyütmek zordur.",
     hardnessDgh: [8, 20],
+    confusedWith: [
+      { scientificName: "Parambassis lala", sourceUrl: "https://www.seriouslyfish.com/species/parambassis-ranga" },
+      { scientificName: "Chanda siamensis", sourceUrl: "https://www.seriouslyfish.com/species/parambassis-ranga" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/parambassis-ranga", sexing: "https://www.seriouslyfish.com/species/parambassis-ranga", breeding: "https://www.seriouslyfish.com/species/parambassis-ranga", hardness: "https://www.seriouslyfish.com/species/parambassis-ranga" },
     verifiedAt: "2026-11-14",
   },
@@ -1622,6 +1904,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Akvaryumda üremesine dair kayıt yoktur.",
     swimLevels: ["top"],
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Xenentodon cancila", speciesId: "freshwater-needlefish", sourceUrl: "https://www.seriouslyfish.com/species/xenentodon-canciloides" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/xenentodon-canciloides", sexing: "https://www.seriouslyfish.com/species/xenentodon-canciloides", breeding: "https://www.seriouslyfish.com/species/xenentodon-canciloides", swimLevel: "https://www.seriouslyfish.com/species/xenentodon-canciloides", hardness: "https://www.seriouslyfish.com/species/xenentodon-canciloides" },
     verifiedAt: "2026-11-14",
   },
@@ -1629,6 +1914,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Hepçildir ancak ağırlıklı olarak otçuldur.",
     breeding: "Hobide üremesine dair kayıt yoktur.",
     hardnessDgh: [1, 15],
+    confusedWith: [
+      { scientificName: "Semaprochilodus taeniurus", speciesId: "silver-flagtail-prochilodus", sourceUrl: "https://www.seriouslyfish.com/species/semaprochilodus-insignis/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/semaprochilodus-insignis/", breeding: "https://www.seriouslyfish.com/species/semaprochilodus-insignis/", hardness: "https://www.seriouslyfish.com/species/semaprochilodus-insignis/" },
     verifiedAt: "2026-11-14",
   },
@@ -1660,6 +1948,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Çift artık ömür boyu birlikte kalır.",
     difficulty: "notForBeginners",
     hardnessDgh: [4, 18],
+    confusedWith: [
+      { scientificName: "Hemichromis lifalili", sourceUrl: "https://www.seriouslyfish.com/species/hemichromis-bimaculatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hemichromis-bimaculatus/", sexing: "https://www.seriouslyfish.com/species/hemichromis-bimaculatus/", breeding: "https://www.seriouslyfish.com/species/hemichromis-bimaculatus/", difficulty: "https://www.seriouslyfish.com/species/hemichromis-bimaculatus/", hardness: "https://www.seriouslyfish.com/species/hemichromis-bimaculatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -1668,15 +1959,26 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkek mavi-siyah olup parlak mavi çizgilidir; dişi turuncudur.",
     breeding: "Nispeten kolaydır; dişi yumurtaları ağzında kuluçkalar.",
     hardnessDgh: [10, 25],
+    confusedWith: [
+      { scientificName: "Pseudotropheus cyaneorhabdos", speciesId: "maingano-cichlid", sourceUrl: "https://www.seriouslyfish.com/species/pseudotropheus-johannii/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pseudotropheus-johannii/", sexing: "https://www.seriouslyfish.com/species/pseudotropheus-johannii/", breeding: "https://www.seriouslyfish.com/species/pseudotropheus-johannii/", hardness: "https://www.seriouslyfish.com/species/pseudotropheus-johannii/" },
     verifiedAt: "2026-11-14",
+  },
+  "jonklaas-lipstick-goby": {
+    confusedWith: [
+      { scientificName: "Sicyopus exallisquamulus", speciesId: "red-lip-goby-exallisquamulus", sourceUrl: "https://www.seriouslyfish.com/species/sicyopus-exallisquamulus/" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
   },
   "kenyi-cichlid": {
     diet: "Spirulina pulları, haşlanmış ıspanak ve nori gibi bitkisel madde beslenmenin büyük bölümünü oluşturmalıdır.",
     sexing: "Baskın olgun erkekler sarı, dişiler mavidir.",
     breeding: "Dişi yumurtalarını birer ikişer bırakır.",
+    difficulty: "notForBeginners",
     hardnessDgh: [10, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/maylandia-lombardoi/", sexing: "https://www.seriouslyfish.com/species/maylandia-lombardoi/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/kenyi", hardness: "https://www.seriouslyfish.com/species/maylandia-lombardoi/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/maylandia-lombardoi/", sexing: "https://www.seriouslyfish.com/species/maylandia-lombardoi/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/kenyi", difficulty: "https://www.seriouslyfish.com/species/maylandia-lombardoi/", hardness: "https://www.seriouslyfish.com/species/maylandia-lombardoi/" },
     verifiedAt: "2026-11-14",
   },
   "keyhole-cichlid": {
@@ -1691,9 +1993,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "kissing-gourami": {
@@ -1717,8 +2018,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Çoğu yiyeceği kabul eder; temel yem olarak kaliteli bir ciklet peleti verilebilir.",
     sexing: "Erkek balıklar dişilerden daha iridir ve sivri sırt, kuyruk ve anal yüzgeçleri gelişir.",
     breeding: "Çok kolaydır; mağarada yumurtlar.",
+    difficulty: "easy",
     hardnessDgh: [0, 12],
-    sources: { diet: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", sexing: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", breeding: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", hardness: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", sexing: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", breeding: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", difficulty: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/", hardness: "https://www.seriouslyfish.com/species/pelvicachromis-pulcher/" },
     verifiedAt: "2026-11-14",
   },
   "kubotai-rasbora": {
@@ -1734,6 +2036,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yetişkin dişiler genellikle daha ağır gövdelidir ve erkeklerden biraz daha iridir.",
     breeding: "Birkaç belirsiz bildirim vardır, ancak hiçbiri sağlam bilgiyle desteklenmez.",
     hardnessDgh: [0, 8],
+    confusedWith: [
+      { scientificName: "Pangio semicincta", sourceUrl: "https://www.seriouslyfish.com/species/pangio-semicincta" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pangio-semicincta", sexing: "https://www.seriouslyfish.com/species/pangio-semicincta", breeding: "https://www.seriouslyfish.com/species/pangio-semicincta", hardness: "https://www.seriouslyfish.com/species/pangio-semicincta" },
     verifiedAt: "2026-11-14",
   },
@@ -1748,6 +2053,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişilerin karnı daha yuvarlaktır.",
     breeding: "Yumurtalar geniş bitki yapraklarının alt yüzüne yapıştırılır.",
     hardnessDgh: [1, 10],
+    confusedWith: [
+      { scientificName: "Trigonostigma heteromorpha", speciesId: "harlequin-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/trigonostigma-espei/" },
+      { scientificName: "Trigonostigma hengeli", speciesId: "hengeli-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/trigonostigma-espei/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/trigonostigma-espei/", sexing: "https://www.seriouslyfish.com/species/trigonostigma-espei/", breeding: "https://www.seriouslyfish.com/species/trigonostigma-espei/", hardness: "https://www.seriouslyfish.com/species/trigonostigma-espei/" },
     verifiedAt: "2026-11-14",
   },
@@ -1764,6 +2073,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler dişilerden çok daha küçüktür ve çok büyük bir gonopodyumları vardır.",
     breeding: "Çok kolaydır.",
     hardnessDgh: [5, 20],
+    confusedWith: [
+      { scientificName: "Gambusia", sourceUrl: "https://www.seriouslyfish.com/species/heterandria-formosa/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/heterandria-formosa/", sexing: "https://www.seriouslyfish.com/species/heterandria-formosa/", breeding: "https://www.seriouslyfish.com/species/heterandria-formosa/", hardness: "https://www.seriouslyfish.com/species/heterandria-formosa/" },
     verifiedAt: "2026-11-14",
   },
@@ -1772,6 +2084,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler çoğunlukla daha küçük ve daha dolgun gövdelidir; %100 emin olmanın tek yolu vent muayenesidir.",
     breeding: "Mağarada yumurtlayan bir türdür.",
     lifespan: { years: [10, 10], qualifier: "about" },
+    confusedWith: [
+      { scientificName: "Neolamprologus longior", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/lemon-cichlid" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/lemon-cichlid", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/lemon-cichlid", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/lemon-cichlid", lifespan: "https://www.fishi-pedia.com/fishes/neolamprologus-leleupi" },
     verifiedAt: "2026-11-14",
   },
@@ -1783,6 +2098,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-pulchripinnis", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-pulchripinnis", breeding: "https://www.seriouslyfish.com/species/hyphessobrycon-pulchripinnis", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-pulchripinnis" },
     verifiedAt: "2026-11-14",
   },
+  "leopard-sailfin-pleco": {
+    confusedWith: [
+      { scientificName: "Hypostomus", sourceUrl: "https://www.scotcat.com/factsheets/pterygoplichthys_gibbiceps.htm" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
+  },
   "livingstonii-cichlid": {
     diet: "Dondurulmuş etli yemler, pul yem ve ciklet peleti uygundur.",
     sexing: "Erkek daha renklidir; mavi bir parıltısı vardır.",
@@ -1791,6 +2113,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [null, 25],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/hap-livingstonii", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/hap-livingstonii", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/hap-livingstonii", lifespan: "https://www.fishi-pedia.com/fishes/nimbochromis-livingstonii", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/hap-livingstonii" },
     verifiedAt: "2026-11-14",
+  },
+  "long-tentacle-anemone": {
+    difficulty: "notForBeginners",
+    sources: { difficulty: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-invertebrates/how-to-look-after-anemones/" },
+    verifiedAt: "2026-11-29",
   },
   "lujans-pleco-l127": {
     diet: "Hepçildir; bitkisel yem, tablet ve pelet, böcek larvası, zooplankton ve yumuşak odun yer.",
@@ -1804,8 +2131,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkek daha iri ve daha parlak renklidir.",
     breeding: "Nispeten kolaydır.",
     lifespan: { years: [3, 3], qualifier: "atLeast" },
+    difficulty: "easy",
     hardnessDgh: [1, 10],
-    sources: { diet: "https://www.seriouslyfish.com/species/aphyosemion-australe/", sexing: "https://www.seriouslyfish.com/species/aphyosemion-australe/", breeding: "https://www.seriouslyfish.com/species/aphyosemion-australe/", lifespan: "https://www.seriouslyfish.com/species/aphyosemion-australe/", hardness: "https://www.seriouslyfish.com/species/aphyosemion-australe/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/aphyosemion-australe/", sexing: "https://www.seriouslyfish.com/species/aphyosemion-australe/", breeding: "https://www.seriouslyfish.com/species/aphyosemion-australe/", lifespan: "https://www.seriouslyfish.com/species/aphyosemion-australe/", difficulty: "https://www.seriouslyfish.com/species/aphyosemion-australe/", hardness: "https://www.seriouslyfish.com/species/aphyosemion-australe/" },
     verifiedAt: "2026-11-14",
   },
   "maccullochs-rainbowfish": {
@@ -1821,6 +2149,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekte eşlenmemiş yüzgeçler süslüdür; dişi daha dolgun gövdelidir.",
     breeding: "Yumurtalarını saçar; Java moss ya da yüzen mop kullanılır.",
     hardnessDgh: [0, 15],
+    confusedWith: [
+      { scientificName: "Bedotia geayi", sourceUrl: "https://www.seriouslyfish.com/species/bedotia-madagascariensis" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/bedotia-madagascariensis", sexing: "https://www.seriouslyfish.com/species/bedotia-madagascariensis", breeding: "https://www.seriouslyfish.com/species/bedotia-madagascariensis", hardness: "https://www.seriouslyfish.com/species/bedotia-madagascariensis" },
     verifiedAt: "2026-11-14",
   },
@@ -1829,6 +2160,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Cinsiyeti ayırmak zordur, çünkü erkek ve dişi aynı renk ve desene sahiptir.",
     breeding: "Dişi yumurtaları ağzında kuluçkalar; nispeten kolaydır.",
     hardnessDgh: [10, 25],
+    confusedWith: [
+      { scientificName: "Pseudotropheus johannii", speciesId: "johanni-cichlid", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/electric-blue-maingano-johanni" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/melanochromis-cyaneorhabdos/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/electric-blue-maingano-johanni", breeding: "https://www.seriouslyfish.com/species/melanochromis-cyaneorhabdos/", hardness: "https://www.seriouslyfish.com/species/melanochromis-cyaneorhabdos/" },
     verifiedAt: "2026-11-14",
   },
@@ -1861,6 +2195,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erişkin erkeklerin renk deseni daha yoğundur.",
     breeding: "Yumurtalarını serbestçe saçarak yumurtlar.",
     hardnessDgh: [2, 10],
+    confusedWith: [
+      { scientificName: "Puntius mahecola", sourceUrl: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/" },
+      { scientificName: "Dawkinsia filamentosa", sourceUrl: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/" },
+      { scientificName: "Dawkinsia rohani", sourceUrl: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/", sexing: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/", breeding: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/", hardness: "https://www.seriouslyfish.com/species/dawkinsia-assimilis/" },
     verifiedAt: "2026-11-14",
   },
@@ -1889,14 +2228,19 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Pul, yeşil pul, pelet, ıspanak, salatalık ve dondurulmuş yem yer.",
     sexing: "Dişiler daha iri ve daha dolgun gövdelidir.",
     breeding: "Yumurtalarını serbestçe saçarak yumurtlar.",
+    difficulty: "easy",
     hardnessDgh: [2, 10],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/melon-barb", sexing: "https://www.seriouslyfish.com/species/haludaria-fasciata/", breeding: "https://www.seriouslyfish.com/species/haludaria-fasciata/", hardness: "https://www.seriouslyfish.com/species/haludaria-fasciata/" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/melon-barb", sexing: "https://www.seriouslyfish.com/species/haludaria-fasciata/", breeding: "https://www.seriouslyfish.com/species/haludaria-fasciata/", difficulty: "https://www.seriouslyfish.com/species/haludaria-fasciata/", hardness: "https://www.seriouslyfish.com/species/haludaria-fasciata/" },
     verifiedAt: "2026-11-14",
   },
   "metae-cory": {
     diet: "Dipte yem arayan hepçildir; batan kuru yemlerin çoğunu ve küçük canlı ile dondurulmuş yemleri kabul eder.",
     sexing: "Dişiler daha iri olma eğilimindedir; eşeysel olgun bireyler belirgin biçimde daha yuvarlaktır.",
     hardnessDgh: [5, 12],
+    confusedWith: [
+      { scientificName: "Hoplisoma melini", sourceUrl: "https://www.fishipedia.es/pez/corydoras-metae" },
+      { scientificName: "Hoplisoma davidsandsi", sourceUrl: "https://www.fishi-pedia.com/fishes/corydoras-metae" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hoplisoma-metae/", sexing: "https://www.seriouslyfish.com/species/hoplisoma-metae/", hardness: "https://www.seriouslyfish.com/species/hoplisoma-metae/" },
     verifiedAt: "2026-11-14",
   },
@@ -1914,6 +2258,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkekler dişilerden daha sağlam yapılı olma eğilimindedir ve daha uzun sırt ve anal yüzgeçleri gelişir.",
     breeding: "Uyumlu bir çift oluşturmak zor olabilir.",
     hardnessDgh: [5, 25],
+    confusedWith: [
+      { scientificName: "Amphilophus labiatus", sourceUrl: "https://www.seriouslyfish.com/species/amphilophus-citrinellus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/amphilophus-citrinellus/", sexing: "https://www.seriouslyfish.com/species/amphilophus-citrinellus/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/midas-cichlid", hardness: "https://www.seriouslyfish.com/species/amphilophus-citrinellus/" },
     verifiedAt: "2026-11-14",
   },
@@ -1941,16 +2288,22 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkek daha iri olur ve ense kamburu geliştirir.",
     breeding: "Hobide üremeye dair sınırlı sayıda rapor vardır.",
     lifespan: { years: [12, 12], qualifier: "about" },
+    difficulty: "notForBeginners",
     hardnessDgh: [0, 15],
-    sources: { diet: "https://www.seriouslyfish.com/species/cichla-monoculus/", sexing: "https://www.seriouslyfish.com/species/cichla-monoculus/", breeding: "https://www.seriouslyfish.com/species/cichla-monoculus/", lifespan: "https://www.fishipedia.fr/fr/poissons/cichla-monoculus", hardness: "https://www.seriouslyfish.com/species/cichla-monoculus/" },
+    confusedWith: [
+      { scientificName: "Cichla kelberi", sourceUrl: "https://www.fishipedia.fr/fr/poissons/cichla-monoculus" },
+      { scientificName: "Cichla ocellaris", speciesId: "ocellaris-peacock-bass", sourceUrl: "https://www.fishipedia.fr/fr/poissons/cichla-monoculus" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/cichla-monoculus/", sexing: "https://www.seriouslyfish.com/species/cichla-monoculus/", breeding: "https://www.seriouslyfish.com/species/cichla-monoculus/", lifespan: "https://www.fishipedia.fr/fr/poissons/cichla-monoculus", difficulty: "https://www.seriouslyfish.com/species/cichla-monoculus/", hardness: "https://www.seriouslyfish.com/species/cichla-monoculus/" },
     verifiedAt: "2026-11-14",
   },
   "moonlight-gourami": {
     diet: "Hepçildir; dondurulmuş ve canlı yemlerle desteklenebilir.",
     sexing: "Erkeğin karın yüzgeçleri turuncu ya da kırmızı, dişininkiler sarıdır.",
     breeding: "Kolay değildir; köpük yuvası yapar.",
+    difficulty: "easy",
     hardnessDgh: [2, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/trichopodus-microlepis/", sexing: "https://www.seriouslyfish.com/species/trichopodus-microlepis/", breeding: "https://www.seriouslyfish.com/species/trichopodus-microlepis/", hardness: "https://www.seriouslyfish.com/species/trichopodus-microlepis/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/trichopodus-microlepis/", sexing: "https://www.seriouslyfish.com/species/trichopodus-microlepis/", breeding: "https://www.seriouslyfish.com/species/trichopodus-microlepis/", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/moonlight-gourami-", hardness: "https://www.seriouslyfish.com/species/trichopodus-microlepis/" },
     verifiedAt: "2026-11-14",
   },
   "multifasciatus-shelldweller": {
@@ -1959,6 +2312,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Oldukça kolaydır; kabukta kuluçkalar.",
     lifespan: { years: [8, 8], qualifier: "about" },
     hardnessDgh: [8, 25],
+    confusedWith: [
+      { scientificName: "Neolamprologus similis", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/multifasciatus-shelldweller" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/neolamprologus-multifasciatus/", sexing: "https://www.seriouslyfish.com/species/neolamprologus-multifasciatus/", breeding: "https://www.seriouslyfish.com/species/neolamprologus-multifasciatus/", lifespan: "https://www.fishi-pedia.com/fishes/neolamprologus-multifasciatus", hardness: "https://www.seriouslyfish.com/species/neolamprologus-multifasciatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -1967,14 +2323,30 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi erkekten belirgin biçimde daha yuvarlak ve geniş gövdelidir.",
     breeding: "Dişi başına 2 erkek önerilir.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Gastrodermus elegans", sourceUrl: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/" },
+      { scientificName: "Gastrodermus bilineatus", sourceUrl: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/" },
+      { scientificName: "Gastrodermus nanus", sourceUrl: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/", sexing: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/", breeding: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/", hardness: "https://www.seriouslyfish.com/species/gastrodermus-napoensis/" },
     verifiedAt: "2026-11-14",
+  },
+  "nassarius-snail": {
+    confusedWith: [
+      { scientificName: "Tritia obsoleta", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/invertebrates/marine-clean-up-crew/nassarius-snail" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
   },
   "neon-tetra": {
     diet: "Muhtemelen hepçildir; küçük omurgasızlar, kabuklular ve iplik yosunla beslenir.",
     sexing: "Dişi genellikle belirgin biçimde daha yuvarlak gövdelidir ve erkekten biraz daha iridir.",
     breeding: "Her iki cinsiyetten yarım düzine bireyle grup halinde üretilebilir.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Paracheirodon axelrodi", speciesId: "cardinal-tetra", sourceUrl: "https://www.seriouslyfish.com/species/paracheirodon-innesi/" },
+      { scientificName: "Paracheirodon simulans", speciesId: "green-neon-tetra", sourceUrl: "https://www.seriouslyfish.com/species/paracheirodon-innesi/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/paracheirodon-innesi/", sexing: "https://www.seriouslyfish.com/species/paracheirodon-innesi/", breeding: "https://www.seriouslyfish.com/species/paracheirodon-innesi/", hardness: "https://www.seriouslyfish.com/species/paracheirodon-innesi/" },
     verifiedAt: "2026-11-14",
   },
@@ -2000,23 +2372,43 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Üretilmesi nispeten kolaydır.",
     swimLevels: ["top"],
     hardnessDgh: [null, 15],
+    confusedWith: [
+      { scientificName: "Poropanchax luxophthalmus", sourceUrl: "https://www.fishipedia.fr/fr/poissons/poropanchax-normani" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/killifish/lampeye", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/killifish/lampeye", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/killifish/lampeye", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/killifish/lampeye", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/killifish/lampeye" },
     verifiedAt: "2026-11-14",
   },
   "northern-purple-spotted-gudgeon": {
     diet: "Seçici olmayan bir yiyicidir; sunulan yemlerin çoğunu kabul eder.",
     breeding: "Yumurtlamayı erkek başlatır.",
+    difficulty: "easy",
     hardnessDgh: [10, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/mogurnda-mogurnda", breeding: "https://www.seriouslyfish.com/species/mogurnda-mogurnda", hardness: "https://www.seriouslyfish.com/species/mogurnda-mogurnda" },
+    confusedWith: [
+      { scientificName: "Mogurnda adspersa", speciesId: "southern-purple-spotted-gudgeon", sourceUrl: "https://www.seriouslyfish.com/species/mogurnda-mogurnda" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/mogurnda-mogurnda", breeding: "https://www.seriouslyfish.com/species/mogurnda-mogurnda", difficulty: "https://www.seriouslyfish.com/species/mogurnda-mogurnda", hardness: "https://www.seriouslyfish.com/species/mogurnda-mogurnda" },
     verifiedAt: "2026-11-14",
+  },
+  "ocellaris-clownfish": {
+    difficulty: "easy",
+    confusedWith: [
+      { scientificName: "Amphiprion percula", speciesId: "percula-clownfish", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/" },
+    ],
+    sources: { difficulty: "https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/" },
+    verifiedAt: "2026-11-29",
   },
   "ocellaris-peacock-bass": {
     diet: "Doğada balıkçıldır.",
     sexing: "Erkek daha iri olur ve ense kamburu geliştirir.",
     breeding: "İki ebeveynli, substrata yumurtlayan bir türdür.",
     lifespan: { years: [12, 12], qualifier: "about" },
+    difficulty: "notForBeginners",
     hardnessDgh: [0, 15],
-    sources: { diet: "https://www.seriouslyfish.com/species/cichla-ocellaris/", sexing: "https://www.seriouslyfish.com/species/cichla-ocellaris/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/peacock-bass", lifespan: "https://www.fishipedia.fr/fr/poissons/cichla-ocellaris", hardness: "https://www.seriouslyfish.com/species/cichla-ocellaris/" },
+    confusedWith: [
+      { scientificName: "Cichla monoculus", speciesId: "monoculus-peacock-bass", sourceUrl: "https://www.fishipedia.fr/fr/poissons/cichla-ocellaris" },
+      { scientificName: "Cichla kelberi", sourceUrl: "https://www.fishipedia.fr/fr/poissons/cichla-ocellaris" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/cichla-ocellaris/", sexing: "https://www.seriouslyfish.com/species/cichla-ocellaris/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/peacock-bass", lifespan: "https://www.fishipedia.fr/fr/poissons/cichla-ocellaris", difficulty: "https://www.seriouslyfish.com/species/cichla-ocellaris/", hardness: "https://www.seriouslyfish.com/species/cichla-ocellaris/" },
     verifiedAt: "2026-11-14",
   },
   "ocellatus-shelldweller": {
@@ -2024,6 +2416,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler dişilerden çok daha iri olur. Erkeklerin sırt ve anal yüzgeçlerinde ayrıca altın renkli bir kenar bulunur.",
     breeding: "Yumurtalar (sayıları 20-50 arasında olabilir) kabuğun içine bırakılır ve orada döllenir.",
     hardnessDgh: [10, 25],
+    confusedWith: [
+      { scientificName: "Neolamprologus brevis", sourceUrl: "https://www.seriouslyfish.com/species/neolamprologus-ocellatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/neolamprologus-ocellatus/", sexing: "https://www.seriouslyfish.com/species/neolamprologus-ocellatus/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/ocellatus-shelldweller", hardness: "https://www.seriouslyfish.com/species/neolamprologus-ocellatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2032,6 +2427,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkeklerde kalın, parlak kırmızımsı turuncu bir bant bulunur.",
     breeding: "Yumurtalarını serbestçe saçarak yumurtlar.",
     hardnessDgh: [5, 20],
+    confusedWith: [
+      { scientificName: "Pethia didi", sourceUrl: "https://www.seriouslyfish.com/species/pethia-padamya/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pethia-padamya/", sexing: "https://www.seriouslyfish.com/species/pethia-padamya/", breeding: "https://www.seriouslyfish.com/species/pethia-padamya/", hardness: "https://www.seriouslyfish.com/species/pethia-padamya/" },
     verifiedAt: "2026-11-14",
   },
@@ -2040,8 +2438,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "orange-sakura-shrimp": {
@@ -2049,8 +2448,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "orange-seam-pleco-l106": {
@@ -2062,6 +2462,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
   },
   "orange-tiger-pleco-l243": {
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Peckoltia lineola", sourceUrl: "https://www.seriouslyfish.com/species/peckoltia-wernekei/" },
+    ],
     sources: { hardness: "https://www.seriouslyfish.com/species/peckoltia-wernekei/" },
     verifiedAt: "2026-11-14",
   },
@@ -2073,10 +2476,22 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/osteogaster-aenea/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/orange-cory", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/orange-cory", hardness: "https://www.seriouslyfish.com/species/osteogaster-aenea/" },
     verifiedAt: "2026-11-14",
   },
+  "orchid-dottyback": {
+    difficulty: "easy",
+    confusedWith: [
+      { scientificName: "Pseudochromis porphyreus", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/dottybacks-grammas/orchid-dottyback" },
+    ],
+    sources: { difficulty: "https://www.fishkeeper.co.uk/fish/marine/dottybacks-grammas/orchid-dottyback" },
+    verifiedAt: "2026-11-29",
+  },
   "orinoco-angel-pleco-l201": {
     diet: "Alg tabletleri, yayın balığı peleti, granül, pul yem, dondurulmuş ve canlı yemler uygundur.",
     sexing: "Olgun erkeğin başı yukarıdan bakılınca daha geniş ve daha sağlamdır.",
     breeding: "Suyun 28 °C'ye yükseltilmesi ve pH'ın hafifçe düşmesi üremeyi tetikler.",
+    confusedWith: [
+      { scientificName: "Hypancistrus contradens", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201" },
+      { scientificName: "Hypancistrus inspector", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/orinoco-angel-plec-l201" },
     verifiedAt: "2026-11-14",
   },
@@ -2085,6 +2500,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişi yukarıdan biraz daha geniş görünür; cinsiyet kolay ayırt edilmez.",
     breeding: "Hobi akvaryumunda ürediği bilinmemektedir.",
     hardnessDgh: [5, 25],
+    confusedWith: [
+      { scientificName: "Hypostomus hondae", sourceUrl: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/" },
+      { scientificName: "Hypostomus pagei", sourceUrl: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/" },
+      { scientificName: "Hypostomus taphorni", sourceUrl: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/", sexing: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/", breeding: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/", hardness: "https://www.seriouslyfish.com/species/hypostomus-plecostomoides/" },
     verifiedAt: "2026-11-14",
   },
@@ -2107,6 +2527,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Uzun süreli çift bağı geliştiren, zemine yumurtlayan bir türdür.",
     lifespan: { years: [10, 20] },
     hardnessDgh: [5, 20],
+    confusedWith: [
+      { scientificName: "Astronotus crassipinnis", sourceUrl: "https://www.seriouslyfish.com/species/astronotus-ocellatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/astronotus-ocellatus/", sexing: "https://www.seriouslyfish.com/species/astronotus-ocellatus/", breeding: "https://www.seriouslyfish.com/species/astronotus-ocellatus/", lifespan: "https://www.seriouslyfish.com/species/astronotus-ocellatus/", hardness: "https://www.seriouslyfish.com/species/astronotus-ocellatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2115,6 +2538,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Cinsiyet en kolay balığa yukarıdan bakılarak ayırt edilir.",
     breeding: "Üreme sağlanmıştır, ancak ne yazık ki ayrıntı çok azdır.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Otocinclus vittatus", sourceUrl: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/" },
+      { scientificName: "Otocinclus vestitus", sourceUrl: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/" },
+      { scientificName: "Otocinclus affinis", sourceUrl: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/", sexing: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/", breeding: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/", hardness: "https://www.seriouslyfish.com/species/otocinclus-macrospilus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2151,9 +2579,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "pantano-cichlid": {
@@ -2167,8 +2594,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Daphnia ve artemia gibi küçük canlı ya da dondurulmuş yemler uygundur.",
     sexing: "Erkek daha iridir; yumuşak ışınları uzamıştır.",
     breeding: "Köpük yuvası yapar.",
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/macropodus-opercularis/", sexing: "https://www.seriouslyfish.com/species/macropodus-opercularis/", breeding: "https://www.seriouslyfish.com/species/macropodus-opercularis/", hardness: "https://www.seriouslyfish.com/species/macropodus-opercularis/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/macropodus-opercularis/", sexing: "https://www.seriouslyfish.com/species/macropodus-opercularis/", breeding: "https://www.seriouslyfish.com/species/macropodus-opercularis/", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/paradise-fish", hardness: "https://www.seriouslyfish.com/species/macropodus-opercularis/" },
     verifiedAt: "2026-11-14",
   },
   "parkinsons-rainbowfish": {
@@ -2184,6 +2612,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkeklerde karnın büyük bölümü boyunca uzunlamasına koyu bir çizgi uzanır.",
     breeding: "Akvaryumlarda birçok kez başarıyla üretilmiştir.",
     hardnessDgh: [5, 25],
+    confusedWith: [
+      { scientificName: "Carinotetraodon imitator", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/how-to-keep-dwarf-puffers/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/carinotetraodon-travancoricus/", sexing: "https://www.seriouslyfish.com/species/carinotetraodon-travancoricus/", breeding: "https://www.seriouslyfish.com/species/carinotetraodon-travancoricus/", hardness: "https://www.seriouslyfish.com/species/carinotetraodon-travancoricus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2208,6 +2639,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler dişilerden daha iri olur; çoğu zaman belirgin biçimde daha iridir.",
     breeding: "İki ebeveynin baktığı bir zemin yumurtlayıcısıdır.",
     hardnessDgh: [1, 15],
+    confusedWith: [
+      { scientificName: "Gymnogeophagus australis", sourceUrl: "https://www.seriouslyfish.com/species/geophagus-brasiliensis" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/geophagus-brasiliensis", sexing: "https://www.seriouslyfish.com/species/geophagus-brasiliensis", breeding: "https://www.seriouslyfish.com/species/geophagus-brasiliensis", hardness: "https://www.seriouslyfish.com/species/geophagus-brasiliensis" },
     verifiedAt: "2026-11-14",
   },
@@ -2224,8 +2658,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun erkekler dişilerden çok daha renklidir.",
     breeding: "Kolaydır. Köpük yuvası yapar.",
     lifespan: { years: [8, 8], qualifier: "atLeast" },
+    difficulty: "easy",
     hardnessDgh: [2, 30],
-    sources: { diet: "https://www.seriouslyfish.com/species/trichopodus-leerii/", sexing: "https://www.seriouslyfish.com/species/trichopodus-leerii/", breeding: "https://www.seriouslyfish.com/species/trichopodus-leerii/", lifespan: "https://www.seriouslyfish.com/species/trichopodus-leerii/", hardness: "https://www.seriouslyfish.com/species/trichopodus-leerii/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/trichopodus-leerii/", sexing: "https://www.seriouslyfish.com/species/trichopodus-leerii/", breeding: "https://www.seriouslyfish.com/species/trichopodus-leerii/", lifespan: "https://www.seriouslyfish.com/species/trichopodus-leerii/", difficulty: "https://www.seriouslyfish.com/species/trichopodus-leerii/", hardness: "https://www.seriouslyfish.com/species/trichopodus-leerii/" },
     verifiedAt: "2026-11-14",
   },
   "pearlscale-cichlid": {
@@ -2233,6 +2668,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişinin sırt yüzgecinde siyah bir leke vardır.",
     breeding: "Zemine yumurtlar.",
     hardnessDgh: [8, 14],
+    confusedWith: [
+      { scientificName: "Herichthys cyanoguttatus", speciesId: "texas-cichlid", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/texas-cichlid" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/herichthys-carpintis/", sexing: "https://www.seriouslyfish.com/species/herichthys-carpintis/", breeding: "https://www.seriouslyfish.com/species/herichthys-carpintis/", hardness: "https://www.seriouslyfish.com/species/herichthys-carpintis/" },
     verifiedAt: "2026-11-14",
   },
@@ -2248,6 +2686,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Oldukça kolay üretilir.",
     swimLevels: ["top"],
     hardnessDgh: [0, 20],
+    confusedWith: [
+      { scientificName: "Thayeria obliqua", sourceUrl: "https://www.seriouslyfish.com/species/thayeria-boehlkei/" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/characins/penguin-tetra", sexing: "https://www.seriouslyfish.com/species/thayeria-boehlkei/", breeding: "https://www.seriouslyfish.com/species/thayeria-boehlkei/", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/characins/penguin-tetra", hardness: "https://www.seriouslyfish.com/species/thayeria-boehlkei/" },
     verifiedAt: "2026-11-14",
   },
@@ -2255,16 +2696,30 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Ana yem olarak batan yayın balığı peletleri uygundur; dondurulmuş yemler de eklenebilir.",
     sexing: "Dişi epeyce daha iri ve çok daha yuvarlaktır.",
     breeding: "Grupta dişi başına en az iki erkek bulunması gerekir.",
+    difficulty: "easy",
     hardnessDgh: [null, 12],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/peppered-cory-peppered-cory-", sexing: "https://www.seriouslyfish.com/species/hoplisoma-paleatum", breeding: "https://www.seriouslyfish.com/species/hoplisoma-paleatum", hardness: "https://www.seriouslyfish.com/species/hoplisoma-paleatum" },
+    confusedWith: [
+      { scientificName: "Hoplisoma froehlichi", sourceUrl: "https://www.fishi-pedia.com/fishes/corydoras-paleatus" },
+      { scientificName: "Osteogaster aeneus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/peppered-cory-peppered-cory-" },
+    ],
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/peppered-cory-peppered-cory-", sexing: "https://www.seriouslyfish.com/species/hoplisoma-paleatum", breeding: "https://www.seriouslyfish.com/species/hoplisoma-paleatum", difficulty: "https://www.fishi-pedia.com/fishes/corydoras-paleatus", hardness: "https://www.seriouslyfish.com/species/hoplisoma-paleatum" },
     verifiedAt: "2026-11-14",
+  },
+  "percula-clownfish": {
+    difficulty: "easy",
+    confusedWith: [
+      { scientificName: "Amphiprion ocellaris", speciesId: "ocellaris-clownfish", sourceUrl: "https://www.practicalfishkeeping.co.uk/features/percula-clownfish-amphiprion-percula/" },
+    ],
+    sources: { difficulty: "https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/" },
+    verifiedAt: "2026-11-29",
   },
   "petricola-catfish": {
     diet: "Dondurulmuş, canlı ve kuru yemlerin hepsi kabul edilir.",
     sexing: "Olgun dişi çok daha dolgun gövdeli görünme eğilimindedir.",
     breeding: "Ev akvaryumunda üretilmiştir.",
+    difficulty: "easy",
     hardnessDgh: [10, 35],
-    sources: { diet: "https://www.seriouslyfish.com/species/synodontis-petricola", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/petricola-catfish", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/petricola-catfish", hardness: "https://www.seriouslyfish.com/species/synodontis-petricola" },
+    sources: { diet: "https://www.seriouslyfish.com/species/synodontis-petricola", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/petricola-catfish", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/petricola-catfish", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/petricola-catfish", hardness: "https://www.seriouslyfish.com/species/synodontis-petricola" },
     verifiedAt: "2026-11-14",
   },
   "phoenix-rasbora": {
@@ -2272,6 +2727,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişilerin karnı daha yuvarlaktır.",
     breeding: "Yumurtalarını suya saçar ve sürekli yumurtlar.",
     hardnessDgh: [1, 5],
+    confusedWith: [
+      { scientificName: "Boraras brigittae", speciesId: "chili-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/boraras-merah/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/boraras-merah/", sexing: "https://www.seriouslyfish.com/species/boraras-merah/", breeding: "https://www.seriouslyfish.com/species/boraras-merah/", hardness: "https://www.seriouslyfish.com/species/boraras-merah/" },
     verifiedAt: "2026-11-14",
   },
@@ -2283,6 +2741,16 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [null, 15],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/pictus-catfish-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/pictus-catfish-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/pictus-catfish-", lifespan: "https://www.fishi-pedia.com/fishes/pimelodus-pictus", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/pictus-catfish-" },
     verifiedAt: "2026-11-14",
+  },
+  "pink-skunk-clownfish": {
+    confusedWith: [
+      { scientificName: "Amphiprion leucokranos", sourceUrl: "https://www.fishipedia.fr/fr/poissons/amphiprion-perideraion" },
+      { scientificName: "Amphiprion sandaracinos", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/pink-skunk-clownfish" },
+      { scientificName: "Amphiprion akallopisos", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/pink-skunk-clownfish" },
+      { scientificName: "Amphiprion pacificus", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/pink-skunk-clownfish" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
   },
   "pinocchio-shrimp": {
     sexing: "Dişilerin arka gövdesi daha belirgin biçimde kabarıktır.",
@@ -2329,10 +2797,21 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
+  },
+  "purple-antenna-nudibranch": {
+    confusedWith: [
+      { scientificName: "Hypselodoris violabranchia", sourceUrl: "https://www.meerwasser-lexikon.de/tiere/1129_Hypselodoris_bullockii.htm" },
+      { scientificName: "Hypselodoris violacea", sourceUrl: "https://www.meerwasser-lexikon.de/tiere/1129_Hypselodoris_bullockii.htm" },
+      { scientificName: "Hypselodoris iba", sourceUrl: "https://www.meerwasser-lexikon.de/tiere/1129_Hypselodoris_bullockii.htm" },
+      { scientificName: "Hypselodoris melanesica", sourceUrl: "https://www.meerwasser-lexikon.de/tiere/1129_Hypselodoris_bullockii.htm" },
+      { scientificName: "Hypselodoris apolegma", sourceUrl: "https://www.meerwasser-lexikon.de/tiere/1129_Hypselodoris_bullockii.htm" },
+      { scientificName: "Hypselodoris variobranchia", sourceUrl: "https://www.meerwasser-lexikon.de/tiere/1129_Hypselodoris_bullockii.htm" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
   },
   "purple-pencilfish": {
     diet: "Küçük omurgasızlar ve diğer zooplanktonla beslenen bir mikro-avcıdır.",
@@ -2340,6 +2819,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Akvaryumlarda, nadiren de olsa, başarılmıştır.",
     swimLevels: ["middle", "top"],
     hardnessDgh: [1, 5],
+    confusedWith: [
+      { scientificName: "Nannostomus marginatus", sourceUrl: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/" },
+      { scientificName: "Nannostomus mortenthaleri", speciesId: "coral-red-pencilfish", sourceUrl: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/", sexing: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/", breeding: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/", swimLevel: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/", hardness: "https://www.seriouslyfish.com/species/nannostomus-rubrocaudatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2349,6 +2832,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Diğer birçok Corydoras'a benzer şekilde üretilebilir.",
     swimLevels: ["middle"],
     hardnessDgh: [0, 8],
+    confusedWith: [
+      { scientificName: "Gastrodermus hastatus", speciesId: "tail-spot-pygmy-cory", sourceUrl: "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus", sexing: "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus", breeding: "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus", swimLevel: "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus", hardness: "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus" },
     verifiedAt: "2026-11-14",
   },
@@ -2357,6 +2843,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Cinsel olgunluğa ulaşmış bireyler belirgin biçimde daha geniş ve derin gövdelidir.",
     breeding: "Yetiştirilmesi en kolay olanlardan değildir; mükemmel su kalitesi gerekir.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Osteogaster zygata", sourceUrl: "https://www.seriouslyfish.com/species/corydoras-rabauti/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/corydoras-rabauti/", sexing: "https://www.seriouslyfish.com/species/corydoras-rabauti/", breeding: "https://www.seriouslyfish.com/species/corydoras-rabauti/", hardness: "https://www.seriouslyfish.com/species/corydoras-rabauti/" },
     verifiedAt: "2026-11-14",
   },
@@ -2375,6 +2864,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Özel akvaryumlarda üretildiği bilinmemektedir.",
     lifespan: { years: [15, 15], qualifier: "atLeast" },
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Epalzeorhynchos munense", sourceUrl: "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/", sexing: "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/", breeding: "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/", lifespan: "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/", hardness: "https://www.seriouslyfish.com/species/epalzeorhynchos-frenatum/" },
     verifiedAt: "2026-11-14",
   },
@@ -2405,6 +2897,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Hobide üretimi başarılmamıştır.",
     lifespan: { years: [28, 28], qualifier: "maxRecorded" },
     hardnessDgh: [0, 15],
+    confusedWith: [
+      { scientificName: "Pygocentrus nattereri", speciesId: "red-bellied-piranha", sourceUrl: "https://www.seriouslyfish.com/species/piaractus-brachypomus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/piaractus-brachypomus", breeding: "https://www.seriouslyfish.com/species/piaractus-brachypomus", lifespan: "https://www.fishbase.se/summary/Piaractus-brachypomus.html", hardness: "https://www.seriouslyfish.com/species/piaractus-brachypomus" },
     verifiedAt: "2026-11-14",
   },
@@ -2435,8 +2930,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Sunulan hemen her şeyi hevesle kabul eder.",
     sexing: "Dişi, üreme durumundayken daha yuvarlak gövdeli bir balıktır.",
     breeding: "Cinsin diğer türlerine benzer biçimde üretilebilir.",
+    difficulty: "easy",
     hardnessDgh: [3, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", sexing: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", breeding: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", hardness: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae" },
+    sources: { diet: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", sexing: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", breeding: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", difficulty: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae", hardness: "https://www.seriouslyfish.com/species/bario-sanctaefilomenae" },
     verifiedAt: "2026-11-14",
   },
   "red-eyed-puffer": {
@@ -2449,9 +2945,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "red-fin-thresher-pleco-l116": {
@@ -2465,9 +2960,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "red-garra-rufa": {
@@ -2478,11 +2972,21 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.seriouslyfish.com/species/garra-rufa", sexing: "https://www.seriouslyfish.com/species/garra-rufa", breeding: "https://www.seriouslyfish.com/species/garra-rufa", hardness: "https://www.seriouslyfish.com/species/garra-rufa" },
     verifiedAt: "2026-11-14",
   },
+  "red-legged-hermit-crab": {
+    confusedWith: [
+      { scientificName: "Paguristes digueti", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/crabs-shrimp/red-legged-hermit-crab" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
+  },
   "red-lip-goby-exallisquamulus": {
     diet: "Kan kurdu gibi küçük canlı ya da dondurulmuş yemleri isteyerek kabul eder.",
     sexing: "Erişkin erkeklerin tek yüzgeçleri nispeten uzundur.",
     breeding: "Bu cinsin yavrularını akvaryumlarda büyütmeyi kimse başaramamıştır.",
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Sicyopus jonklaasi", speciesId: "jonklaas-lipstick-goby", sourceUrl: "https://www.seriouslyfish.com/species/sicyopus-exallisquamulus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/sicyopus-exallisquamulus", sexing: "https://www.seriouslyfish.com/species/sicyopus-exallisquamulus", breeding: "https://www.seriouslyfish.com/species/sicyopus-exallisquamulus", hardness: "https://www.seriouslyfish.com/species/sicyopus-exallisquamulus" },
     verifiedAt: "2026-11-14",
   },
@@ -2490,6 +2994,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Pul yem, granül, dondurulmuş ve canlı yemler uygundur.",
     sexing: "Erkeğin yüzgeçleri daha süslüdür.",
     breeding: "Sürekli yumurtlayanlardır.",
+    confusedWith: [
+      { scientificName: "Pseudomugil paskai", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/rainbow-fish/red-neon-blue-eye" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/rainbow-fish/red-neon-blue-eye", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/rainbow-fish/red-neon-blue-eye", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/rainbow-fish/red-neon-blue-eye" },
     verifiedAt: "2026-11-14",
   },
@@ -2504,9 +3011,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "red-rainbowfish": {
@@ -2522,8 +3028,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/crustaceans/rili-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "red-sakura-shrimp": {
@@ -2531,8 +3038,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "red-striped-killifish": {
@@ -2555,17 +3063,26 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Seçici değildir; sunulan çoğu yemi kabul eder.",
     sexing: "Erkek çok daha renklidir ve daha yüksek bir sırt geliştirir.",
     breeding: "Gebelik 7-8 hafta sürer.",
+    difficulty: "easy",
     hardnessDgh: [10, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", sexing: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", breeding: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", hardness: "https://www.seriouslyfish.com/species/xenotoca-eiseni/" },
+    confusedWith: [
+      { scientificName: "Xenotoca doadrioi", sourceUrl: "https://goodeidworkinggroup.com/xenotoca-eiseni" },
+      { scientificName: "Xenotoca lyonsi", sourceUrl: "https://goodeidworkinggroup.com/xenotoca-eiseni" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", sexing: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", breeding: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", difficulty: "https://www.seriouslyfish.com/species/xenotoca-eiseni/", hardness: "https://www.seriouslyfish.com/species/xenotoca-eiseni/" },
     verifiedAt: "2026-11-14",
   },
   "red-tailed-rasbora": {
     diet: "Günlük öğünler küçük canlı ve dondurulmuş yemlerden oluşur.",
     sexing: "Erkekler daha ince, daha küçük ve daha yoğun renklidir.",
     breeding: "Yumurta saçan, sürekli yumurtlayan bir türdür.",
+    difficulty: "easy",
     swimLevels: ["middle"],
     hardnessDgh: [2, 12],
-    sources: { diet: "https://www.seriouslyfish.com/species/rasbora-borapetensis/", sexing: "https://www.seriouslyfish.com/species/rasbora-borapetensis/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/red-tailed-rasbora", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/red-tailed-rasbora", hardness: "https://www.seriouslyfish.com/species/rasbora-borapetensis/" },
+    confusedWith: [
+      { scientificName: "Rasbora rubrodorsalis", speciesId: "cherryspot-rasbora", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/red-tailed-rasbora" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/rasbora-borapetensis/", sexing: "https://www.seriouslyfish.com/species/rasbora-borapetensis/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/red-tailed-rasbora", difficulty: "https://www.seriouslyfish.com/species/rasbora-borapetensis/", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/red-tailed-rasbora", hardness: "https://www.seriouslyfish.com/species/rasbora-borapetensis/" },
     verifiedAt: "2026-11-14",
   },
   "red-whiptail-catfish": {
@@ -2580,9 +3097,8 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "red-zebra-mbuna": {
@@ -2614,6 +3130,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi ile erkek arasında anal yüzgeç şeklinde fark olduğu tahmin edilir, ancak bu doğrulanmamıştır.",
     breeding: "Ev akvaryumunda üretilmemiştir.",
     hardnessDgh: [null, 10],
+    confusedWith: [
+      { scientificName: "Metynnis", sourceUrl: "https://www.seriouslyfish.com/species/myloplus-rubripinnis/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/myloplus-rubripinnis/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/characins/redhook-myleus", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/characins/redhook-myleus", hardness: "https://www.seriouslyfish.com/species/myloplus-rubripinnis/" },
     verifiedAt: "2026-11-14",
   },
@@ -2631,6 +3150,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Oldukça zordur.",
     swimLevels: ["middle", "top"],
     hardnessDgh: [0, 10],
+    confusedWith: [
+      { scientificName: "Trigonopoma gracile", sourceUrl: "https://www.seriouslyfish.com/species/trigonopoma-pauciperforatum" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/trigonopoma-pauciperforatum", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/redline-rasbora", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/redline-rasbora", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/redline-rasbora", hardness: "https://www.seriouslyfish.com/species/trigonopoma-pauciperforatum" },
     verifiedAt: "2026-11-14",
   },
@@ -2651,16 +3173,18 @@ export const speciesCare: Record<string, SpeciesCare> = {
   "rope-fish": {
     diet: "Doğası gereği etçildir.",
     breeding: "Akvaryumlarda üremesine dair kayıt yoktur.",
+    difficulty: "expertsOnly",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus", breeding: "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus", hardness: "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus" },
+    sources: { diet: "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus", breeding: "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/reed-fish-rope-fish", hardness: "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus" },
     verifiedAt: "2026-11-14",
   },
   "rosy-barb": {
     diet: "Genelci bir hepçildir.",
     sexing: "Erkekler daha küçük, daha ince ve daha renklidir.",
     breeding: "Yumurtalarını serbestçe saçarak yumurtlar.",
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/pethia-conchonius/", sexing: "https://www.seriouslyfish.com/species/pethia-conchonius/", breeding: "https://www.seriouslyfish.com/species/pethia-conchonius/", hardness: "https://www.seriouslyfish.com/species/pethia-conchonius/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/pethia-conchonius/", sexing: "https://www.seriouslyfish.com/species/pethia-conchonius/", breeding: "https://www.seriouslyfish.com/species/pethia-conchonius/", difficulty: "https://www.seriouslyfish.com/species/pethia-conchonius/", hardness: "https://www.seriouslyfish.com/species/pethia-conchonius/" },
     verifiedAt: "2026-11-14",
   },
   "rosy-tetra": {
@@ -2668,6 +3192,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkeklerde sırt ve anal yüzgeçler olgunlaştıkça uzar.",
     breeding: "Zordur.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Megalamphodus bentosi", sourceUrl: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus", sexing: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/characins/rosy-tetra", hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-rosaceus" },
     verifiedAt: "2026-11-14",
   },
@@ -2690,6 +3217,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişiler erkeklere göre belirgin biçimde daha yuvarlak gövdelidir.",
     breeding: "Bu türün akvaryumda üretilmesi zor kabul edilir.",
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Hemigrammus rhodostomus", sourceUrl: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
+      { scientificName: "Petitella georgiae", sourceUrl: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/", sexing: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/", breeding: "https://www.fishipedia.it/pesci/hemigrammus-bleheri", hardness: "https://www.seriouslyfish.com/species/hemigrammus-bleheri/" },
     verifiedAt: "2026-11-14",
   },
@@ -2697,8 +3228,12 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Hepçildir; spirulina pulları ve haşlanmış ıspanak gibi bitkisel madde beslenmenin büyük bölümünü oluşturmalıdır.",
     sexing: "Olgun erkekler daha iri ve daha renklidir; çoğu zaman anal yüzgeçleri uzundur ve yumurta benekleri daha belirgindir.",
     breeding: "Dişi yumurtalarını birer ikişer bırakır.",
+    difficulty: "easy",
     hardnessDgh: [10, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/iodotropheus-sprengerae/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/rusty-cichlid", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/rusty-cichlid", hardness: "https://www.seriouslyfish.com/species/iodotropheus-sprengerae/" },
+    confusedWith: [
+      { scientificName: "Labidochromis vellicans", sourceUrl: "https://www.seriouslyfish.com/species/iodotropheus-sprengerae/" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/iodotropheus-sprengerae/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/rusty-cichlid", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/rusty-cichlid", difficulty: "https://www.seriouslyfish.com/species/iodotropheus-sprengerae/", hardness: "https://www.seriouslyfish.com/species/iodotropheus-sprengerae/" },
     verifiedAt: "2026-11-14",
   },
   "sailfin-molly": {
@@ -2706,6 +3241,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekte gonopodyum ve büyük, uzun, yelken benzeri bir sırt yüzgeci bulunur.",
     breeding: "Canlı doğuranlar için olağan biçimde ürer.",
     hardnessDgh: [15, 35],
+    confusedWith: [
+      { scientificName: "Poecilia velifera", speciesId: "giant-sailfin-molly", sourceUrl: "https://www.seriouslyfish.com/species/poecilia-latipinna/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/poecilia-latipinna/", sexing: "https://www.seriouslyfish.com/species/poecilia-latipinna/", breeding: "https://www.seriouslyfish.com/species/poecilia-latipinna/", hardness: "https://www.seriouslyfish.com/species/poecilia-latipinna/" },
     verifiedAt: "2026-11-14",
   },
@@ -2722,6 +3260,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler daha iri olma eğilimindedir.",
     breeding: "Diğer birçok Corydoras'a benzer şekilde üretilebilir.",
     hardnessDgh: [2, 10],
+    confusedWith: [
+      { scientificName: "Hoplisoma cochui", sourceUrl: "https://www.seriouslyfish.com/species/hoplisoma-habrosum" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hoplisoma-habrosum", sexing: "https://www.seriouslyfish.com/species/hoplisoma-habrosum", breeding: "https://www.seriouslyfish.com/species/hoplisoma-habrosum", hardness: "https://www.seriouslyfish.com/species/hoplisoma-habrosum" },
     verifiedAt: "2026-11-14",
   },
@@ -2757,6 +3298,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Sürekli yumurtlar; ebeveyn bakımı yoktur.",
     swimLevels: ["top"],
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Rasbora caudimaculata", sourceUrl: "https://www.seriouslyfish.com/species/rasbora-trilineata/" },
+      { scientificName: "Rasbora spilocerca", sourceUrl: "https://www.seriouslyfish.com/species/rasbora-trilineata/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/rasbora-trilineata/", sexing: "https://www.seriouslyfish.com/species/rasbora-trilineata/", breeding: "https://www.seriouslyfish.com/species/rasbora-trilineata/", swimLevel: "https://www.seriouslyfish.com/species/rasbora-trilineata/", hardness: "https://www.seriouslyfish.com/species/rasbora-trilineata/" },
     verifiedAt: "2026-11-14",
   },
@@ -2765,8 +3310,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkeğin anal yüzgeci dişininkinden daha kalındır.",
     breeding: "Son derece zordur; hobiciler tarafından başarılamamıştır.",
     lifespan: { years: [30, 30], qualifier: "atLeast" },
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", sexing: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", breeding: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", lifespan: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", hardness: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus" },
+    sources: { diet: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", sexing: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", breeding: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", lifespan: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", difficulty: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus", hardness: "https://www.seriouslyfish.com/species/polypterus-senegalus-senegalus" },
     verifiedAt: "2026-11-14",
   },
   "serpae-tetra": {
@@ -2797,6 +3343,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Hobi akvaryumunda üremesinin gerçekleştiği düşünülmemektedir.",
     lifespan: { years: [10, 15] },
     hardnessDgh: [1, 15],
+    confusedWith: [
+      { scientificName: "Garra cambodgiensis", sourceUrl: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
+      { scientificName: "Epalzeorhynchos kalopterus", sourceUrl: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/crossocheilus-langei/", sexing: "https://www.seriouslyfish.com/species/crossocheilus-langei/", breeding: "https://www.seriouslyfish.com/species/crossocheilus-langei/", lifespan: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/siamese-flying-fox-siamese-algae-eater-", hardness: "https://www.seriouslyfish.com/species/crossocheilus-langei/" },
     verifiedAt: "2026-11-14",
   },
@@ -2804,6 +3354,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Beslenmesinde çok miktarda bitkisel madde gerekir; kabak, salatalık ve bezelye bunlar arasındadır.",
     swimLevels: ["middle", "top"],
     hardnessDgh: [null, 10],
+    confusedWith: [
+      { scientificName: "Metynnis hypsauchen", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
+      { scientificName: "Myleus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
+      { scientificName: "Mylossoma", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/metynnis-argenteus/", swimLevel: "https://www.seriouslyfish.com/species/metynnis-argenteus/", hardness: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2811,6 +3366,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Hepçil olsa da esas olarak otçuldur.",
     breeding: "Hobide üremesine dair kayıt yoktur.",
     hardnessDgh: [1, 20],
+    confusedWith: [
+      { scientificName: "Semaprochilodus insignis", speciesId: "insignis-flagtail-prochilodus", sourceUrl: "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus", breeding: "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus", hardness: "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus" },
     verifiedAt: "2026-11-14",
   },
@@ -2819,6 +3377,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Ev akvaryumunda üretildiğine dair rapor yoktur.",
     swimLevels: ["top"],
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Gasteropelecus levis", sourceUrl: "https://www.seriouslyfish.com/species/gasteropelecus-sternicla/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/gasteropelecus-sternicla/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/characins/silver-hatchetfish", swimLevel: "https://www.seriouslyfish.com/species/gasteropelecus-sternicla/", hardness: "https://www.seriouslyfish.com/species/gasteropelecus-sternicla/" },
     verifiedAt: "2026-11-14",
   },
@@ -2839,8 +3400,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Sunulan hemen her şeyi hevesle kabul eder.",
     sexing: "Erkekler daha yoğun renkli ve daha incedir.",
     breeding: "Oldukça kolay ürer.",
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/hasemania-nana/", sexing: "https://www.seriouslyfish.com/species/hasemania-nana/", breeding: "https://www.seriouslyfish.com/species/hasemania-nana/", hardness: "https://www.seriouslyfish.com/species/hasemania-nana/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/hasemania-nana/", sexing: "https://www.seriouslyfish.com/species/hasemania-nana/", breeding: "https://www.seriouslyfish.com/species/hasemania-nana/", difficulty: "https://www.seriouslyfish.com/species/hasemania-nana/", hardness: "https://www.seriouslyfish.com/species/hasemania-nana/" },
     verifiedAt: "2026-11-14",
   },
   "six-banded-barb": {
@@ -2848,6 +3410,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişiler daha dolgun gövdelidir.",
     breeding: "Üremesine dair kayıt yoktur.",
     hardnessDgh: [1, 5],
+    confusedWith: [
+      { scientificName: "Desmopuntius pentazona", speciesId: "five-banded-barb", sourceUrl: "https://www.seriouslyfish.com/species/desmopuntius-hexazona/" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/six-banded-barb", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/six-banded-barb", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/six-banded-barb", hardness: "https://www.seriouslyfish.com/species/desmopuntius-hexazona/" },
     verifiedAt: "2026-11-14",
   },
@@ -2856,6 +3421,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişi daha iridir ve yukarıdan bakılınca daha dolgun görünür.",
     breeding: "Birçok diğer Corydoras türüne göre üretilmesi biraz daha zor olabilir.",
     hardnessDgh: [null, 15],
+    confusedWith: [
+      { scientificName: "Corydoras arcuatus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/skunk-cory-" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/skunk-cory-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/skunk-cory-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/skunk-cory-", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/skunk-cory-" },
     verifiedAt: "2026-11-14",
   },
@@ -2873,6 +3441,12 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi erkekten belirgin biçimde daha yuvarlak ve geniş gövdelidir.",
     breeding: "Dişi başına 2 erkek önerilir.",
     hardnessDgh: [0, 12],
+    confusedWith: [
+      { scientificName: "Gastrodermus guapore", sourceUrl: "https://www.seriouslyfish.com/species/hoplisoma-simile" },
+      { scientificName: "Hoplisoma caudimaculatum", sourceUrl: "https://www.seriouslyfish.com/species/hoplisoma-simile" },
+      { scientificName: "Corydoras ourastigma", sourceUrl: "https://www.seriouslyfish.com/species/hoplisoma-simile" },
+      { scientificName: "Brochis spectabilis", sourceUrl: "https://www.seriouslyfish.com/species/hoplisoma-simile" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hoplisoma-simile", sexing: "https://www.seriouslyfish.com/species/hoplisoma-simile", breeding: "https://www.seriouslyfish.com/species/hoplisoma-simile", hardness: "https://www.seriouslyfish.com/species/hoplisoma-simile" },
     verifiedAt: "2026-11-14",
   },
@@ -2880,17 +3454,17 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Beslenmesinde yeşil yemi sever.",
     sexing: "Erkeğin sırt yüzgeçleri sivri, karın yüzgeçleri turuncu-kırmızıdır.",
     breeding: "Dişi 5000'e kadar yumurta bırakır.",
+    difficulty: "easy",
     hardnessDgh: [null, 20],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/anabantids/snakeskin-gourami-" },
     verifiedAt: "2026-11-14",
   },
   "snow-white-shrimp": {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "somphongs-dwarf-rasbora": {
@@ -2905,9 +3479,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yayın balığı peleti, granül, pul yem ve dondurulmuş yemler uygundur.",
     sexing: "Olgun dişi daha dolgun gövdelidir.",
     breeding: "İyi kondisyonlu balıklar yumurtalarını karanlık bir yarığa bırakır.",
+    difficulty: "easy",
     swimLevels: ["bottom"],
     hardnessDgh: [null, 15],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish" },
+    confusedWith: [
+      { scientificName: "Pseudopimelodus bufonius", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish" },
+      { scientificName: "Pseudomystus siamensis", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish" },
+    ],
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", swimLevel: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/south-american-bumblebee-catfish" },
     verifiedAt: "2026-11-14",
   },
   "southern-purple-spotted-gudgeon": {
@@ -2915,6 +3494,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkeğin genital papillası sivridir; dişide ovipositor daha kısa ve geniştir.",
     breeding: "Dişi düz bir yüzeye 20-40 yumurta bırakır.",
     hardnessDgh: [10, 20],
+    confusedWith: [
+      { scientificName: "Mogurnda mogurnda", speciesId: "northern-purple-spotted-gudgeon", sourceUrl: "https://www.seriouslyfish.com/species/mogurnda-adspersa/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/mogurnda-adspersa/", sexing: "https://www.seriouslyfish.com/species/mogurnda-adspersa/", breeding: "https://www.seriouslyfish.com/species/mogurnda-adspersa/", hardness: "https://www.seriouslyfish.com/species/mogurnda-adspersa/" },
     verifiedAt: "2026-11-14",
   },
@@ -2922,6 +3504,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Bol miktarda küçük canlı ya da dondurulmuş yem sunulmalıdır.",
     breeding: "Köpük yuvası yapar; yumurtalar 24-48 saatte açılır.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Trichopsis schalleri", sourceUrl: "https://www.seriouslyfish.com/species/trichopsis-pumila/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/trichopsis-pumila/", breeding: "https://www.seriouslyfish.com/species/trichopsis-pumila/", hardness: "https://www.seriouslyfish.com/species/trichopsis-pumila/" },
     verifiedAt: "2026-11-14",
   },
@@ -2943,6 +3528,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Olgun dişilerin karnı daha yuvarlaktır.",
     breeding: "Her gün az sayıda yumurta bırakılır.",
     hardnessDgh: [1, 5],
+    confusedWith: [
+      { scientificName: "Boraras naevus", speciesId: "strawberry-rasbora", sourceUrl: "https://www.seriouslyfish.com/species/boraras-maculatus" },
+    ],
     sources: { sexing: "https://www.seriouslyfish.com/species/boraras-maculatus", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/spotted-rasbora", hardness: "https://www.seriouslyfish.com/species/boraras-maculatus" },
     verifiedAt: "2026-11-14",
   },
@@ -2956,6 +3544,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Ev akvaryumunda üretilmemiştir.",
     lifespan: { years: [10, 10], qualifier: "about" },
     hardnessDgh: [null, 10],
+    confusedWith: [
+      { scientificName: "Metynnis argenteus", speciesId: "silver-dollar-argenteus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
+      { scientificName: "Metynnis hypsauchen", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
+      { scientificName: "Metynnis maculatus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
+      { scientificName: "Myleus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
+      { scientificName: "Mylossoma", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/characins/spotted-silver-dollar", lifespan: "https://www.fishi-pedia.com/fishes/metynnis-lippincottianus", hardness: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
     verifiedAt: "2026-11-14",
   },
@@ -2964,6 +3559,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yetişkin dişi belirgin biçimde daha ağır gövdelidir.",
     breeding: "Akvaryumda üretilmemiştir.",
     hardnessDgh: [1, 12],
+    confusedWith: [
+      { scientificName: "Gastromyzon zebrinus", sourceUrl: "https://www.seriouslyfish.com/species/gastromyzon-stellatus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/gastromyzon-stellatus", sexing: "https://www.seriouslyfish.com/species/gastromyzon-stellatus", breeding: "https://www.seriouslyfish.com/species/gastromyzon-stellatus", hardness: "https://www.seriouslyfish.com/species/gastromyzon-stellatus" },
     verifiedAt: "2026-11-14",
   },
@@ -2972,6 +3570,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişi erkekten belirgin biçimde daha yuvarlak ve geniş gövdelidir.",
     breeding: "Yeni başlayanlar için iyi bir seçimdir.",
     hardnessDgh: [1, 15],
+    confusedWith: [
+      { scientificName: "Brochis haraldschultzi", sourceUrl: "https://www.seriouslyfish.com/species/hoplisoma-sterbai" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/hoplisoma-sterbai", sexing: "https://www.seriouslyfish.com/species/hoplisoma-sterbai", breeding: "https://www.seriouslyfish.com/species/hoplisoma-sterbai", hardness: "https://www.seriouslyfish.com/species/hoplisoma-sterbai" },
     verifiedAt: "2026-11-14",
   },
@@ -2988,6 +3589,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Oldukça kolay ürer.",
     lifespan: { years: [15, 15], qualifier: "upTo" },
     hardnessDgh: [3, 10],
+    confusedWith: [
+      { scientificName: "Farlowella acus", sourceUrl: "https://www.seriouslyfish.com/species/farlowella-vittata" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/farlowella-vittata", sexing: "https://www.seriouslyfish.com/species/farlowella-vittata", breeding: "https://www.seriouslyfish.com/species/farlowella-vittata", lifespan: "https://www.seriouslyfish.com/species/farlowella-vittata", hardness: "https://www.seriouslyfish.com/species/farlowella-vittata" },
     verifiedAt: "2026-11-14",
   },
@@ -3028,6 +3632,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "Cinsin diğer üyelerine göre üretilmesi biraz daha zordur.",
     swimLevels: ["middle"],
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Gastrodermus pygmaeus", sourceUrl: "https://www.seriouslyfish.com/species/gastrodermus-hastatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/gastrodermus-hastatus/", sexing: "https://www.seriouslyfish.com/species/gastrodermus-hastatus/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/dwarf-cory", swimLevel: "https://www.seriouslyfish.com/species/gastrodermus-hastatus/", hardness: "https://www.seriouslyfish.com/species/gastrodermus-hastatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -3035,27 +3642,24 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "taiwan-bee-red-shrimp": {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "taiwan-bee-yellow-kingkong": {
     diet: "Yosun ve biyofilm yer.",
     sexing: "Olgun dişilerin karnı yuvarlaktır ve çoğu zaman yumurta taşırken görülebilirler.",
     breeding: "Uygun koşullarda ev akvaryumunda sıklıkla serbestçe ürer.",
-    difficulty: "notForBeginners",
     hardnessDgh: [null, 8],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/black-crystal-bee-shrimp" },
     verifiedAt: "2026-11-14",
   },
   "texas-cichlid": {
@@ -3063,6 +3667,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Erkekler dişilerden en az birkaç inç daha iridir.",
     breeding: "Uyumlu bir çift bulunursa kolay üretilir.",
     hardnessDgh: [5, 12],
+    confusedWith: [
+      { scientificName: "Herichthys carpintis", speciesId: "pearlscale-cichlid", sourceUrl: "https://www.seriouslyfish.com/species/herichthys-cyanoguttatus" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/herichthys-cyanoguttatus", sexing: "https://www.seriouslyfish.com/species/herichthys-cyanoguttatus", breeding: "https://www.seriouslyfish.com/species/herichthys-cyanoguttatus", hardness: "https://www.seriouslyfish.com/species/herichthys-cyanoguttatus" },
     verifiedAt: "2026-11-14",
   },
@@ -3079,8 +3686,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Yemde istek göstermez; sunulan yemlerin büyük çoğunluğunu kabul eder.",
     sexing: "Erkek daha iri ve daha renkli cinsiyettir.",
     breeding: "Köpük yuvası yapar.",
+    difficulty: "easy",
     hardnessDgh: [5, 15],
-    sources: { diet: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", sexing: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", breeding: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", hardness: "https://www.seriouslyfish.com/species/trichogaster-labiosa/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", sexing: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", breeding: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", difficulty: "https://www.seriouslyfish.com/species/trichogaster-labiosa/", hardness: "https://www.seriouslyfish.com/species/trichogaster-labiosa/" },
     verifiedAt: "2026-11-14",
   },
   "threadfin-acara": {
@@ -3115,6 +3723,10 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "İki erkek ile bir dişi üremeye tetiklenebilir.",
     swimLevels: ["bottom"],
     hardnessDgh: [null, 20],
+    confusedWith: [
+      { scientificName: "Corydoras julii", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
+      { scientificName: "Corydoras leopardus", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
+    ],
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-", swimLevel: "https://www.fishi-pedia.com/fishes/corydoras-trilineatus", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/catfish/false-julii-cory-" },
     verifiedAt: "2026-11-14",
   },
@@ -3123,6 +3735,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Yalnızca erkekte dolgun, gür dokunaç büyümesi gelişir.",
     breeding: "Balıklar olgunluğa ulaştıktan sonra üretimi kolaydır.",
     hardnessDgh: [5, 15],
+    confusedWith: [
+      { scientificName: "Ancistrus sp. (3)", sourceUrl: "https://www.seriouslyfish.com/species/ancistrus-triradiatus/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/ancistrus-triradiatus/", sexing: "https://www.seriouslyfish.com/species/ancistrus-triradiatus/", breeding: "https://www.seriouslyfish.com/species/ancistrus-triradiatus/", hardness: "https://www.seriouslyfish.com/species/ancistrus-triradiatus/" },
     verifiedAt: "2026-11-14",
   },
@@ -3151,6 +3766,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Doğası gereği balıkçıldır.",
     lifespan: { years: [18, 18], qualifier: "maxRecorded" },
     hardnessDgh: [5, 20],
+    confusedWith: [
+      { scientificName: "Pseudoplatystoma fasciatum", speciesId: "barred-shovelnose-catfish", sourceUrl: "https://www.seriouslyfish.com/species/pseudoplatystoma-tigrinum" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/pseudoplatystoma-tigrinum", lifespan: "https://www.fishbase.se/summary/Pseudoplatystoma-tigrinum", hardness: "https://www.seriouslyfish.com/species/pseudoplatystoma-tigrinum" },
     verifiedAt: "2026-11-14",
   },
@@ -3167,6 +3785,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     breeding: "En büyük akvaryumlar dışında üremesi olası değildir.",
     lifespan: { years: [10, 10], qualifier: "about" },
     hardnessDgh: [2, 15],
+    confusedWith: [
+      { scientificName: "Barbonymus altus", sourceUrl: "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/tinfoil-barb-", lifespan: "https://www.fishi-pedia.com/fishes/barbonymus-schwanenfeldii", hardness: "https://www.seriouslyfish.com/species/barbonymus-schwanefeldii" },
     verifiedAt: "2026-11-14",
   },
@@ -3177,6 +3798,14 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [5, 12],
     sources: { diet: "https://www.seriouslyfish.com/species/mastacembelus-armatus", breeding: "https://www.seriouslyfish.com/species/mastacembelus-armatus", swimLevel: "https://www.seriouslyfish.com/species/mastacembelus-armatus", hardness: "https://www.seriouslyfish.com/species/mastacembelus-armatus" },
     verifiedAt: "2026-11-14",
+  },
+  "tomato-clownfish": {
+    confusedWith: [
+      { scientificName: "Amphiprion rubrocinctus", sourceUrl: "https://www.fishipedia.fr/fr/poissons/amphiprion-frenatus" },
+      { scientificName: "Amphiprion melanopus", sourceUrl: "https://www.fishipedia.fr/fr/poissons/amphiprion-frenatus" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
   },
   "tropheus-duboisi": {
     diet: "Sığır kalbi ya da başka bir hayvansal et kesinlikle verilmemelidir.",
@@ -3215,6 +3844,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler daha iri olma eğilimindedir.",
     breeding: "Mümkünse dişi başına iki ya da daha fazla erkek tercih edilir.",
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Hoplisoma trilineatum", speciesId: "three-lined-cory", sourceUrl: "https://www.seriouslyfish.com/species/corydoras-julii" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/corydoras-julii", sexing: "https://www.seriouslyfish.com/species/corydoras-julii", breeding: "https://www.seriouslyfish.com/species/corydoras-julii", hardness: "https://www.seriouslyfish.com/species/corydoras-julii" },
     verifiedAt: "2026-11-14",
   },
@@ -3235,9 +3867,17 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Ağırlıklı olarak otçuldur.",
     sexing: "Bu balıklar cinsel dimorfizm göstermez.",
     breeding: "Zordur; en çok 200 yumurta bırakır.",
+    difficulty: "notForBeginners",
     hardnessDgh: [null, 5],
-    sources: { diet: "https://www.seriouslyfish.com/species/uaru-amphiacanthoides/", sexing: "https://www.seriouslyfish.com/species/uaru-amphiacanthoides/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/uaru-triangle-cichlid-", hardness: "https://www.seriouslyfish.com/species/uaru-amphiacanthoides/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/uaru-amphiacanthoides/", sexing: "https://www.seriouslyfish.com/species/uaru-amphiacanthoides/", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/uaru-triangle-cichlid-", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/cichlids/uaru-triangle-cichlid-", hardness: "https://www.seriouslyfish.com/species/uaru-amphiacanthoides/" },
     verifiedAt: "2026-11-14",
+  },
+  "ucayali-flathead-pleco": {
+    confusedWith: [
+      { scientificName: "Peckoltia caenosa", sourceUrl: "https://www.seriouslyfish.com/species/peckoltichthys-bachi" },
+    ],
+    sources: {},
+    verifiedAt: "2026-11-29",
   },
   "vampire-pleco-l240": {
     diet: "Gerçek bir vejetaryen değildir; geniş çeşitlilikte yem uygundur.",
@@ -3258,8 +3898,12 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Hepçildir; kaliteli pul yem, küçük dondurulmuş yemler ve göz atarak yediği hızlı büyüyen bitkiler yer.",
     sexing: "Erkeklerin renkleri daha parlaktır ve belirgin bir gonopodyumları vardır.",
     breeding: "Dişi yaklaşık 30 gün gebe kalır ve 20 ile 100 arası serbest yüzen yavru doğurur.",
+    difficulty: "easy",
     hardnessDgh: [14, 30],
-    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", hardness: "https://www.seriouslyfish.com/species/xiphophorus-variatus/" },
+    confusedWith: [
+      { scientificName: "Xiphophorus maculatus", speciesId: "platy", sourceUrl: "https://www.seriouslyfish.com/species/xiphophorus-variatus/" },
+    ],
+    sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", difficulty: "https://www.fishkeeper.co.uk/fish/freshwater/livebearers/variatus-platy", hardness: "https://www.seriouslyfish.com/species/xiphophorus-variatus/" },
     verifiedAt: "2026-11-14",
   },
   "venustus": {
@@ -3274,30 +3918,42 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Dondurulmuş kan kurdu ve artemia en iyi seçeneklerdir.",
     sexing: "Erkekler normalde çok daha parlak renklidir; çoğu zaman yanaklarında belirgin işaretler bulunur.",
     breeding: "Erkek bir yumurta yuvasını korur.",
+    confusedWith: [
+      { scientificName: "Rhinogobius wui", sourceUrl: "https://www.seriouslyfish.com/species/rhinogobius-duospilus/" },
+    ],
     sources: { diet: "https://www.practicalfishkeeping.co.uk/features/how-to-keep-rhinogobius-gobies/", sexing: "https://www.practicalfishkeeping.co.uk/features/how-to-keep-rhinogobius-gobies/", breeding: "https://www.practicalfishkeeping.co.uk/features/how-to-keep-rhinogobius-gobies/" },
     verifiedAt: "2026-11-14",
   },
   "white-cloud": {
     diet: "Kolay beslenir.",
     breeding: "Sürekli yumurtlayan, yumurtalarını saçan bir türdür.",
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/tanichthys-albonubes/", breeding: "https://www.seriouslyfish.com/species/tanichthys-albonubes/", hardness: "https://www.seriouslyfish.com/species/tanichthys-albonubes/" },
+    confusedWith: [
+      { scientificName: "Aphyocypris lini", sourceUrl: "https://www.seriouslyfish.com/species/tanichthys-albonubes/" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/tanichthys-albonubes/", breeding: "https://www.seriouslyfish.com/species/tanichthys-albonubes/", difficulty: "https://www.practicalfishkeeping.co.uk/features/how-to-set-up-a-white-cloud-biotope/", hardness: "https://www.seriouslyfish.com/species/tanichthys-albonubes/" },
     verifiedAt: "2026-11-14",
   },
   "white-pearl-shrimp": {
     diet: "Biyofilm ve yosun, karides beslenmesinin hemen hemen vazgeçilmez bir parçasıdır.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "white-spotted-doras": {
     diet: "Hepçil bir genelcidir; hazır ve dondurulmuş yemlerin çoğunu kabul eder.",
     sexing: "Olgun dişi erkekten belirgin biçimde daha dolgun gövdelidir.",
     breeding: "Hobide hormon kullanımı dışında üreme bildirilmemiştir.",
+    difficulty: "easy",
     hardnessDgh: [1, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", sexing: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", breeding: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", hardness: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/" },
+    confusedWith: [
+      { scientificName: "Agamyxis albomaculatus", sourceUrl: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/" },
+    ],
+    sources: { diet: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", sexing: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", breeding: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", difficulty: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/", hardness: "https://www.seriouslyfish.com/species/agamyxis-pectinifrons/" },
     verifiedAt: "2026-11-14",
   },
   "winemillers-eartheater": {
@@ -3321,8 +3977,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
     diet: "Mikro-avcıdır; doğada esas olarak küçük omurgasızlarla beslenir.",
     sexing: "Olgun dişiler genellikle erkeklerden daha büyük ve belirgin biçimde daha tıknazdır.",
     breeding: "Yumurtlatması yeterince kolaydır, ancak çok küçük yavruları büyütmek oldukça zor olabilir.",
+    difficulty: "easy",
     hardnessDgh: [2, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/pristella-maxillaris", sexing: "https://www.seriouslyfish.com/species/pristella-maxillaris", breeding: "https://www.seriouslyfish.com/species/pristella-maxillaris", hardness: "https://www.seriouslyfish.com/species/pristella-maxillaris" },
+    sources: { diet: "https://www.seriouslyfish.com/species/pristella-maxillaris", sexing: "https://www.seriouslyfish.com/species/pristella-maxillaris", breeding: "https://www.seriouslyfish.com/species/pristella-maxillaris", difficulty: "https://www.seriouslyfish.com/species/pristella-maxillaris", hardness: "https://www.seriouslyfish.com/species/pristella-maxillaris" },
     verifiedAt: "2026-11-14",
   },
   "yellow-fire-shrimp": {
@@ -3330,16 +3987,18 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sexing: "Dişiler erkeklere göre daha dolgun gövdelidir.",
     breeding: "Neocaridina'nın üremesi için özel bir işlem gerekmez.",
     lifespan: { years: [1.5, 1.5], qualifier: "upTo" },
+    difficulty: "easy",
     hardnessDgh: [8, 18],
-    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/yellow-fire-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
+    sources: { diet: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/yellow-fire-shrimp", breeding: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", lifespan: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", difficulty: "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-neocaridina-shrimps/", hardness: "https://www.practicalfishkeeping.co.uk/features/an-introduction-to-shrimp/" },
     verifiedAt: "2026-11-14",
   },
   "yellow-lab": {
     diet: "Beslenmenin büyük bölümünü bitkisel yem oluşturmalıdır.",
     sexing: "Erişkin erkekler genellikle dişilerden biraz daha iridir.",
     breeding: "Dişi yumurtaları ağzında kuluçkalar.",
+    difficulty: "easy",
     hardnessDgh: [10, 25],
-    sources: { diet: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", sexing: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", breeding: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", hardness: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", sexing: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", breeding: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", difficulty: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", hardness: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/" },
     verifiedAt: "2026-11-14",
   },
   "yellow-spotted-rabbit-snail": {
@@ -3351,11 +4010,23 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.practicalfishkeeping.co.uk/features/snails-from-sulawesi/", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/sulawesi-snail", breeding: "https://www.practicalfishkeeping.co.uk/features/snails-from-sulawesi/", lifespan: "https://www.wirbellose.de/artendatenbank/tylomelania-sp/", hardness: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/sulawesi-snail" },
     verifiedAt: "2026-11-14",
   },
+  "yellowtail-damsel": {
+    difficulty: "easy",
+    confusedWith: [
+      { scientificName: "Chrysiptera arnazae", sourceUrl: "https://www.fishkeeper.co.uk/fish/marine/damselfish/yellow-tail-blue-damselfish" },
+    ],
+    sources: { difficulty: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-fish/how-to-look-after-chromis-damselfish/" },
+    verifiedAt: "2026-11-29",
+  },
   "yoyo-loach": {
     diet: "Büyük ölçüde seçici olmayan yiyicilerdir.",
     sexing: "Cinsel olgunluğa ulaşmış dişi normalde erkekten daha dolgun gövdelidir.",
     breeding: "Özel akvaryumlarda üreme bildirilmemiştir.",
     hardnessDgh: [2, 12],
+    confusedWith: [
+      { scientificName: "Botia birdi", sourceUrl: "https://www.seriouslyfish.com/species/botia-almorhae/" },
+      { scientificName: "Botia lohachata", sourceUrl: "https://www.seriouslyfish.com/species/botia-almorhae/" },
+    ],
     sources: { diet: "https://www.seriouslyfish.com/species/botia-almorhae/", sexing: "https://www.seriouslyfish.com/species/botia-almorhae/", breeding: "https://www.seriouslyfish.com/species/botia-almorhae/", hardness: "https://www.seriouslyfish.com/species/botia-almorhae/" },
     verifiedAt: "2026-11-14",
   },
@@ -3370,8 +4041,9 @@ export const speciesCare: Record<string, SpeciesCare> = {
   "zebra-danio": {
     diet: "Sunulan hemen her şeyi kabul eder.",
     lifespan: { years: [3.5, 3.5], qualifier: "about" },
+    difficulty: "easy",
     hardnessDgh: [5, 20],
-    sources: { diet: "https://www.seriouslyfish.com/species/danio-rerio/", lifespan: "https://www.fishbase.se/summary/Danio-rerio.html", hardness: "https://www.seriouslyfish.com/species/danio-rerio/" },
+    sources: { diet: "https://www.seriouslyfish.com/species/danio-rerio/", lifespan: "https://www.fishbase.se/summary/Danio-rerio.html", difficulty: "https://www.seriouslyfish.com/species/danio-rerio/", hardness: "https://www.seriouslyfish.com/species/danio-rerio/" },
     verifiedAt: "2026-11-14",
   },
   "zebra-loach": {

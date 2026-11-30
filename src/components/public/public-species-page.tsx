@@ -1,7 +1,7 @@
 // Herkese açık tür sayfası ve tür dizini (docs/DECISIONS/0047-herkese-acik-tur-sayfalari.md). Hazır metinle çizilir (src/lib/public-species.ts);
 // bu bileşenler katalog okumaz ve tarayıcıda çalışmaz. Boş alanın satırı çizilmez.
 import type { ReactNode } from "react";
-import type { PublicIndexView, PublicRow, PublicSpeciesView } from "@/lib/public-species";
+import type { PublicIndexView, PublicRow, PublicSpeciesLink, PublicSpeciesView } from "@/lib/public-species";
 import { PublicShell } from "@/components/public/public-document";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -16,6 +16,16 @@ function Rows({ rows }: { rows: PublicRow[] }) {
       {row.secondary && <span className="block text-[12px] font-bold text-amber-200/90">{row.secondary}</span>}
     </dd>
   </div>)}</dl>;
+}
+
+/** Başka türlerin listesi: herkese açık sayfası olan türe bağlantı, olmayana düz ad. */
+function SpeciesLinks({ items }: { items: PublicSpeciesLink[] }) {
+  return <ul className="mt-2 divide-y divide-white/[.05]">{items.map((item, index) => {
+    const body = <>{item.name && <span className="block break-words text-[14px] font-bold">{item.name}</span>}{item.scientificName && <span className="block break-words text-[12px] italic text-[#91a3aa]">{item.scientificName}</span>}</>;
+    return <li key={`${item.href ?? item.scientificName ?? item.name}-${index}`}>{item.href
+      ? <a href={item.href} className="flex min-h-11 flex-col justify-center py-2 text-aqua hover:underline">{body}</a>
+      : <div className="flex min-h-11 flex-col justify-center py-2 text-[#d7e2e5]">{body}</div>}</li>;
+  })}</ul>;
 }
 
 export function PublicSpeciesPage({ view }: { view: PublicSpeciesView }) {
@@ -40,7 +50,31 @@ export function PublicSpeciesPage({ view }: { view: PublicSpeciesView }) {
       {view.notes.length > 0 && <div className="mt-3 rounded-xl border border-white/[.06] bg-white/[.025] p-3"><p className="text-[12px] font-extrabold text-[#91a3aa]">{labels.sourceNote}</p>{view.notes.map((note) => <p key={note} className="mt-1 text-[14px] leading-relaxed text-[#c9d6da]">{note}</p>)}</div>}
     </Section>}
 
+    <Section title={view.difficulty.title}>
+      {view.difficulty.value && <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#d7e2e5]">{view.difficulty.value}</p>}
+      {view.difficulty.source && <a href={view.difficulty.source.url} className="inline-flex min-h-11 items-center text-[12px] font-bold text-aqua hover:underline">{view.difficulty.source.label}</a>}
+      {view.difficulty.unknown && <p className="mt-2 text-[14px] leading-relaxed text-[#91a3aa]">{view.difficulty.unknown}</p>}
+      {view.difficulty.attention && <div className="mt-3 rounded-xl border border-white/[.06] bg-white/[.025] p-3">
+        <p className="text-[12px] font-extrabold text-[#91a3aa]">{view.difficulty.attention.title}</p>
+        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-[#d7e2e5]">{view.difficulty.attention.items.map((item) => <li key={item}>{item}</li>)}</ul>
+        <p className="mt-2 text-[12px] text-[#71858d]">{view.difficulty.attention.note}</p>
+      </div>}
+    </Section>
+
     {view.care.length > 0 && <Section title={labels.careTitle}><Rows rows={view.care} /></Section>}
+
+    {view.confused && <Section title={view.confused.title}>
+      <p className="mt-1 text-[12px] text-[#91a3aa]">{view.confused.note}</p>
+      {view.confused.groups.map((group) => <div key={group.source.url}>
+        <SpeciesLinks items={group.items} />
+        <a href={group.source.url} className="inline-flex min-h-11 items-center text-[12px] font-bold text-aqua hover:underline">{group.source.label}</a>
+      </div>)}
+    </Section>}
+
+    {view.similar && <Section title={view.similar.title}>
+      <p className="mt-1 text-[12px] text-[#91a3aa]">{view.similar.note}</p>
+      <SpeciesLinks items={view.similar.items} />
+    </Section>}
 
     <section className="mt-6 rounded-2xl border border-aqua/25 bg-aqua/[.06] p-4 sm:p-5">
       <h2 className="text-base font-extrabold">{text.tryTitle}</h2>

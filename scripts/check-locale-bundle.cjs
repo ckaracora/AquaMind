@@ -152,6 +152,19 @@ for (const file of publicFirstLoad) {
 for (const [file, content] of contents) {
   for (const [, marker] of PUBLIC_TEXT_MARKERS) if (contains(content, marker)) failures.push(`Herkese açık sayfa metni tarayıcı parçasında: ${path.relative(root, file)} → "${marker}"`);
 }
+// Tür bakım bilgisinin kanıt dosyası (zorluk ve karıştırılan türlerin alıntıları, 2026-11-29) yalnız testler ve betikler içindir: hiçbir tarayıcı
+// parçasında olmamalı. İçe aktarma yasağını src/data/__tests__/species-care-evidence.test.ts denetler; burada derleme çıktısı aranır.
+const EVIDENCE_MARKER = ["src/data/species-care-evidence.ts", "species-care-evidence: kaynak alintilari yalniz sunucuda ve testte"];
+const evidenceSource = fs.readFileSync(path.join(root, EVIDENCE_MARKER[0]), "utf8");
+if (!evidenceSource.includes(EVIDENCE_MARKER[1])) failures.push(`İşaret ${EVIDENCE_MARKER[0]} içinde yok: "${EVIDENCE_MARKER[1]}" (betiği güncelle; kanıt dosyası)`);
+const evidenceQuotes = [...evidenceSource.matchAll(/quote: "((?:\\.|[^"\\])*)", accessedAt:/g)].map((match) => JSON.parse(`"${match[1]}"`))
+  // Küçültücünün farklı yazabileceği (tırnak, ters bölü, ASCII dışı) alıntılar atlanır: kalanlar parçada harfi harfine aranır.
+  .filter((quote) => /^[\x20-\x7e]+$/.test(quote) && !/['"`\\$]/.test(quote)).slice(0, 3);
+if (evidenceQuotes.length < 3) failures.push(`Kanıt dosyasından en az 3 alıntı okunamadı; bulunan: ${evidenceQuotes.length}`);
+for (const [file, content] of contents) {
+  if (contains(content, EVIDENCE_MARKER[1])) failures.push(`Tür bakım kanıtı tarayıcı parçasında: ${path.relative(root, file)}`);
+  for (const quote of evidenceQuotes) if (contains(content, quote)) failures.push(`Tür bakım kanıt alıntısı tarayıcı parçasında: ${path.relative(root, file)} → "${quote.slice(0, 80)}"`);
+}
 const indexingOn = process.env.PUBLIC_PAGES_INDEXING === "on";
 const publicHtml = [];
 for (const [locale, segment] of Object.entries(PUBLIC_SEGMENTS)) {
