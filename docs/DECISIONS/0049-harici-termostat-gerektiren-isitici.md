@@ -61,7 +61,7 @@
 ## Açık işler
 
 - Harici termostat cihazı (ör. Ferplast HYDROSET) kurulumda olsa da uyarı kalkmaz; motor böyle bir cihazı tanımıyor. Kullanıcı AH-1002'yi harici termostata bağladıysa da uyarıyı görür (yukarıdaki ayrı iş bunu çözer).
-- Kaynağı kontrol hakkında sessiz kalan Jeneca BX-29 ve SX-265 500 W ile bu okumada açılmayan Resun RH9000 sayfası işaretlenmedi.
+- Kapandı (2026-11-30): Jeneca BX-29, SX-265 500 W ve Resun RH9000'in kaynakları okundu; üçü de sıcaklık kontrollü, işaret konmadı (`docs/CATALOG_LOG.md`, "2026-11-30 Üç ısıtıcı ailesinin sıcaklık kontrolü"). Katalog ve motor sonucu değişmedi.
 - Codex karşı kontrolü limit yüzünden yarım kaldı; kontrolü Claude tamamladı (aşağıda).
 
 ## Kontrol turu (2026-11-30)

@@ -4055,6 +4055,10 @@ for (const [id, flow, power, minL, maxL] of package1Equipment) {
   // İşaret yalnız üreticinin açıkça yazdığı cihazdadır; katalog taraması (karar 0049) başka cihaz bulmadı.
   assert.deepEqual(equipmentCatalog.filter((entry) => entry.requiresExternalTemperatureControl).map((entry) => entry.id), ["dophin-ah-1002-10"], "Harici termostat işareti yalnız AH-1002'de");
   for (const id of ["dophin-ah-1000-10", "dophin-ah-1001-25"]) assert.equal(equipmentCatalog.find((entry) => entry.id === id)?.requiresExternalTemperatureControl, undefined, `${id} termostatlıdır`);
+  // 2026-11-30: kaynakları sıcaklık kontrollü olduğunu yazıyor (CATALOG_LOG, "Üç ısıtıcı ailesinin sıcaklık kontrolü").
+  const controlled = equipmentCatalog.filter((entry) => /^jeneca-(bx-29-|sx-265-500w)|^resun-current-heater-rh9000-/.test(entry.id));
+  assert.equal(controlled.length, 12, "BX-29 (3), SX-265 500 W (1) ve RH9000 (8)");
+  for (const entry of controlled) assert.equal(entry.requiresExternalTemperatureControl, undefined, `${entry.id} sıcaklık kontrollüdür`);
 }
 assert.equal(equipmentCatalog.find((entry) => entry.id === "tropical-cristal-standard-60")?.requiresAirPump, true, "Tropical Cristal Standard hava motoruyla çalışır");
 for (const id of ["sera-uvc-xtreme-800", "sera-uvc-xtreme-1200", "sera-bioactive-if-400-uv"]) {
