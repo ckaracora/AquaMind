@@ -1,0 +1,255 @@
+{
+  "batch": 1,
+  "decidedAt": "2026-11-30",
+  "decidedBy": "devin swe-2-1-high",
+  "species": [
+    {
+      "id": "asian-arowana",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF düzyazısı 'relatively unfussy' dese de kararlı su, olgun akvaryum ve sıkı kapak istekleri açık bir başlangıç/uzmanlık hükmü değil; yapısal Difficult etiketi kullanılmadı. PFK'da da koşulsuz bakım zorluğu ifadesi yok. Notlar bölümündeki ayırt etme ölçütü yanal çizgi pulu sayısı gibi taksonomik teşhis niteliğinde olduğu için karıştırılan tür yazılmadı."
+    },
+    {
+      "id": "black-bar-silver-dollar",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Myloplus rubripinnis",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/myloplus-schomburgkii",
+          "quote": "Similar in care and appearance to its close relative, the Redhook (Myloplus rubripinnis), Myleus schomburgkii is easily distinguished by the black vertical bar on the flanks.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "SF ve Fishkeeper düzyazısında bakım zorluğu için koşulsuz açık ifade yok; yapısal Moderate etiketi ve Fishipedia'nın maintenance difficulty alanı kullanılmadı."
+    },
+    {
+      "id": "eirmotus-insignis",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Eirmotus octozona",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/eirmotus-insignis",
+          "quote": "One of four similar species in the genus, it is traded alongside E. octozona as the 'false eight-banded barb' and is told apart mainly by the black markings on its dorsal fin.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "SF'deki 'tricky to acclimatise' ifadesi yeni gelen balıkların akvaryuma alıştırılmasıyla sınırlı; önceki partilerde bu tek başına bakım zorluğu sayılmadı. Yapısal Moderate etiketi kullanılmadı."
+    },
+    {
+      "id": "kitty-tetra-heliacus",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Hyphessobrycon elachys",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-",
+          "quote": "Recently, most fish labelled as Kitty tetras are actually Reed tetras (H. elachys) which are similar but lack the yellow tones and are more silvery with bright white tail markings.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "PFK yazısındaki 'They are easy to keep and undemanding.' cümlesi giriş paragrafında bütün tetraları anlatıyor (Güney Amerika ve Batı Afrika); 'Most are ideal for beginners' da grubun çoğu. Türün kendi bölümünde zorluk ifadesi yok; tür bu hükümde adıyla anılmadığı için null (Claude denetimi, 2026-11-30; işçi kararı easy idi). Fishipedia'nın yapısal maintenance difficulty alanı kullanılmadı."
+    },
+    {
+      "id": "lowes-tetra",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Hyphessobrycon heliacus",
+          "commonName": null,
+          "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/kitty-tetra-hyphessobrycon-cf--loweae/",
+          "quote": "The rare H. heliacus, which was described from the nearby upper Tapajos in Mato Grosso, Brazil, in 2002 is the most likely to be confused with this fish.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "PFK yalnızca benzer tür ve ticari ad belirsizliği veriyor; bakım zorluğu için açık ifade yok. Fishipedia'nın maintenance difficulty alanı yapısal olduğu için kullanılmadı."
+    },
+    {
+      "id": "ornate-stiphodon",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF'deki 'aren't too difficult to keep provided...' cümlesi koşullu olduğu için değer vermez. Olgun akvaryum ve kararlı su gerekliliği açık bir başlangıç/uzmanlık hükmü değil. Adı belirsiz near-identical varyant ve yalnız taksonomik teşhisle ayrılan congeners kaydedilmedi."
+    },
+    {
+      "id": "plain-silver-dollar",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Metynnis argenteus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/metynnis-hypsauchen",
+          "quote": "Metynnis hypsauchen is sometimes referred to as the Plain Metynnis in an effort to distinguish it from its close relation, Metynnis argenteus.",
+          "accessedAt": "2026-11-30"
+        },
+        {
+          "scientificName": "Myleus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/metynnis-hypsauchen",
+          "quote": "Silver dollars form part of the metynnis genus which is closely related to both the myleus and mylossoma genera and the species are often misidentified or confused with each other.",
+          "accessedAt": "2026-11-30"
+        },
+        {
+          "scientificName": "Mylossoma",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/metynnis-hypsauchen",
+          "quote": "Silver dollars form part of the metynnis genus which is closely related to both the myleus and mylossoma genera and the species are often misidentified or confused with each other.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "SF'deki 'difficulty in replicating' ifadesi bitkili akvaryum düzenini koruma güçlüğü; türün bakım zorluğu hükmü değil. Yapısal Difficult etiketi ve Fishipedia'nın maintenance difficulty alanı kullanılmadı."
+    },
+    {
+      "id": "reed-tetra-elachys",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Hyphessobrycon heliacus",
+          "commonName": null,
+          "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/characins/reed-tetra",
+          "quote": "Reed Tetras are similar in appearance to the Kitty Tetra (H. heliacus), but the latter shows a golden body colour instead of the silver of this species.",
+          "accessedAt": "2026-11-30"
+        },
+        {
+          "scientificName": "Hyphessobrycon loweae",
+          "commonName": null,
+          "sourceUrl": "https://www.practicalfishkeeping.co.uk/features/hyphessobrycon-elachys/",
+          "quote": "Hyphessobrycon loweae from the Xingu river drainage in Brazil, is another similar species, but again has a golden colour in life and lacks the anal fin lobe in mature males.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "Fishkeeper'daki 'ideal for mature softwater aquaria' ve üretimin straightforward olması bakım zorluğu değil; başka koşulsuz zorluk ifadesi yok."
+    },
+    {
+      "id": "shortnose-gar",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "Tek kullanılabilir kaynak Fishipedia; bakım zorluğu ifadeleri maintenance difficulty bölümünün yapısal kalıbında olduğu için kullanılmadı. Karıştırılan tür ifadesi bulunamadı."
+    },
+    {
+      "id": "spotted-gar",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF düzyazısı ev akvaryumuna uygun olmadığını ve ancak bazı halk akvaryumlarının uzun süre bakabildiğini yazıyor; bu boyut/ömrün sonucu, başlangıç ya da uzmanlık düzeyini açıkça derecelendiren bir bakım zorluğu ifadesi olarak yorumlanmadı. Yapısal Difficult etiketi kullanılmadı."
+    },
+    {
+      "id": "true-rummy-nose",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Petitella bleheri",
+          "commonName": null,
+          "sourceUrl": "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus",
+          "quote": "These characteristics distinguish the Rummy-Nose Tetra from other similar species: Petitella bleheri and Petitella georgiae.",
+          "accessedAt": "2026-11-30"
+        },
+        {
+          "scientificName": "Petitella georgiae",
+          "commonName": null,
+          "sourceUrl": "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus",
+          "quote": "These characteristics distinguish the Rummy-Nose Tetra from other similar species: Petitella bleheri and Petitella georgiae.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "SF'de iyi bakım rejiminin gerekli olması koşulsuz bir zorluk düzeyi değil; yapısal Easy etiketi ve Fishipedia'nın maintenance difficulty alanı kullanılmadı."
+    },
+    {
+      "id": "violet-goby",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [
+        {
+          "scientificName": "Gobioides peruanus",
+          "commonName": null,
+          "sourceUrl": "https://www.seriouslyfish.com/species/gobioides-broussonnetii",
+          "quote": "The smaller, riverine G. peruanus is often imported under its name and is told apart by its smaller adult size and thicker, more purple body.",
+          "accessedAt": "2026-11-30"
+        }
+      ],
+      "note": "SF'deki özel beslenme ve acı su gereksinimleri karar 0050'de zorluk sayılmayan specialised care kapsamında; yapısal Moderate etiketi kullanılmadı."
+    },
+    {
+      "id": "yellow-phantom-tetra",
+      "existingDifficulty": null,
+      "action": "none",
+      "difficulty": null,
+      "sourceUrl": null,
+      "quote": null,
+      "accessedAt": null,
+      "conflict": null,
+      "confusedWith": [],
+      "note": "SF yapısal Easy etiketi dışında koşulsuz düzyazı zorluk ifadesi yok. Fishkeeper'daki 'perfect for complimenting' sözü bakım kolaylığı değil; Rosy tetralarla karışma bilimsel ad vermeden kaldığı için kayıt yapılmadı."
+    }
+  ]
+}

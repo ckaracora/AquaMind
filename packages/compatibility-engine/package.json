@@ -13,6 +13,10 @@
     "./plants": {
       "types": "./src/plants.ts",
       "default": "./src/plants.ts"
+    },
+    "./predation": {
+      "types": "./src/predation.ts",
+      "default": "./src/predation.ts"
     }
   },
   "sideEffects": false,

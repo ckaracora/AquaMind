@@ -6024,4 +6024,15 @@ Sonuç (dosyalardan sayıldı, Devin denetimi sonrası):
 - Çelişkide koruyucu değer: `delhezi-bichir`, `rope-fish`, `monoculus-peacock-bass`, `ocellaris-peacock-bass` (iki alıntı da karar dosyasında).
 - Eklenmeyen (bilimsel adı yazılmamış) 5 kayıt: `golden-king-tiger-pleco-l333` L066 ve L400, `orinoco-angel-pleco-l201` L471, `silver-dollar-argenteus` ve `spotted-silver-dollar` "piranha".
 - `docs/DATA_COVERAGE.md` değişmedi: betik bakım bilgisi alanlarını saymıyor (2026-11-16 tarihiyle yeniden koşuldu, tablo aynı).
-- Kapsam: 471 tür tarandı; sonradan eklenen 13 balık (2026-11-29 Canberk'in dalından paket 2, PR #106) bu taramanın dışında. `main` `ad21446` alınınca katalog 484 tür; bu 13 balıkta zorluk ve karıştırılan tür alanı yok. Yukarıdaki "372 türde değer yok" sayısı taranan 471 tür içindir; 484 türde 385.
+- Kapsam: ilk tarama 471 türdü; sonradan eklenen 13 balık (2026-11-29 Canberk'in dalından paket 2, PR #106) aynı gün aşağıdaki ek pakette işlendi. `main` `ad21446` alınınca katalog 484 tür. Yukarıdaki "372 türde değer yok" sayısı taranan 471 tür içindir; ek paket sonrası 484 türde 385 (ek pakette zorluk değeri çıkmadı).
+
+## 2026-11-30 Karar 0050 ek paketi: 13 balık, eş ad bağlantıları ve benzer tür elemesi (Devin; Claude denetimi)
+
+Gerekçe: paket 2'deki 13 balık ilk 471 türlük taramanın dışında kalmıştı; aynı veri dondurması açıklığı ve kurallar kullanıldı. Ham kayıtlar `docs/research/difficulty-2026-11-ek/`.
+
+- 13 türün kayıtlı sayfaları `decisions/batch-01.json` ile kararlaştırıldı; `verify_decisions.py 1 --research docs/research/difficulty-2026-11-ek`: 13/13 tür, 12 alıntı, 0 hata ve 0 uyarı.
+- Zorluk: 13 türde de değer yok. Toplam 99 tür (76 `easy`, 21 `notForBeginners`, 2 `expertsOnly`) değişmedi; zorluğu olmayan tür 385. Denetimde `kitty-tetra-heliacus` `easy` değeri kaldırıldı: PFK "They are easy to keep and undemanding." cümlesi giriş paragrafında bütün tetraları anlatıyor, türün kendi bölümünde zorluk ifadesi yok.
+- Karıştırılabilir tür: 8 yeni sahip türde 12 kayıt; toplam 153 türde 232 kayıt → 161 türde 244 kayıt. Bakım kaydı 436 → 444, kanıt satırı 331 → 343.
+- Katalog bağlantısı: yeni kayıtlarda 8 tam bilimsel ad eşleşmesi; eski kayıtlarda 8 eş ad eşleşmesi eklendi. Böylece bağlantılı kayıt 61 → 77. Kural: `speciesId` tam bilimsel ad ya da katalog `aliases` değeriyle eklenir; türün kendisine bağlanmaz. Kendi eş adıyla çakışan 5 kayıt (`common-pleco`, `giant-danio`, `madagascar-rainbowfish`, `otocinclus`, `skunk-cory`) sayfada ayrı/yanlış uygulanan tür adı olarak yazdığı için korundu ama bağlanmadı.
+- Sertlik: 10 türün dGH değeri kural sırasıyla `docs/research/difficulty-2026-11-ek/hardness.json` içine çıkarıldı; `lowes-tetra`, `reed-tetra-elachys` ve `shortnose-gar` için bulunan tek gh değeri Fishipedia doğal yaşam alanı bölümünde olduğundan alınmadı. Bu işte `src/data/species-care.ts` içine işlenmedi.
+- Benzer bakım isteyen türler: kaynaklı av/avcı ilişkisi (küçük balık, karides, salyangoz ve genel avcı kuralları) iki yönde de listeden elenir; motor değerleri değişmedi. Katil salyangoz 12 salyangozun listesinden çıktı, kendi listesi boş kaldı; balık ve karideslerde liste değişmedi. Avcılık sabitleri (`PREY_SIZE_RATIO`, `DWARF_SHRIMP_MAX_CM`) aynı değerle `packages/compatibility-engine/src/predation.ts` dosyasına taşındı; motor ve liste oradan okur.
