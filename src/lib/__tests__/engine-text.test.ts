@@ -48,6 +48,8 @@ const probe: EngineTextFormat = {
   number: (value) => mark(value, 0, 0.05),
   cycles: (value) => mark(value, 0.05, 0.05),
   measurement: (value, digits = 3) => mark(value, 0.5 * 10 ** -digits, 0.5 * 10 ** -digits),
+  // Özgül ağırlık (1.22.0, karar 0048): motor dört ondalığa kadar, dil dosyası en az üç ondalıkla yazar.
+  specificGravity: (value) => mark(value, 0.00005, 0.0005),
   volume: (liters) => `${mark(liters, 0, 0.05)} L`,
   length: (cm) => `${mark(cm, 0.05, 0.05)} cm`,
   temperature: (celsius) => `${mark(celsius, 0.005, 0.005)} °C`,
@@ -418,6 +420,16 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
     // Tam cümle (Türkçe); güvenli aralık sabitten.
     const full = warningOf(analyze(tank({ type: "saltwater" }), fishOnly(), [], reading({ specificGravity: 1.0159, ph: 8.1, temperature: 25 })), danger);
     expect(engineWarningText(tr, liters, full).message).toBe("Son ölçüm 1,0159. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (1,017–1,026). Tuzluluğu yavaşça hedefe getirin.");
+    // 1.22.0 (karar 0048): özgül ağırlık sondaki sıfırı atmadan üç ondalıkla yazılır ("1,020", "1,02" değil); üç dilde.
+    const high = warningOf(analyze(tank({ type: "saltwater" }), fishOnly(), [], reading({ specificGravity: 1.026, ph: 8.1, temperature: 25 })), band);
+    expect(formats.map(([messages, format]) => engineWarningText(messages, format, high).message)).toEqual([
+      "OATA'nın yalnız balıklı akvaryum hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir); son ölçüm 1,026.",
+      "OATA's target for a fish-only aquarium is 1.020–1.025 (acceptable down to 1.017); latest reading 1.026.",
+      "El objetivo de OATA para un acuario solo con peces es 1.020–1.025 (aceptable: 1.017 como mínimo); última medición: 1.026.",
+    ]);
+    const thirty = warningOf(analyze(tank({ type: "saltwater" }), fishOnly(), [], reading({ specificGravity: 1.03, ph: 8.1, temperature: 25 })), danger);
+    expect(engineWarningText(tr, liters, thirty).message).toMatch(/^Son ölçüm 1,030\. /);
+    expect(thirty.message).toMatch(/^Son ölçüm 1,030\. /);
     // Aşılan sınır: hedef ve yöne göre; bilinmeyen hedefte yok (yazım eskisi gibi).
     expect([
       marineSpecificGravityDangerBound("fishOnly", "low"), marineSpecificGravityDangerBound("fishOnly", "high"),
@@ -559,6 +571,7 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
         number: (value) => note("number", value),
         cycles: (value) => note("cycles", value),
         measurement: (value, digits = 3) => note(`measurement(${digits})`, value),
+        specificGravity: (value) => note("specificGravity", value),
         volume: (value) => note("volume", value),
         length: (value) => note("length", value),
         temperature: (value) => note("temperature", value),
@@ -624,8 +637,8 @@ describe("motor metinleri dil dosyasından (karar 0021, 3. paket)", () => {
       "uyarı marineKh": "measurement(3):min measurement(3):max measurement(2):value",
       "uyarı marineNitrate": "measurement(3):max measurement(2):value",
       "uyarı marinePh": "measurement(3):min measurement(3):max measurement(2):value",
-      "uyarı marineSpecificGravity": "measurement(3):min measurement(3):max measurement(3):value",
-      "uyarı marineSpecificGravityDanger": "measurement(3):value measurement(3):sabit measurement(3):sabit",
+      "uyarı marineSpecificGravity": "specificGravity:min specificGravity:max specificGravity:acceptableMin specificGravity:value | specificGravity:min specificGravity:max specificGravity:value",
+      "uyarı marineSpecificGravityDanger": "specificGravity:value specificGravity:sabit specificGravity:sabit",
       "uyarı missingCapacity": "number:remaining",
       "uyarı nitrateHigh": "measurement(3):value measurement(3):sabit",
       "uyarı nitrateTooHigh": "measurement(3):value measurement(3):sabit measurement(3):sabit",

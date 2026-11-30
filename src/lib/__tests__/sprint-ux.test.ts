@@ -171,7 +171,7 @@ describe("boş ve yakında öğeler kaldırıldı; yeni formlar", () => {
     const page = read("src/app/(app)/water/page.tsx");
     expect(page).toContain('key !== "specificGravity" || aquariumType !== "freshwater"');
     expect(page).toContain("{t.water.formHint}");
-    expect(messagesFor("tr").water.formFields).toEqual({ gh: "Genel sertlik (GH)", kh: "Karbonat sertliği (KH)", ammonia: "Amonyak (NH₃/NH₄)", nitrite: "Nitrit (NO₂)", nitrate: "Nitrat (NO₃)", phosphate: "Fosfat (PO₄)", iron: "Demir (Fe)" });
+    expect(messagesFor("tr").water.formFields).toEqual({ gh: "Genel sertlik (GH)", kh: "Karbonat sertliği (KH)", ammonia: "Amonyak (NH₃/NH₄)", nitrite: "Nitrit (NO₂)", nitrate: "Nitrat (NO₃)", phosphate: "Fosfat (PO₄)", iron: "Demir (Fe)", calcium: "Kalsiyum (Ca)", magnesium: "Magnezyum (Mg)" });
     expect(messagesFor("tr").water.formHint).toBe("Hepsini doldurman gerekmez; testin neyi ölçüyorsa onu gir.");
   });
 

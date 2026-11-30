@@ -37,9 +37,10 @@ describe("deniz suyu hedefleri (1.13.0)", () => {
   });
 
   it("OATA hedefleri ve güvenli aralık (iki hedefin birleşimi); yalnız balıkta üst sınır 1.16.0'dan beri bakım kartlarından 1,025 (karar 0041)", () => {
-    expect(MARINE_TARGETS.fishOnly).toMatchObject({ specificGravity: [1.017, 1.025], ph: [8.0, 8.2], nitrateMax: 20, temperatureInfo: [24, 27] });
-    expect(MARINE_TARGETS.invertebrates).toMatchObject({ specificGravity: [1.024, 1.026], ph: [8.0, 8.2], kh: [8, 12], nitrateInfo: [5, 10], phosphateInfo: [0.04, 0.1], temperatureInfo: [24, 26] });
-    expect(MARINE_SPECIFIC_GRAVITY_SAFE).toEqual([MARINE_TARGETS.fishOnly.specificGravity[0], MARINE_TARGETS.invertebrates.specificGravity[1]]);
+    // 1.22.0 (karar 0048): pH 8,0–8,3; yalnız balıkta gösterilen özgül ağırlık hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir), KH bilgi 8–12.
+    expect(MARINE_TARGETS.fishOnly).toMatchObject({ specificGravity: [1.02, 1.025], specificGravityAcceptableMin: 1.017, ph: [8.0, 8.3], khInfo: [8, 12], nitrateMax: 20, temperatureInfo: [24, 27] });
+    expect(MARINE_TARGETS.invertebrates).toMatchObject({ specificGravity: [1.024, 1.026], ph: [8.0, 8.3], kh: [8, 12], calciumInfo: [380, 450], magnesiumInfo: [1250, 1350], nitrateInfo: [5, 10], phosphateInfo: [0.04, 0.1], temperatureInfo: [24, 26] });
+    expect(MARINE_SPECIFIC_GRAVITY_SAFE).toEqual([MARINE_TARGETS.fishOnly.specificGravityAcceptableMin, MARINE_TARGETS.invertebrates.specificGravity[1]]);
   });
 
   it("yalnız balık: sınırlar hedefin içinde; hedef dışı sarı, kesin tehlike sınırlarının (1.17.0'dan beri 1,016–1,027, karar 0042) dışı tehlike; nitrat en çok 20", () => {
@@ -47,11 +48,11 @@ describe("deniz suyu hedefleri (1.13.0)", () => {
     for (const specificGravity of [1.0159, 1.0271, 1.03]) expect(rowsOf(assessMarineWater("saltwater", fishOnly, reading({ specificGravity }))).specificGravity).toBe("danger");
     for (const specificGravity of [1.016, 1.0169, 1.0251, 1.026, 1.0261, 1.027]) expect(rowsOf(assessMarineWater("saltwater", fishOnly, reading({ specificGravity }))).specificGravity).toBe("warning");
     const rows = (ph: number, nitrate: number) => rowsOf(assessMarineWater("saltwater", fishOnly, reading({ ph, nitrate })));
-    expect([rows(8.0, 20), rows(8.2, 0)].map((row) => [row.ph, row.nitrate])).toEqual([["ok", "ok"], ["ok", "ok"]]);
-    expect([rows(7.9, 20.1), rows(8.3, 100)].map((row) => [row.ph, row.nitrate])).toEqual([["warning", "warning"], ["warning", "warning"]]);
-    // Yalnız balıklı hedefte KH, fosfat yok; sıcaklık yalnız bilgi.
-    expect(assessMarineWater("saltwater", fishOnly, reading({ kh: 3, phosphate: 1, temperature: 30 }))!.rows.map((row) => `${row.parameter}:${row.status}`)).toEqual([
-      "specificGravity:missing", "ph:missing", "nitrate:missing", "temperature:info",
+    expect([rows(8.0, 20), rows(8.3, 0)].map((row) => [row.ph, row.nitrate])).toEqual([["ok", "ok"], ["ok", "ok"]]);
+    expect([rows(7.9, 20.1), rows(8.31, 100)].map((row) => [row.ph, row.nitrate])).toEqual([["warning", "warning"], ["warning", "warning"]]);
+    // Yalnız balıklı hedefte fosfat, kalsiyum, magnezyum yok; KH (1.22.0) ve sıcaklık yalnız bilgi.
+    expect(assessMarineWater("saltwater", fishOnly, reading({ kh: 3, phosphate: 1, temperature: 30, calcium: 300, magnesium: 900 }))!.rows.map((row) => `${row.parameter}:${row.status}`)).toEqual([
+      "specificGravity:missing", "ph:missing", "kh:info", "nitrate:missing", "temperature:info",
     ]);
   });
 
@@ -78,8 +79,8 @@ describe("sağlık analizinde deniz suyu (1.13.0)", () => {
     const analysis = analyze(tank(), fishOnly, [], reading({ temperature: 26, ph: 8.2, specificGravity: 1.026, nitrate: 15, ammonia: 0, nitrite: 0 }));
     expect(codes(analysis)).toContain("marineSpecificGravity:warning");
     expect(analysis.warnings.find((warning) => warning.code === "marineSpecificGravity")).toMatchObject({
-      title: "Özgül ağırlık hedefin dışında", message: "OATA'nın yalnız balıklı akvaryum hedefi 1,017–1,025; son ölçüm 1,026.",
-      params: { value: 1.026, min: 1.017, max: 1.025, profile: "fishOnly", direction: "high" },
+      title: "Özgül ağırlık hedefin dışında", message: "OATA'nın yalnız balıklı akvaryum hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir); son ölçüm 1,026.",
+      params: { value: 1.026, min: 1.02, max: 1.025, acceptableMin: 1.017, profile: "fishOnly", direction: "high" },
     });
     expect(analysis.metrics.find((metric) => metric.key === "water")!.score).toBe(83);
     expect(analysis.score).toBeGreaterThan(49);
@@ -97,7 +98,7 @@ describe("sağlık analizinde deniz suyu (1.13.0)", () => {
   });
 
   it("pH, KH ve nitrat hedefin dışında sarı uyarı; 100 mg/L üstü nitratta yalnız su kalitesi kuralının tehlikesi", () => {
-    const reef = analyze(tank(), withShrimp, [], reading({ temperature: 26, ph: 8.3, specificGravity: 1.025, kh: 6, nitrate: 8, ammonia: 0, nitrite: 0 }));
+    const reef = analyze(tank(), withShrimp, [], reading({ temperature: 26, ph: 8.35, specificGravity: 1.025, kh: 6, nitrate: 8, ammonia: 0, nitrite: 0 }));
     expect(codes(reef).filter((code) => code.startsWith("marine"))).toEqual(["marinePh:warning", "marineKh:warning"]);
     expect(reef.warnings.find((warning) => warning.code === "marineKh")!.message).toBe("OATA'nın omurgasızlı akvaryum hedefi KH 8–12 dKH; son ölçüm 6 dKH.");
     const nitrate = (value: number) => codes(analyze(tank(), fishOnly, [], reading({ temperature: 26, ph: 8.1, specificGravity: 1.021, nitrate: value })));

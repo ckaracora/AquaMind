@@ -524,6 +524,8 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
  ];
  const warnings:HealthAnalysis["warnings"]=[];
  const fmt=(value:number,digits=3)=>String(Number(value.toFixed(digits))).replace(".",",");
+ // 1.22.0 (karar 0048): özgül ağırlık her zaman en az üç ondalıkla yazılır ("1,020"; sondaki sıfır atılmaz), dört ondalıklı ölçüm korunur ("1,0169").
+ const sgText=(value:number)=>{const [whole,fraction=""]=fmt(value,4).split(",");return `${whole},${fraction.padEnd(3,"0")}`;};
  const nameList=(names:string[])=>names.length>1?`${names.slice(0,-1).join(", ")} ve ${names[names.length-1]}`:names[0];
  const celsius=(value:number)=>`${fmt(value,2)} °C`;
  const commonNames=(entries:typeof profiles)=>entries.map(({profile})=>profile!.commonName);
@@ -553,9 +555,10 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
   const targetName=marine.profile==="fishOnly"?"yalnız balıklı akvaryum":"omurgasızlı akvaryum";
   const range=(row:MarineRow)=>row.min!==undefined?`${fmt(row.min)}–${fmt(row.max!)}`:`en çok ${fmt(row.max!)}`;
   for(const row of marine.rows.filter(row=>(row.status==="warning"||row.status==="danger")&&row.value!==undefined)){
-   const value=row.value!;const marineParams={value,...(row.min!==undefined?{min:row.min}:{}),max:row.max!,profile:marine.profile,direction:value>row.max!?"high":"low"};
-   if(row.parameter==="specificGravity")warnings.push(row.status==="danger"?{level:"danger",title:"Özgül ağırlık güvenli aralığın dışında",message:`Son ölçüm ${fmt(value)}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${fmt(MARINE_SPECIFIC_GRAVITY_SAFE[0])}–${fmt(MARINE_SPECIFIC_GRAVITY_SAFE[1])}). Tuzluluğu yavaşça hedefe getirin.`,code:"marineSpecificGravityDanger",params:marineParams}
-    :{level:"warning",title:"Özgül ağırlık hedefin dışında",message:`OATA'nın ${targetName} hedefi ${range(row)}; son ölçüm ${fmt(value)}.`,code:"marineSpecificGravity",params:marineParams});
+   // 1.22.0 (karar 0048): yalnız balıklı özgül ağırlıkta hedefin altındaki kabul edilebilir uç (`acceptableMin`) da yazılır.
+   const value=row.value!;const marineParams={value,...(row.min!==undefined?{min:row.min}:{}),max:row.max!,...(row.acceptableMin!==undefined?{acceptableMin:row.acceptableMin}:{}),profile:marine.profile,direction:value>row.max!?"high":"low"};
+   if(row.parameter==="specificGravity")warnings.push(row.status==="danger"?{level:"danger",title:"Özgül ağırlık güvenli aralığın dışında",message:`Son ölçüm ${sgText(value)}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${sgText(MARINE_SPECIFIC_GRAVITY_SAFE[0])}–${sgText(MARINE_SPECIFIC_GRAVITY_SAFE[1])}). Tuzluluğu yavaşça hedefe getirin.`,code:"marineSpecificGravityDanger",params:marineParams}
+    :{level:"warning",title:"Özgül ağırlık hedefin dışında",message:`OATA'nın ${targetName} hedefi ${sgText(row.min!)}–${sgText(row.max!)}${row.acceptableMin!==undefined?` (${sgText(row.acceptableMin)}'ye kadar kabul edilebilir)`:""}; son ölçüm ${sgText(value)}.`,code:"marineSpecificGravity",params:marineParams});
    if(row.parameter==="ph")warnings.push({level:"warning",title:"pH hedefin dışında",message:`OATA'nın ${targetName} hedefi pH ${range(row)}; son ölçüm ${fmt(value,2)}.`,code:"marinePh",params:marineParams});
    if(row.parameter==="kh")warnings.push({level:"warning",title:"KH hedefin dışında",message:`OATA'nın ${targetName} hedefi KH ${range(row)} dKH; son ölçüm ${fmt(value,2)} dKH.`,code:"marineKh",params:marineParams});
    // 100 mg/L'nin üstünde su kalitesi kuralının tehlike uyarısı yeter.

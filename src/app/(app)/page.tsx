@@ -74,7 +74,7 @@ export default function Dashboard() {
           <ParameterCard icon={FlaskConical} label={t.dashboard.phValue} value={latest?.ph !== undefined ? fmt.measurement(latest.ph) : "—"} status={t.waterStatus[phStatus.key]} statusTone={phStatus.tone} tone="green" />
           {/* Su değerleri sayfasıyla aynı: tatlı suda TDS, deniz ve acı suda özgül ağırlık. */}
           {aquarium.type === "freshwater" ? <ParameterCard icon={CircleGauge} label="TDS" value={latest?.tds !== undefined ? `${fmt.measurement(latest.tds)} ppm` : "—"} status={t.waterStatus[tds.key]} statusTone={tds.tone} />
-            : <ParameterCard icon={CircleGauge} label={t.water.fields.specificGravity} value={latest?.specificGravity !== undefined ? fmt.measurement(latest.specificGravity) : "—"} status={t.waterStatus[specificGravity.key]} statusTone={specificGravity.tone} />}
+            : <ParameterCard icon={CircleGauge} label={t.water.fields.specificGravity} value={latest?.specificGravity !== undefined ? fmt.specificGravity(latest.specificGravity) : "—"} status={t.waterStatus[specificGravity.key]} statusTone={specificGravity.tone} />}
           <ParameterCard icon={Activity} label={t.dashboard.nitrate} value={latest?.nitrate !== undefined ? `${fmt.measurement(latest.nitrate)} ppm` : "—"} status={t.waterStatus[nitrate.key]} statusTone={nitrate.tone} tone="green" />
         </section>
 

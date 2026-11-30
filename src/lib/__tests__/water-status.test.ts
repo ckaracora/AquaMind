@@ -82,6 +82,8 @@ describe("durum metinleri", () => {
       invalidReading: "Geçersiz ölçüm", veryHigh: "Çok yüksek", mayBeHigh: "Yüksek olabilir", informational: "Bilgi amaçlı", pending: "…", unavailable: "Yüklenemedi",
       // Motor 1.13.0: deniz akvaryumunun OATA hedefi (karar 0029).
       inTarget: "Hedefte", outOfTarget: "Hedefin dışında",
+      // Motor 1.22.0 (karar 0048): yalnız balıklı özgül ağırlık 1,017–1,020.
+      acceptable: "Kabul edilebilir",
     });
     expect(t.healthSummary).toEqual({
       noData: "Durum özeti için canlı ve su ölçümü ekle.",

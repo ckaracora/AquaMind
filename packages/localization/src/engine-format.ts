@@ -12,6 +12,11 @@ export interface EngineTextFormat {
    * ondan farklıyken aynı görünmesin diye gerektiğinde daha çok ondalık yazılır ("0,2004 ppm; güvenli üst sınır 0,2 ppm").
    */
   measurement(value: number, digits?: number, other?: number): string;
+  /**
+   * Özgül ağırlık, her zaman en az üç ondalıkla ("1,020"; sondaki sıfır atılmaz). `other` için `measurement` ile aynı kural: karşılaştırılan
+   * değerden farklıyken aynı görünmesin diye gerektiğinde daha çok ondalık yazılır ("1,0169").
+   */
+  specificGravity(value: number, other?: number): string;
   /** Hacim, tercih edilen birimde ve kısaltmasıyla: "120 L", "31,7 gal". `other` ve sıfır için `measurement` ile aynı kural. */
   volume(liters: number, other?: number): string;
   /** Uzunluk, santimetre (uzunluk birimi tercihi yok): "13,5 cm". */
@@ -63,6 +68,7 @@ export function engineTextFormat(display: DisplayFormat): EngineTextFormat {
     number: (value) => display.number(value),
     cycles: (value) => display.number(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
     measurement: (value, digits = 3, other) => distinct(decimal, value, digits, other),
+    specificGravity: (value, other) => distinct((amount, options) => display.number(amount, { ...options, minimumFractionDigits: 3 }), value, 3, other),
     volume: (liters, other) => distinct(volume, liters, 1, other),
     length: (cm) => `${display.number(cm)} cm`,
     temperature: (celsius, other) => `${temperatureNumber(celsius, other)} ${display.temperatureSymbol}`,
