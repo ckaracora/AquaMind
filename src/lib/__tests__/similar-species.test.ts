@@ -9,7 +9,7 @@ const shares = (a: readonly [number, number], b: readonly [number, number]) => M
 
 describe("benzer bakım isteyen türler", () => {
   it("bilinen türlerde sonuç her çalışmada aynı: önce aynı cins, sonra aynı grup", () => {
-    expect(ids("neon-tetra")).toEqual(["cardinal-tetra", "green-neon-tetra", "coral-red-pencilfish", "purple-pencilfish", "flame-tetra"]);
+    expect(ids("neon-tetra")).toEqual(["cardinal-tetra", "green-neon-tetra", "yellow-phantom-tetra", "coral-red-pencilfish", "purple-pencilfish"]);
     expect(ids("corydoras-panda")).toEqual(["metae-cory", "true-julii-cory", "skunk-cory", "adolfos-cory", "highfin-spotted-cory-cw027"]);
     expect(ids("ocellaris-clownfish")).toEqual(["percula-clownfish", "pink-skunk-clownfish", "saddleback-clownfish", "tomato-clownfish", "maroon-clownfish"]);
     expect(similarSpecies("neon-tetra", speciesCatalog).map((entry) => entry.match)).toEqual(["genus", "genus", "group", "group", "group"]);

@@ -3355,7 +3355,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     swimLevels: ["middle", "top"],
     hardnessDgh: [null, 10],
     confusedWith: [
-      { scientificName: "Metynnis hypsauchen", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
+      { scientificName: "Metynnis hypsauchen", speciesId: "plain-silver-dollar", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
       { scientificName: "Myleus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
       { scientificName: "Mylossoma", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-argenteus/" },
     ],
@@ -3546,7 +3546,7 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [null, 10],
     confusedWith: [
       { scientificName: "Metynnis argenteus", speciesId: "silver-dollar-argenteus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
-      { scientificName: "Metynnis hypsauchen", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
+      { scientificName: "Metynnis hypsauchen", speciesId: "plain-silver-dollar", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
       { scientificName: "Metynnis maculatus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
       { scientificName: "Myleus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },
       { scientificName: "Mylossoma", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-lippincottianus/" },

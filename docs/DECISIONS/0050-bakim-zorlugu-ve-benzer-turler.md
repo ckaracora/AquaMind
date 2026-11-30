@@ -1,12 +1,12 @@
 # 0050 — Bakım zorluğu, karıştırılabilir ve benzer türler
 
 - Tarih: 2026-11-30
-- Durum: Veri, kural ve eşikler onaylandı (Burak, 2026-11-30). Ürün sahibi (`buraksenfx`) 2026-11-29'da veri dondurmasını (karar 0039) yalnız bu iş için açtı. Kural netleştirmeleri ve yöntem teknik karardır (Claude). Numara: 0048 (deniz suyu hedefleri 2) ve 0049 (ısıtıcıda dış termostat uyarısı) başka dallardadır.
+- Durum: Veri, kural ve eşikler onaylandı (Burak, 2026-11-30). Ürün sahibi (`buraksenfx`) 2026-11-29'da veri dondurmasını (karar 0039) yalnız bu iş için açtı. Kural netleştirmeleri ve yöntem teknik karardır (Claude). Numara: 0048 (deniz suyu hedefleri 2, PR #107, `409f1cb`) ve 0049 (ısıtıcıda dış termostat uyarısı, PR #108, `ad21446`) ayrı kararlardır ve `main` dalındadır.
 - Dayanak: karar 0039 (2. madde), `docs/DATA_SOURCES.md` → "Tür bakım bilgisi alanları", `docs/CATALOG_LOG.md` 2026-11-30, `docs/research/difficulty-2026-11/`.
 
 ## Karar
 
-1. **Dondurma yalnız bu iş için açıldı.** Katalogdaki 471 türün kayıtlı kaynaklarında yalnız bakım zorluğu ve karıştırılan tür arandı. Yeni tür, yeni kaynak ailesi ve başka alan yok. Bundan sonra dondurma aynen sürer.
+1. **Dondurma yalnız bu iş için açıldı.** Katalogdaki 471 türün kayıtlı kaynaklarında yalnız bakım zorluğu ve karıştırılan tür arandı; sonradan eklenen 13 balık (Canberk'in dalından paket 2, PR #106; katalog 484) bu taramanın dışındadır. Yeni tür, yeni kaynak ailesi ve başka alan yok. Bundan sonra dondurma aynen sürer.
 2. **Zorluk kuralı.** Yalnız kaynağın düzyazısındaki koşulsuz açık ifade; yapısal etiketler (Seriously Fish kutusu, Fishipedia alanı) ve FishBase sayılmaz. Koşullu, göreli, "most X" ve "specialised care" cümleleri tek başına değer vermez; çelişkide koruyucu değer. Ayrıntı `docs/DATA_SOURCES.md`. Kaynak yazmıyorsa alan boş kalır ve ekran "bilgi yok" der.
 3. **Karıştırılabilir türler.** Yalnız kaynağın açıkça yazdığı karışıklık, yanlış adla satış ya da gözle ayırt etme ölçütü. Her kaydın kendi `sourceUrl` adresi vardır; kart kayıtları kaynağa göre kümeleyip her kümenin altına kaynağını yazar. Bilimsel adı yazılmayan tür kaydedilmez (yaygın adı çevirmek uydurma olur).
 4. **Kanıt.** Her zorluk ve her karıştırılan tür kaydının özgün alıntısı, adresi ve okuma günü `src/data/species-care-evidence.ts` içindedir; tarayıcıya gitmez. E3'ten kalan ve alıntısı bulunamayan 16 değer Devin denetimiyle (2026-11-30) kaldırıldı; zorluğu dolu her türün alıntısı vardır.
