@@ -60,7 +60,8 @@ Son güncelleme: 2026-11-30
 - **Kullanıcıya etkisi:** bu türler artık katalogda seçilebilir ve sağlık hesabına girer. Veri kapsamı: canlı 471 → 484.
 - **Test:** son `pnpm verify` sonucu aşağıda "Doğrulama".
 - **Karşı kontrol (Claude, sıfır bağlamlı, 2026-11-29):** 13 türün 130 alanı (10 alan × 13) ve 7 davranış kaydı kaynak sayfalarında yeniden okundu. Düzeltmeler: kara bantlı silver dollar uzunluğu 120 → 200 cm (Fishipedia'nın açık 200 cm cephesi; lider kararı 3 bunu görmemişti); iki silver dollarda `predatory` yerine `eatsSmallFish` (main'deki Metynnis argenteus ve Red Hook ile aynı SF cümlesi, karar 0040); Stiphodon'un "Rainbow Stiphodon" eş adı çıkarıldı ve İngilizce adı "Ornate Stiphodon Goby" oldu (SF: bu adla birden çok tür satılır); benekli gar İspanyolca "Catán pinto". Gar ve arowana `predatory` işaretleri doğru. Fikstürde yalnız kara bantlı silver dolların iki vakası değişti. Ayrıntı `docs/CATALOG_LOG.md` aynı bölüm.
-- **Açık:** 13 türün sertlik (dGH) değerleri `src/data/species-care.ts`'e yazılmadı (aynı anda başka oturum o dosyada; değerler çalışma dosyasında); bırakılan üç türün hacmi için ikinci kademe araştırması (karar 0045) ürün sahibi isterse; karşı firma kontrolü ve commit.
+- **Sertlik (2026-11-30):** 13 türün 10'unda dGH değeri `src/data/species-care.ts`'e işlendi; `lowes-tetra`, `reed-tetra-elachys`, `shortnose-gar` için kurala uygun değer yok (`docs/research/difficulty-2026-11-ek/hardness.json`).
+- **Açık:** bırakılan üç türün hacmi için ikinci kademe araştırması (karar 0045) ürün sahibi isterse; karşı firma kontrolü ve commit.
 
 ## Birleştirme kaydı: PR #105
 

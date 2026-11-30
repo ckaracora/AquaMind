@@ -291,6 +291,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", sexing: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", breeding: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum", lifespan: "https://www.fishipedia.es/pez/osteoglossum-bicirrhosum", swimLevel: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum", hardness: "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum" },
     verifiedAt: "2026-11-14",
   },
+  "asian-arowana": {
+    hardnessDgh: [2, 15],
+    sources: { hardness: "https://www.seriouslyfish.com/species/scleropages-formosus" },
+    verifiedAt: "2026-11-30",
+  },
   "assamese-snakehead": {
     sexing: "Dişi daha iri ve daha dolgun gövdelidir.",
     breeding: "Ağızda kuluçka yapar; yumurtaları erkek taşır.",
@@ -407,10 +412,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     verifiedAt: "2026-11-14",
   },
   "black-bar-silver-dollar": {
+    hardnessDgh: [null, 10],
     confusedWith: [
       { scientificName: "Myloplus rubripinnis", speciesId: "redhook-myleus", sourceUrl: "https://www.seriouslyfish.com/species/myloplus-schomburgkii" },
     ],
-    sources: {},
+    sources: { hardness: "https://www.seriouslyfish.com/species/myloplus-schomburgkii" },
     verifiedAt: "2026-11-30",
   },
   "black-devil-snail": {
@@ -1349,10 +1355,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     verifiedAt: "2026-11-14",
   },
   "eirmotus-insignis": {
+    hardnessDgh: [1, 8],
     confusedWith: [
       { scientificName: "Eirmotus octozona", speciesId: "eight-banded-false-barb", sourceUrl: "https://www.seriouslyfish.com/species/eirmotus-insignis" },
     ],
-    sources: {},
+    sources: { hardness: "https://www.seriouslyfish.com/species/eirmotus-insignis" },
     verifiedAt: "2026-11-30",
   },
   "electric-blue-crayfish": {
@@ -2022,10 +2029,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     verifiedAt: "2026-11-14",
   },
   "kitty-tetra-heliacus": {
+    hardnessDgh: [null, 12],
     confusedWith: [
       { scientificName: "Hyphessobrycon elachys", speciesId: "reed-tetra-elachys", sourceUrl: "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-" },
     ],
-    sources: {},
+    sources: { hardness: "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-" },
     verifiedAt: "2026-11-30",
   },
   "koi-carp": {
@@ -2542,6 +2550,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { lifespan: "https://www.fishipedia.fr/fr/poissons/channa-ornatipinnis" },
     verifiedAt: "2026-11-14",
   },
+  "ornate-stiphodon": {
+    hardnessDgh: [2, 12],
+    sources: { hardness: "https://www.seriouslyfish.com/species/stiphodon-ornatus" },
+    verifiedAt: "2026-11-30",
+  },
   "ornate-tetra": {
     diet: "Muhtemelen hepçildir; küçük omurgasızlarla beslenir.",
     sexing: "Erişkin erkekler genellikle daha az derin gövdeli ve biraz daha küçüktür.",
@@ -2796,12 +2809,13 @@ export const speciesCare: Record<string, SpeciesCare> = {
     verifiedAt: "2026-11-14",
   },
   "plain-silver-dollar": {
+    hardnessDgh: [null, 10],
     confusedWith: [
       { scientificName: "Metynnis argenteus", speciesId: "silver-dollar-argenteus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
       { scientificName: "Myleus", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
       { scientificName: "Mylossoma", sourceUrl: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
     ],
-    sources: {},
+    sources: { hardness: "https://www.seriouslyfish.com/species/metynnis-hypsauchen" },
     verifiedAt: "2026-11-30",
   },
   "platy": {
@@ -3570,6 +3584,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     sources: { diet: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/spotted-congo-puffer", sexing: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/spotted-congo-puffer", breeding: "https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/spotted-congo-puffer" },
     verifiedAt: "2026-11-14",
   },
+  "spotted-gar": {
+    hardnessDgh: [5, 20],
+    sources: { hardness: "https://www.seriouslyfish.com/species/lepisosteus-oculatus" },
+    verifiedAt: "2026-11-30",
+  },
   "spotted-rasbora": {
     sexing: "Olgun dişilerin karnı daha yuvarlaktır.",
     breeding: "Her gün az sayıda yumurta bırakılır.",
@@ -3897,11 +3916,12 @@ export const speciesCare: Record<string, SpeciesCare> = {
     verifiedAt: "2026-11-14",
   },
   "true-rummy-nose": {
+    hardnessDgh: [2, 15],
     confusedWith: [
       { scientificName: "Petitella bleheri", speciesId: "rummy-nose", sourceUrl: "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus" },
       { scientificName: "Petitella georgiae", sourceUrl: "https://www.fishi-pedia.com/fishes/hemigrammus-rhodostomus" },
     ],
-    sources: {},
+    sources: { hardness: "https://www.seriouslyfish.com/species/petitella-rhodostoma" },
     verifiedAt: "2026-11-30",
   },
   "turbo-snail": {
@@ -3969,10 +3989,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     verifiedAt: "2026-11-14",
   },
   "violet-goby": {
+    hardnessDgh: [10, 25],
     confusedWith: [
       { scientificName: "Gobioides peruanus", sourceUrl: "https://www.seriouslyfish.com/species/gobioides-broussonnetii" },
     ],
-    sources: {},
+    sources: { hardness: "https://www.seriouslyfish.com/species/gobioides-broussonnetii" },
     verifiedAt: "2026-11-30",
   },
   "white-cheek-goby": {
@@ -4061,6 +4082,11 @@ export const speciesCare: Record<string, SpeciesCare> = {
     hardnessDgh: [10, 25],
     sources: { diet: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", sexing: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", breeding: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", difficulty: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/", hardness: "https://www.seriouslyfish.com/species/labidochromis-caeruleus/" },
     verifiedAt: "2026-11-14",
+  },
+  "yellow-phantom-tetra": {
+    hardnessDgh: [1, 10],
+    sources: { hardness: "https://www.seriouslyfish.com/species/hyphessobrycon-roseus" },
+    verifiedAt: "2026-11-30",
   },
   "yellow-spotted-rabbit-snail": {
     diet: "Seçici yiyiciler değildir; ek yemi de kabul eder.",

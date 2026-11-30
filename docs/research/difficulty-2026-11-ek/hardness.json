@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-11-30",
+  "unit": "dGH",
+  "note": "Katalog kaynaklarında açıkça yazan genel sertlik; KH, doğal yaşam alanı değeri, üreme suyu ve FishBase dH range alınmadı. Fishipedia gh değerleri bu sayfalarda Natural environment characteristics altında olduğu için kullanılmadı. Seriously Fish '°H' yazan dört sayfada aynı sayfanın özet kutusu aynı değeri dGH birimiyle verir (unitQuote); mevcut kayıtlarda da böyle yorumlanır. 'Up to 10°H' alt sınır vermez (null); aynı kalıptaki redhook-myleus, silver-dollar-argenteus, spotted-silver-dollar kayıtlarıyla aynı. Fishkeeper 'dH' mevcut kayıtlarda dGH sayılır. src/data/species-care.ts'e işlendi (2026-11-30).",
+  "species": [
+    {
+      "id": "asian-arowana",
+      "min": 2,
+      "max": 15,
+      "sourceUrl": "https://www.seriouslyfish.com/species/scleropages-formosus",
+      "quote": "Hardness 2–15dGH"
+    },
+    {
+      "id": "black-bar-silver-dollar",
+      "min": null,
+      "max": 10,
+      "sourceUrl": "https://www.seriouslyfish.com/species/myloplus-schomburgkii",
+      "quote": "Hardness: Up to 10°H",
+      "unitQuote": "Hardness 0–10dGH"
+    },
+    {
+      "id": "eirmotus-insignis",
+      "min": 1,
+      "max": 8,
+      "sourceUrl": "https://www.seriouslyfish.com/species/eirmotus-insignis",
+      "quote": "Hardness 1–8dGH"
+    },
+    {
+      "id": "kitty-tetra-heliacus",
+      "min": null,
+      "max": 12,
+      "sourceUrl": "https://www.fishkeeper.co.uk/fish/freshwater/characins/kitty-tetra-",
+      "quote": "dH: up to 12 degrees"
+    },
+    {
+      "id": "ornate-stiphodon",
+      "min": 2,
+      "max": 12,
+      "sourceUrl": "https://www.seriouslyfish.com/species/stiphodon-ornatus",
+      "quote": "Hardness: 2 – 12 dGH"
+    },
+    {
+      "id": "plain-silver-dollar",
+      "min": null,
+      "max": 10,
+      "sourceUrl": "https://www.seriouslyfish.com/species/metynnis-hypsauchen",
+      "quote": "Hardness: Up to 10°H",
+      "unitQuote": "Hardness 0–10dGH"
+    },
+    {
+      "id": "spotted-gar",
+      "min": 5,
+      "max": 20,
+      "sourceUrl": "https://www.seriouslyfish.com/species/lepisosteus-oculatus",
+      "quote": "Hardness 5–20dGH"
+    },
+    {
+      "id": "true-rummy-nose",
+      "min": 2,
+      "max": 15,
+      "sourceUrl": "https://www.seriouslyfish.com/species/petitella-rhodostoma",
+      "quote": "Hardness: 2-15°H",
+      "unitQuote": "Hardness 2–15dGH"
+    },
+    {
+      "id": "violet-goby",
+      "min": 10,
+      "max": 25,
+      "sourceUrl": "https://www.seriouslyfish.com/species/gobioides-broussonnetii",
+      "quote": "Hardness: 10-25°H",
+      "unitQuote": "Hardness 10–25dGH"
+    },
+    {
+      "id": "yellow-phantom-tetra",
+      "min": 1,
+      "max": 10,
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-roseus",
+      "quote": "Hardness 1–10dGH"
+    }
+  ],
+  "noValidValue": [
+    {
+      "id": "lowes-tetra",
+      "reason": "Bulunan tek gh değeri Fishipedia doğal yaşam alanı bölümünde."
+    },
+    {
+      "id": "reed-tetra-elachys",
+      "reason": "Bulunan tek gh değeri Fishipedia doğal yaşam alanı bölümünde."
+    },
+    {
+      "id": "shortnose-gar",
+      "reason": "Bulunan tek gh değeri Fishipedia doğal yaşam alanı bölümünde."
+    }
+  ]
+}
