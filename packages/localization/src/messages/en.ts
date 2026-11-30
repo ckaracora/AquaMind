@@ -231,7 +231,10 @@ export const en: Messages = {
       eyebrow: "Seawater",
       title: { fishOnly: "Fish-only aquarium target", invertebrates: "Aquarium with invertebrates target" },
       reason: { fishOnly: "No marine invertebrates are recorded in the aquarium.", invertebrates: "Marine invertebrates (such as shrimp, snails or anemones) are recorded in the aquarium." },
-      source: "Source: OATA, marine aquarium setup guide and coral care sheets (2022) and marine fish care sheets; for calcium and magnesium also UF/IFAS (EDIS 4H433, 2023) and NOAA (NCCOS 165, 2013).",
+      source: {
+        fishOnly: "Source: OATA, marine aquarium setup guide (2022) and marine fish care sheets.",
+        invertebrates: "Source: OATA, marine aquarium setup guide and coral care sheets (2022); for calcium and magnesium also UF/IFAS (EDIS 4H433, 2023) and NOAA (NCCOS 165, 2013).",
+      },
       parameters: { specificGravity: "Specific gravity", ph: "pH", kh: "KH", calcium: "Calcium", magnesium: "Magnesium", nitrate: "Nitrate", phosphate: "Phosphate", temperature: "Temperature" },
       units: { kh: "dKH", calcium: "mg/L", magnesium: "mg/L", nitrate: "mg/L", phosphate: "mg/L" },
       status: {
@@ -241,14 +244,17 @@ export const en: Messages = {
         speciesDependent: "Species-dependent",
         info: "For information",
         acceptable: "Acceptable",
-        outOfTarget: (target: string) => `Target ${target}`,
       },
       atMost: (value: string) => `at most ${value}`,
       targetLabel: (value: string) => `Target ${value}`,
       acceptableFrom: (value: string) => `acceptable down to ${value}`,
       oataLabel: (value: string) => `OATA range ${value}`,
+      coralLabel: (value: string) => `For aquariums with corals: ${value}`,
       noReading: "—",
-      note: "This target is not species-specific; it is a general target for marine aquariums. Temperature is assessed against each animal's own range. For aquariums with invertebrates, OATA describes nitrate and phosphate as species-dependent, so they are shown for information only. In fish-only aquariums, KH does not affect the score and is shown for information. Calcium and magnesium are assessed in aquariums with invertebrates; if you have not measured them, they do not affect the score.",
+      note: {
+        fishOnly: "This target is not species-specific; it is a general target for marine aquariums. Temperature is assessed against each animal's own range. KH does not affect the score and is shown for information.",
+        invertebrates: "This target is not species-specific; it is a general target for marine aquariums. Temperature is assessed against each animal's own range. OATA describes nitrate and phosphate as species-dependent, so they are shown for information only. The calcium and magnesium ranges are for aquariums with corals; they are shown for information and do not affect the score.",
+      },
     },
     overall: { good: "Good", warning: "Caution", danger: "High risk" },
     loadFailed: "The analysis could not be loaded.",
@@ -348,7 +354,7 @@ export const en: Messages = {
       magnesium: "Magnesium (Mg)",
     },
     marineTargets: (calcium: string, magnesium: string) =>
-      `Target in a marine aquarium with invertebrates: calcium ${calcium}, magnesium ${magnesium}. Source: OATA, UF/IFAS, NOAA. Details in the "Seawater" section of the health analysis.`,
+      `For information, for aquariums with corals: calcium ${calcium}, magnesium ${magnesium}. They do not affect the score. Source: OATA, UF/IFAS, NOAA. Details in the "Seawater" section of the health analysis.`,
   },
   maintenance: {
     eyebrow: "Routines",

@@ -108,7 +108,7 @@ describe("parameterStatuses ve latestReading", () => {
 
   it("ölçüm yokken hiçbir kart olumlu etiket taşımaz", () => {
     const statuses = parameterStatuses([animal("neon-tetra")], speciesForLivestock, undefined, "freshwater");
-    expect(Object.values(statuses).map((status) => status.key)).toEqual(["noReading", "noReading", "noReading", "noReading", "noReading", "noReading", "noReading"]);
+    expect(Object.values(statuses).map((status) => status.key)).toEqual(["noReading", "noReading", "noReading", "noReading", "noReading"]);
   });
 
   it("tür aralıkları henüz yokken sıcaklık ve pH bekleme ya da hata etiketi alır; katalog gerektirmeyen etiketler yine hesaplanır", () => {

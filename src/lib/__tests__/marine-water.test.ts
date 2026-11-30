@@ -1,12 +1,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createDisplayFormat, messagesFor } from "@aquamind/localization";
+import { createDisplayFormat, loadLocaleBundle, messagesFor } from "@aquamind/localization";
 import { assessMarineWater } from "@aquamind/compatibility-engine";
 import type { Livestock, WaterParameters } from "@aquamind/domain";
 
 // Sağlık analizindeki "Deniz suyu" bölümü (motor 1.13.0, karar 0030): bölüm motorun değerlendirmesini olduğu gibi gösterir.
-// Motor 1.22.0 (karar 0048): pH 8–8,3; yalnız balıkta özgül ağırlık hedefi 1,020–1,025 ve 1,017'ye kadar kabul edilebilir, KH bilgi; omurgasızlıda kalsiyum, magnezyum.
+// Motor 1.22.0 (karar 0048): pH 8–8,3; yalnız balıkta özgül ağırlık hedefi 1,020–1,025 ve 1,017'ye kadar kabul edilebilir, KH bilgi; omurgasızlıda kalsiyum, magnezyum bilgi.
 const language = vi.hoisted(() => ({ locale: "tr" as "tr" | "en" | "es" }));
 beforeEach(() => { language.locale = "tr"; });
 vi.mock("@/providers/i18n-provider", async () => {
@@ -27,7 +27,8 @@ const fish: Pick<Livestock, "category">[] = [{ category: "fish" }];
 const withShrimp: Pick<Livestock, "category">[] = [{ category: "fish" }, { category: "shrimp" }];
 
 describe("Deniz suyu bölümü", () => {
-  it.each(["tr", "en", "es"] as const)("%s: SG hassasiyeti ve yeni hedeflerin metinleri", (locale) => {
+  it.each(["tr", "en", "es"] as const)("%s: SG hassasiyeti ve yeni hedeflerin metinleri", async (locale) => {
+    await loadLocaleBundle(locale);
     language.locale = locale;
     const c = messagesFor(locale).health.marine;
     const fmt = createDisplayFormat(locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" });
@@ -38,8 +39,23 @@ describe("Deniz suyu bölümü", () => {
     const accepted = section(assessMarineWater("saltwater", fish, reading({ specificGravity: 1.018 })));
     expect(accepted).toContain(c.status.acceptable);
     const reefText = section(assessMarineWater("saltwater", withShrimp, reading({ calcium: 379, magnesium: 1350 })));
-    expect(reefText).toContain(`${c.parameters.calcium} 379 mg/L ${c.status.outOfTarget("380–450 mg/L")}`);
-    expect(reefText).toContain(`${c.parameters.magnesium} ${fmt.measurement(1350)} mg/L ${c.status.ok}`);
+    // Kalsiyum ve magnezyum yalnız bilgi ve mercanlı akvaryumlar için; kaynak ve not yalnız omurgasızlıda anlatır.
+    expect(reefText).toContain(`${c.parameters.calcium} 379 mg/L ${c.status.info} ${c.coralLabel("380–450 mg/L")}`);
+    expect(reefText).toContain(`${c.parameters.magnesium} ${fmt.measurement(1350)} mg/L ${c.status.info} ${c.coralLabel(`${fmt.measurement(1250)}–${fmt.measurement(1350)} mg/L`)}`);
+    expect(reefText).toContain(c.source.invertebrates);
+    expect(reefText).toContain(c.note.invertebrates);
+    expect(fishText).toContain(c.source.fishOnly);
+    expect(fishText).toContain(c.note.fishOnly);
+    expect(fishText).not.toMatch(/UF\/IFAS|NOAA|NCCOS/);
+    expect(fishText).not.toContain(c.parameters.calcium);
+    expect(fishText).not.toContain(c.parameters.magnesium);
+    // Hedef dışı satır durumu söz olarak söyler, hedefi yanında yazar.
+    const off = section(assessMarineWater("saltwater", fish, reading({ ph: 8.4, nitrate: 30 })));
+    const outOfTarget = messagesFor(locale).waterStatus.outOfTarget;
+    expect(off).toContain(`pH ${fmt.measurement(8.4)} ${outOfTarget} ${c.targetLabel(`${fmt.measurement(8)}–${fmt.measurement(8.3)}`)}`);
+    expect(off).toContain(`${c.parameters.nitrate} 30 mg/L ${outOfTarget} ${c.targetLabel(c.atMost("20 mg/L"))}`);
+    // Kabul edilebilir uç alt sınırdır; İspanyolcada "hasta" yönü belirsizdi.
+    expect(c.acceptableFrom("1.017")).toBe({ tr: "1.017'ye kadar kabul edilebilir", en: "acceptable down to 1.017", es: "aceptable: 1.017 como mínimo" }[locale]);
   });
 
   it("deniz akvaryumu değilse görünmez", () => {
@@ -50,14 +66,14 @@ describe("Deniz suyu bölümü", () => {
     const text = section(assessMarineWater("saltwater", fish, reading({ specificGravity: 1.026, ph: 8.1, nitrate: 30, temperature: 25 })));
     expect(text).toContain("Deniz suyu Yalnız balıklı akvaryum hedefi Akvaryumda deniz omurgasızı kayıtlı değil. Kaynak: OATA");
     // 1.16.0 (karar 0041): yalnız balıklı hedefin üst sınırı 1,025; hedef dışı için 1,026.
-    expect(text).toContain("Özgül ağırlık 1,026 Hedef 1,020–1,025");
+    expect(text).toContain("Özgül ağırlık 1,026 Hedefin dışında Hedef 1,020–1,025 · 1,017'ye kadar kabul edilebilir");
     expect(text).toContain("pH 8,1 Hedefte Hedef 8–8,3");
     expect(text).toContain("KH — Bilgi OATA'nın aralığı 8–12 dKH");
-    expect(text).toContain("Nitrat 30 mg/L Hedef en çok 20 mg/L");
+    expect(text).toContain("Nitrat 30 mg/L Hedefin dışında Hedef en çok 20 mg/L");
     expect(text).toContain("Sıcaklık 25 °C Canlılara göre OATA'nın aralığı 24–27 °C");
     expect(text).not.toContain("Fosfat");
-    expect(text).not.toContain("Kalsiyum —");
-    // Hedef dışı satır hedefi bir kez yazar (etikette), yanında ikinci kez yazmaz.
+    expect(text).not.toContain("Kalsiyum");
+    // Hedef dışı satır hedefi bir kez yazar (etiketin yanında).
     expect(count(text, "Hedef 1,020–1,025")).toBe(1);
     expect(count(text, "Hedef en çok 20 mg/L")).toBe(1);
   });
@@ -77,8 +93,8 @@ describe("Deniz suyu bölümü", () => {
     // Ölçüm yokken de hedef yazar (Codex 1. tur görüşü).
     expect(text).toContain("pH — Ölçüm yok Hedef 8–8,3");
     expect(text).toContain("KH — Ölçüm yok Hedef 8–12 dKH");
-    expect(text).toContain("Kalsiyum — Ölçüm yok Hedef 380–450 mg/L");
-    expect(text).toContain("Magnezyum — Ölçüm yok Hedef 1.250–1.350 mg/L");
+    expect(text).toContain("Kalsiyum — Bilgi Mercanlı akvaryumlar için 380–450 mg/L");
+    expect(text).toContain("Magnezyum — Bilgi Mercanlı akvaryumlar için 1.250–1.350 mg/L");
     expect(text).not.toContain("kabul edilebilir");
     expect(text).toContain("Nitrat 30 mg/L Türe bağlı OATA'nın aralığı 5–10 mg/L");
     expect(text).toContain("Fosfat — Türe bağlı OATA'nın aralığı 0,04–0,1 mg/L");
@@ -87,16 +103,16 @@ describe("Deniz suyu bölümü", () => {
 
   it("iki hedefin de dışındaki özgül ağırlığı tehlike rengiyle gösterir", () => {
     const html = renderToStaticMarkup(createElement(MarineWaterSection, { marine: assessMarineWater("saltwater", fish, reading({ specificGravity: 1.03 })) }));
-    expect(textOf(html)).toContain("Özgül ağırlık 1,030 Hedef 1,020–1,025");
-    expect(html).toMatch(/bg-red-400\/10 text-red-300[^>]*>Hedef 1,020–1,025/);
+    expect(textOf(html)).toContain("Özgül ağırlık 1,030 Hedefin dışında Hedef 1,020–1,025");
+    expect(html).toMatch(/bg-red-400\/10 text-red-300[^>]*>Hedefin dışında</);
   });
 
-  it("1.22.0: yalnız balıkta 1,018 kabul edilebilir; omurgasızlıda kalsiyum ve magnezyum hedef dışı sarı", () => {
+  it("1.22.0: yalnız balıkta 1,018 kabul edilebilir; omurgasızlıda kalsiyum ve magnezyum yalnız bilgi (uyarı rengi yok)", () => {
     const fishText = section(assessMarineWater("saltwater", fish, reading({ specificGravity: 1.018 })));
     expect(fishText).toContain("Özgül ağırlık 1,018 Kabul edilebilir Hedef 1,020–1,025 · 1,017'ye kadar kabul edilebilir");
     const html = renderToStaticMarkup(createElement(MarineWaterSection, { marine: assessMarineWater("saltwater", withShrimp, reading({ calcium: 360, magnesium: 1300 })) }));
-    expect(textOf(html)).toContain("Kalsiyum 360 mg/L Hedef 380–450 mg/L");
-    expect(textOf(html)).toContain("Magnezyum 1.300 mg/L Hedefte Hedef 1.250–1.350 mg/L");
-    expect(html).toMatch(/bg-amber-300\/10 text-amber-300[^>]*>Hedef 380–450 mg\/L/);
+    expect(textOf(html)).toContain("Kalsiyum 360 mg/L Bilgi Mercanlı akvaryumlar için 380–450 mg/L");
+    expect(textOf(html)).toContain("Magnezyum 1.300 mg/L Bilgi Mercanlı akvaryumlar için 1.250–1.350 mg/L");
+    expect(html).not.toContain("amber");
   });
 });

@@ -251,7 +251,10 @@ export const tr = {
       eyebrow: "Deniz suyu",
       title: { fishOnly: "Yalnız balıklı akvaryum hedefi", invertebrates: "Omurgasızlı akvaryum hedefi" },
       reason: { fishOnly: "Akvaryumda deniz omurgasızı kayıtlı değil.", invertebrates: "Akvaryumda deniz omurgasızı (karides, salyangoz, anemon gibi) kayıtlı." },
-      source: "Kaynak: OATA, deniz akvaryumu kurulum rehberi ve mercan bakım kartları (2022) ile deniz balığı bakım kartları; kalsiyum ve magnezyumda ayrıca UF/IFAS (EDIS 4H433, 2023) ve NOAA (NCCOS 165, 2013).",
+      source: {
+        fishOnly: "Kaynak: OATA, deniz akvaryumu kurulum rehberi (2022) ve deniz balığı bakım kartları.",
+        invertebrates: "Kaynak: OATA, deniz akvaryumu kurulum rehberi ve mercan bakım kartları (2022); kalsiyum ve magnezyumda ayrıca UF/IFAS (EDIS 4H433, 2023) ve NOAA (NCCOS 165, 2013).",
+      },
       parameters: { specificGravity: "Özgül ağırlık", ph: "pH", kh: "KH", calcium: "Kalsiyum", magnesium: "Magnezyum", nitrate: "Nitrat", phosphate: "Fosfat", temperature: "Sıcaklık" },
       /** Değerin birimi; özgül ağırlık ve pH birimsiz. Sıcaklık kullanıcının birimiyle ayrıca yazılır. */
       units: { kh: "dKH", calcium: "mg/L", magnesium: "mg/L", nitrate: "mg/L", phosphate: "mg/L" },
@@ -260,11 +263,10 @@ export const tr = {
         missing: "Ölçüm yok",
         temperatureInfo: "Canlılara göre",
         speciesDependent: "Türe bağlı",
-        /** Yalnız gösterilen, puanı etkilemeyen hedef (yalnız balıklı akvaryumda KH; motor 1.22.0). */
+        /** Yalnız gösterilen, puanı etkilemeyen aralık (yalnız balıklıda KH; omurgasızlıda kalsiyum ve magnezyum; motor 1.22.0). */
         info: "Bilgi",
         /** Yalnız balıklı özgül ağırlık hedefin altında ama kabul edilebilir aralıkta (1,017–1,020; motor 1.22.0). */
         acceptable: "Kabul edilebilir",
-        outOfTarget: (target: string) => `Hedef ${target}`,
       },
       atMost: (value: string) => `en çok ${value}`,
       targetLabel: (value: string) => `Hedef ${value}`,
@@ -272,8 +274,13 @@ export const tr = {
       acceptableFrom: (value: string) => `${value}'ye kadar kabul edilebilir`,
       /** Yalnız bilgi olarak gösterilen OATA aralığı (sıcaklık; omurgasızlı akvaryumda nitrat ve fosfat). */
       oataLabel: (value: string) => `OATA'nın aralığı ${value}`,
+      /** Omurgasızlı akvaryumda kalsiyum ve magnezyumun bilgi aralığı; kaynaklar mercan içindir (motor 1.22.0, karar 0048). */
+      coralLabel: (value: string) => `Mercanlı akvaryumlar için ${value}`,
       noReading: "—",
-      note: "Bu hedef türe özgü değildir; deniz akvaryumu için genel hedeftir. Sıcaklık her canlının kendi aralığıyla değerlendirilir. Omurgasızlı akvaryumda nitrat ve fosfatı OATA türe bağlı yazıyor; bu yüzden yalnız bilgi olarak gösterilir. Yalnız balıklı akvaryumda KH puanı etkilemez, bilgi olarak gösterilir. Kalsiyum ve magnezyum omurgasızlı akvaryumda değerlendirilir; ölçmediysen puanı etkilemez.",
+      note: {
+        fishOnly: "Bu hedef türe özgü değildir; deniz akvaryumu için genel hedeftir. Sıcaklık her canlının kendi aralığıyla değerlendirilir. KH puanı etkilemez, bilgi olarak gösterilir.",
+        invertebrates: "Bu hedef türe özgü değildir; deniz akvaryumu için genel hedeftir. Sıcaklık her canlının kendi aralığıyla değerlendirilir. Nitrat ve fosfatı OATA türe bağlı yazıyor; bu yüzden yalnız bilgi olarak gösterilir. Kalsiyum ve magnezyum aralıkları mercanlı akvaryumlar içindir; bilgi olarak gösterilir, puanı etkilemez.",
+      },
     },
     overall: { good: "İyi", warning: "Dikkat", danger: "Yüksek risk" },
     loadFailed: "Analiz yüklenemedi.",
@@ -384,9 +391,9 @@ export const tr = {
       calcium: "Kalsiyum (Ca)",
       magnesium: "Magnezyum (Mg)",
     },
-    /** Tuzlu su akvaryumunda su sayfasında kalsiyum ve magnezyum hedefinin satırı (motor 1.22.0, karar 0048). */
+    /** Omurgasızlı deniz akvaryumunda su sayfasındaki kalsiyum ve magnezyum bilgi satırı (motor 1.22.0, karar 0048). */
     marineTargets: (calcium: string, magnesium: string) =>
-      `Omurgasızlı deniz akvaryumunda hedef: kalsiyum ${calcium}, magnezyum ${magnesium}. Kaynak: OATA, UF/IFAS, NOAA. Ayrıntı sağlık analizinin "Deniz suyu" bölümünde.`,
+      `Bilgi, mercanlı akvaryumlar için: kalsiyum ${calcium}, magnezyum ${magnesium}. Puanı etkilemez. Kaynak: OATA, UF/IFAS, NOAA. Ayrıntı sağlık analizinin "Deniz suyu" bölümünde.`,
   },
   maintenance: {
     eyebrow: "Rutinler",

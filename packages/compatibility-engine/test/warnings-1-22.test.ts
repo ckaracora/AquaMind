@@ -6,7 +6,7 @@ import {
 } from "../src";
 
 // Motor 1.22.0, kural seti 1.19.0 (docs/DECISIONS/0048-deniz-suyu-hedefleri-2.md; ürün sahibinin onayı 2026-11-29): pH 8,0–8,3; omurgasızlıda
-// kalsiyum 380–450 ve magnezyum 1250–1350 mg/L; yalnız balıkta KH 8–12 dKH bilgi; yalnız balıklı özgül ağırlık hedefi 1,020–1,025, 1,017–1,020
+// kalsiyum 380–450 ve magnezyum 1250–1350 mg/L yalnız bilgi; yalnız balıkta KH 8–12 dKH bilgi; yalnız balıklı özgül ağırlık hedefi 1,020–1,025, 1,017–1,020
 // kabul edilebilir. Stub kayıtlarla, sınır değerleri dahil.
 
 const species: Record<string, SpeciesProfileInput> = {
@@ -35,7 +35,7 @@ describe("deniz suyu hedefleri 2 (1.22.0, karar 0048)", () => {
     expect(atLeast(ENGINE_VERSION, "1.22.0")).toBe(true);
     expect(atLeast(RULESET_VERSION, "1.19.0")).toBe(true);
     expect(MARINE_TARGETS.fishOnly).toMatchObject({ specificGravity: [1.02, 1.025], specificGravityAcceptableMin: 1.017, ph: [8.0, 8.3], khInfo: [8, 12] });
-    expect(MARINE_TARGETS.invertebrates).toMatchObject({ specificGravity: [1.024, 1.026], ph: [8.0, 8.3], kh: [8, 12], calcium: [380, 450], magnesium: [1250, 1350] });
+    expect(MARINE_TARGETS.invertebrates).toMatchObject({ specificGravity: [1.024, 1.026], ph: [8.0, 8.3], kh: [8, 12], calciumInfo: [380, 450], magnesiumInfo: [1250, 1350] });
     // Değişmeyenler: güvenli aralık ve kesin tehlike sınırları.
     expect(MARINE_SPECIFIC_GRAVITY_SAFE).toEqual([1.017, 1.026]);
     expect(MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS).toEqual({ fishOnly: [1.016, 1.027], invertebrates: [1.017, 1.027] });
@@ -74,27 +74,23 @@ describe("deniz suyu hedefleri 2 (1.22.0, karar 0048)", () => {
     expect(analysis.warnings.find((item) => item.code === "marinePh")!.message).toBe("OATA'nın yalnız balıklı akvaryum hedefi pH 8–8,3; son ölçüm 8,31.");
   });
 
-  it("omurgasızlı: kalsiyum 379 sarı, 380 ve 450 hedefte, 451 sarı; magnezyum 1249 sarı, 1250 ve 1350 hedefte, 1351 sarı", () => {
-    expect([379, 380, 450, 451].map((calcium) => row(reef, { calcium }, "calcium").status)).toEqual(["warning", "ok", "ok", "warning"]);
-    expect([1249, 1250, 1350, 1351].map((magnesium) => row(reef, { magnesium }, "magnesium").status)).toEqual(["warning", "ok", "ok", "warning"]);
-    expect(row(reef, {}, "calcium")).toMatchObject({ status: "missing", min: 380, max: 450 });
-    expect(row(reef, { magnesium: -1 }, "magnesium")).toMatchObject({ status: "missing", min: 1250, max: 1350 });
+  it("omurgasızlı: kalsiyum 380–450 ve magnezyum 1250–1350 her değerde yalnız bilgi; ölçülmese ya da geçersiz olsa da", () => {
+    for (const calcium of [0, 379, 380, 450, 451, 1000]) expect(row(reef, { calcium }, "calcium")).toEqual({ parameter: "calcium", status: "info", value: calcium, min: 380, max: 450 });
+    for (const magnesium of [0, 1249, 1250, 1350, 1351, 5000]) expect(row(reef, { magnesium }, "magnesium")).toEqual({ parameter: "magnesium", status: "info", value: magnesium, min: 1250, max: 1350 });
+    expect(row(reef, {}, "calcium")).toEqual({ parameter: "calcium", status: "info", value: undefined, min: 380, max: 450 });
+    expect(row(reef, { magnesium: -1 }, "magnesium")).toEqual({ parameter: "magnesium", status: "info", value: undefined, min: 1250, max: 1350 });
   });
 
-  it("kalsiyum ve magnezyum uyarısı sarı, canlı riski sınıfında (genel en çok 74); ölçülmezse puana girmez", () => {
-    for (const code of ["marineCalcium", "marineMagnesium"]) expect(LIVESTOCK_RISK_WARNING_CODES.has(code), code).toBe(true);
+  it("kalsiyum ve magnezyum uyarı vermez, puanı ve ölçütleri değiştirmez (ürün sahibinin kararı, 2026-11-30); kodları yoktur", () => {
+    for (const code of ["marineCalcium", "marineMagnesium"]) expect(LIVESTOCK_RISK_WARNING_CODES.has(code), code).toBe(false);
     const good = { ...base, ph: 8.1, specificGravity: 1.025, kh: 9, nitrate: 8 };
-    const off = analyze(tank, reef, [], reading({ ...good, calcium: 360, magnesium: 1400 }));
-    expect(off.warnings.filter((item) => item.code === "marineCalcium" || item.code === "marineMagnesium")).toEqual([
-      { level: "warning", title: "Kalsiyum hedefin dışında", message: "Kaynakların (OATA, UF/IFAS, NOAA) omurgasızlı akvaryum hedefi kalsiyum 380–450 mg/L; son ölçüm 360 mg/L.", code: "marineCalcium",
-        params: { value: 360, min: 380, max: 450, profile: "invertebrates", direction: "low" } },
-      { level: "warning", title: "Magnezyum hedefin dışında", message: "Kaynakların (OATA, UF/IFAS, NOAA) omurgasızlı akvaryum hedefi magnezyum 1250–1350 mg/L; son ölçüm 1400 mg/L.", code: "marineMagnesium",
-        params: { value: 1400, min: 1250, max: 1350, profile: "invertebrates", direction: "high" } },
-    ]);
-    expect(off.score).toBeLessThanOrEqual(74);
-    const water = (values: Partial<WaterParameters>) => analyze(tank, reef, [], reading({ ...good, ...values })).metrics.find((metric) => metric.key === "water")!.score;
-    expect(water({})).toBe(water({ calcium: 420, magnesium: 1300 }));
-    expect(water({ calcium: 360 })).toBeLessThan(water({}));
+    const none = analyze(tank, reef, [], reading(good));
+    for (const values of [{ calcium: 360, magnesium: 1200 }, { calcium: 420, magnesium: 1300 }, { calcium: 0, magnesium: 0 }, { calcium: 1000, magnesium: 5000 }]) {
+      const result = analyze(tank, reef, [], reading({ ...good, ...values }));
+      expect({ ...result, marineWater: undefined }).toEqual({ ...none, marineWater: undefined });
+    }
+    // Omurgasızlıda KH değerlendirilmeye devam eder.
+    expect(codes(analyze(tank, reef, [], reading({ ...good, kh: 6 })))).toContain("marineKh");
   });
 
   it("yalnız balık: KH 8–12 yalnız bilgi; hedef dışı KH uyarı vermez, puana girmez; kalsiyum ve magnezyum satırı yok", () => {

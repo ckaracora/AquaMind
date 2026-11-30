@@ -39,7 +39,7 @@ describe("deniz suyu hedefleri (1.13.0)", () => {
   it("OATA hedefleri ve güvenli aralık (iki hedefin birleşimi); yalnız balıkta üst sınır 1.16.0'dan beri bakım kartlarından 1,025 (karar 0041)", () => {
     // 1.22.0 (karar 0048): pH 8,0–8,3; yalnız balıkta gösterilen özgül ağırlık hedefi 1,020–1,025 (1,017'ye kadar kabul edilebilir), KH bilgi 8–12.
     expect(MARINE_TARGETS.fishOnly).toMatchObject({ specificGravity: [1.02, 1.025], specificGravityAcceptableMin: 1.017, ph: [8.0, 8.3], khInfo: [8, 12], nitrateMax: 20, temperatureInfo: [24, 27] });
-    expect(MARINE_TARGETS.invertebrates).toMatchObject({ specificGravity: [1.024, 1.026], ph: [8.0, 8.3], kh: [8, 12], calcium: [380, 450], magnesium: [1250, 1350], nitrateInfo: [5, 10], phosphateInfo: [0.04, 0.1], temperatureInfo: [24, 26] });
+    expect(MARINE_TARGETS.invertebrates).toMatchObject({ specificGravity: [1.024, 1.026], ph: [8.0, 8.3], kh: [8, 12], calciumInfo: [380, 450], magnesiumInfo: [1250, 1350], nitrateInfo: [5, 10], phosphateInfo: [0.04, 0.1], temperatureInfo: [24, 26] });
     expect(MARINE_SPECIFIC_GRAVITY_SAFE).toEqual([MARINE_TARGETS.fishOnly.specificGravityAcceptableMin, MARINE_TARGETS.invertebrates.specificGravity[1]]);
   });
 

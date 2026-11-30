@@ -1,9 +1,9 @@
 import { createElement, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { messagesFor } from "@aquamind/localization";
+import { loadLocaleBundle, messagesFor } from "@aquamind/localization";
 import { aquariums as seedAquariums } from "@/data/mock-data";
-import type { Aquarium, Equipment, MaintenanceTask, Plant, WaterParameters } from "@/types/aquarium";
+import type { Aquarium, Equipment, Livestock, MaintenanceTask, Plant, WaterParameters } from "@/types/aquarium";
 
 // Ekipman, bitki, su ve bakım sayfalarında seçili akvaryum (hata 2026-11-11; canlılar sayfasıyla aynı kök neden, bkz.
 // aquarium-selection.test.ts). Sağlayıcı ilk çizimde örnek veriyle başlar, kullanıcının akvaryumları depodan sonra gelir. Sayfalar seçimi
@@ -183,23 +183,38 @@ const expectNoAquariumState = (setup: PageSetup, addLabel: string) => {
 };
 
 describe("1.22.0: deniz ölçüm formu ve geçmişi", () => {
-  it.each(["tr", "en", "es"] as const)("%s: Ca/Mg yalnız tuzlu suda; SG en az üç ondalık", (locale) => {
-    for (const type of ["freshwater", "brackish", "saltwater"] as const) {
+  it.each(["tr", "en", "es"] as const)("%s: Ca/Mg yalnız omurgasızlı deniz akvaryumunda; SG en az üç ondalık", async (locale) => {
+    await loadLocaleBundle(locale);
+    const messages = messagesFor(locale);
+    const cases = [["freshwater", "fish"], ["freshwater", "shrimp"], ["brackish", "shrimp"], ["saltwater", "fish"], ["saltwater", "shrimp"], ["saltwater", "other"]] as const;
+    for (const [type, category] of cases) {
+      const label = `${type} ${category}`;
+      const expected = type === "saltwater" && category !== "fish";
       const aquarium = tank("marine-test", "Test", type);
-      const reading = { ...readingOf(aquarium.id), specificGravity: 1.020, calcium: 420, magnesium: 1300 };
-      const html = show(waterPage, { first: [aquarium], then: [aquarium], open: true, locale, data: { waterReadings: [reading] } });
+      const animals: Livestock[] = [{ id: "l-1", aquariumId: aquarium.id, commonName: "Deneme canlısı", category, quantity: 1, addedAt: "2026-01-01" }];
+      const reading = { ...readingOf(aquarium.id), specificGravity: 1.020, calcium: 423, magnesium: 987 };
+      const setup = { first: [aquarium], then: [aquarium], open: true, locale, data: { waterReadings: [reading], livestock: animals } };
+      const html = show(waterPage, setup);
       for (const key of ["calcium", "magnesium"] as const) {
-        expect(html.includes(`name="${key}"`)).toBe(type === "saltwater");
-        expect(plain(html).includes(messagesFor(locale).water.formFields[key])).toBe(type === "saltwater");
+        expect(html.includes(`name="${key}"`), label).toBe(expected);
+        expect(plain(html).includes(messages.water.formFields[key]), label).toBe(expected);
       }
+      // Özet "Bilgi" etiketi ve mercan notu yalnız omurgasızlıda; özet kutusu + iki geçmiş. Yalnız balıkta eski değer yalnız iki geçmişte; tatlı ve acı suda yok.
+      const note = messages.water.marineTargets("", "").split(":")[0];
+      expect(plain(html).includes(note), label).toBe(expected);
+      for (const value of ["423", "987"]) expect(plain(html).split(value).length - 1, `${label} ${value}`).toBe(expected ? 3 : type === "saltwater" ? 2 : 0);
+      // Eski değer yoksa yalnız balıklı geçmişte boş sütun da yoktur.
+      const empty = show(waterPage, { ...setup, data: { waterReadings: [readingOf(aquarium.id)], livestock: animals } });
+      for (const key of ["calcium", "magnesium"] as const) expect(empty.includes(`>${messages.water.fields[key]}<`), label).toBe(expected);
       // Özet, mobil geçmiş ve masaüstü geçmişi aynı hassasiyeti korur.
       const sg = locale === "tr" ? "1,020" : "1.020";
       expect(plain(html).split(sg).length - 1).toBeGreaterThanOrEqual(3);
-      send({ measuredAt: "2026-11-29T12:00", ...(type === "saltwater" ? { calcium: "420", magnesium: "1300" } : { ph: "7" }) });
+      show(waterPage, setup);
+      send({ measuredAt: "2026-11-29T12:00", ph: "7", calcium: "420", magnesium: "1300" });
       const saved = store.added[0] as WaterParameters;
       expect(saved.aquariumId).toBe(aquarium.id);
-      expect(saved.calcium).toBe(type === "saltwater" ? 420 : undefined);
-      expect(saved.magnesium).toBe(type === "saltwater" ? 1300 : undefined);
+      expect(saved.calcium).toBe(expected ? 420 : undefined);
+      expect(saved.magnesium).toBe(expected ? 1300 : undefined);
     }
   });
 });

@@ -8,7 +8,7 @@ import { useI18n } from "@/providers/i18n-provider";
 // Sağlık analizindeki "Deniz suyu" bölümü (motor 1.13.0, docs/DECISIONS/0030-deniz-suyu-hedefleri.md; taslak ürün sahibince 2026-10-30'da
 // onaylandı). Hangi hedefin, neden seçildiğini; her değerin hedefini, son ölçümünü ve durumunu yazar. Hedef OATA'nın ev akvaryumu
 // rehberindendir, türe özgü değildir. Değerlendirme motorundur; bu bileşen yalnız gösterir. Motor 1.22.0 (karar 0048): omurgasızlıda kalsiyum ve
-// magnezyum satırları; yalnız balıklıda KH bilgi satırı ("Bilgi") ve özgül ağırlığın kabul edilebilir alt ucu ("Kabul edilebilir").
+// magnezyum bilgi satırları ("Bilgi", mercanlı akvaryumlar için); yalnız balıklıda KH bilgi satırı ("Bilgi") ve özgül ağırlığın kabul edilebilir alt ucu ("Kabul edilebilir").
 
 const tagTone: Record<MarineRow["status"], string> = {
   ok: "bg-emerald-400/10 text-emerald-300",
@@ -33,12 +33,15 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
     if (row.parameter === "temperature") return `${fmt.temperatureNumber(row.min!)}–${fmt.temperature(row.max!)}`;
     return row.min === undefined ? c.atMost(`${number(row, row.max!)}${unit(row)}`) : `${number(row, row.min)}–${number(row, row.max!)}${unit(row)}`;
   };
+  // Kalsiyum ve magnezyum aralıkları mercan içindir; puansız bilgi (karar 0048).
+  const coral = (row: MarineRow) => row.parameter === "calcium" || row.parameter === "magnesium";
   const tag = (row: MarineRow) => {
     if (row.status === "ok") return row.acceptable ? c.status.acceptable : c.status.ok;
     if (row.status === "missing") return c.status.missing;
-    if (row.status === "info") return row.parameter === "temperature" ? c.status.temperatureInfo : row.parameter === "kh" ? c.status.info : c.status.speciesDependent;
-    return c.status.outOfTarget(target(row));
+    if (row.status === "info") return row.parameter === "temperature" ? c.status.temperatureInfo : row.parameter === "kh" || coral(row) ? c.status.info : c.status.speciesDependent;
+    return t.waterStatus.outOfTarget;
   };
+  const label = (row: MarineRow) => (row.status !== "info" ? c.targetLabel(target(row)) : coral(row) ? c.coralLabel(target(row)) : c.oataLabel(target(row)));
   return (
     <section className="surface mt-5 overflow-hidden" aria-labelledby="marine-water-title">
       <div className="flex gap-3 border-b border-white/[.06] p-5 sm:p-6">
@@ -46,7 +49,7 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
         <div className="min-w-0">
           <p className="eyebrow">{c.eyebrow}</p>
           <h2 id="marine-water-title" className="mt-1 text-lg font-extrabold">{c.title[marine.profile]}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-[#91a3aa] sm:text-xs">{c.reason[marine.profile]} {c.source}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#91a3aa] sm:text-xs">{c.reason[marine.profile]} {c.source[marine.profile]}</p>
         </div>
       </div>
       <dl className="divide-y divide-white/[.05]">
@@ -56,13 +59,13 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
             <dd className="text-right text-sm tabular-nums text-[#c7d5d9]">{row.value === undefined ? c.noReading : value(row, row.value)}</dd>
             <dd className="col-span-2 sm:col-span-1 sm:text-right">
               <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold ${tagTone[row.status]}`}>{tag(row)}</span>
-              {/* Hedefin dışındaki etiket hedefi zaten yazar; ölçüm yokken de hangi değerin hedeflendiği görünür. */}
-              {row.status !== "warning" && row.status !== "danger" && row.max !== undefined && <span className="ml-2 text-[11px] text-[#71858d]">{row.status === "info" ? c.oataLabel(target(row)) : c.targetLabel(target(row))}{row.acceptableMin !== undefined && ` · ${c.acceptableFrom(fmt.specificGravity(row.acceptableMin))}`}</span>}
+              {/* Etiket durumu söyler, yanındaki yazı hedefi; ölçüm yokken de hangi değerin hedeflendiği görünür. */}
+              {row.max !== undefined && <span className="ml-2 text-[11px] text-[#71858d]">{label(row)}{row.acceptableMin !== undefined && ` · ${c.acceptableFrom(fmt.specificGravity(row.acceptableMin))}`}</span>}
             </dd>
           </div>
         ))}
       </dl>
-      <p className="border-t border-white/[.06] px-5 py-3.5 text-[12px] leading-relaxed text-[#71858d] sm:px-6 sm:text-[11px]">{c.note}</p>
+      <p className="border-t border-white/[.06] px-5 py-3.5 text-[12px] leading-relaxed text-[#71858d] sm:px-6 sm:text-[11px]">{c.note[marine.profile]}</p>
     </section>
   );
 }

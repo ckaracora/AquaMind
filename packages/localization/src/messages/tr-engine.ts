@@ -238,14 +238,6 @@ export const trEngine = {
       title: fixed("pH hedefin dışında"),
       message: (p, f) => `OATA'nın ${marineTarget(p)} hedefi pH ${marineRange(p, f)}; son ölçüm ${f.measurement(num(p, "value"), 2)}.`,
     },
-    marineCalcium: {
-      title: fixed("Kalsiyum hedefin dışında"),
-      message: (p, f) => `Kaynakların (OATA, UF/IFAS, NOAA) ${marineTarget(p)} hedefi kalsiyum ${marineRange(p, f)} mg/L; son ölçüm ${f.measurement(num(p, "value"), 2)} mg/L.`,
-    },
-    marineMagnesium: {
-      title: fixed("Magnezyum hedefin dışında"),
-      message: (p, f) => `Kaynakların (OATA, UF/IFAS, NOAA) ${marineTarget(p)} hedefi magnezyum ${marineRange(p, f)} mg/L; son ölçüm ${f.measurement(num(p, "value"), 2)} mg/L.`,
-    },
     marineKh: {
       title: fixed("KH hedefin dışında"),
       message: (p, f) => `OATA'nın ${marineTarget(p)} hedefi KH ${marineRange(p, f)} dKH; son ölçüm ${f.measurement(num(p, "value"), 2)} dKH.`,

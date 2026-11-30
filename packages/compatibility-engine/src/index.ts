@@ -262,7 +262,7 @@ export const LIVESTOCK_RISK_WARNING_CODES:ReadonlySet<string>=new Set([
  // alan, kalabalık ve grup
  "spaceTooSmall","spaceSevere","spaceLimited","spaceNarrow","spaceTotal","highLoad","groupLow",
  // aralık dışı su değeri
- "speciesTemperatureOutOfRange","speciesPhOutOfRange","coldwaterWithTropical","marineSpecificGravity","marinePh","marineKh","marineCalcium","marineMagnesium","marineNitrate","ammoniaDetected","nitriteDetected","nitrateHigh",
+ "speciesTemperatureOutOfRange","speciesPhOutOfRange","coldwaterWithTropical","marineSpecificGravity","marinePh","marineKh","marineNitrate","ammoniaDetected","nitriteDetected","nitrateHigh",
 ]);
 const status=(score:number):HealthMetric["status"]=>score>=75?"good":score>=50?"warning":"danger";
 
@@ -560,9 +560,6 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
    if(row.parameter==="specificGravity")warnings.push(row.status==="danger"?{level:"danger",title:"Özgül ağırlık güvenli aralığın dışında",message:`Son ölçüm ${sgText(value)}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${sgText(MARINE_SPECIFIC_GRAVITY_SAFE[0])}–${sgText(MARINE_SPECIFIC_GRAVITY_SAFE[1])}). Tuzluluğu yavaşça hedefe getirin.`,code:"marineSpecificGravityDanger",params:marineParams}
     :{level:"warning",title:"Özgül ağırlık hedefin dışında",message:`OATA'nın ${targetName} hedefi ${sgText(row.min!)}–${sgText(row.max!)}${row.acceptableMin!==undefined?` (${sgText(row.acceptableMin)}'ye kadar kabul edilebilir)`:""}; son ölçüm ${sgText(value)}.`,code:"marineSpecificGravity",params:marineParams});
    if(row.parameter==="ph")warnings.push({level:"warning",title:"pH hedefin dışında",message:`OATA'nın ${targetName} hedefi pH ${range(row)}; son ölçüm ${fmt(value,2)}.`,code:"marinePh",params:marineParams});
-   // 1.22.0 (karar 0048): omurgasızlı akvaryumda kalsiyum ve magnezyum (OATA mercan kartları, UF/IFAS, NOAA).
-   if(row.parameter==="calcium")warnings.push({level:"warning",title:"Kalsiyum hedefin dışında",message:`Kaynakların (OATA, UF/IFAS, NOAA) ${targetName} hedefi kalsiyum ${range(row)} mg/L; son ölçüm ${fmt(value,2)} mg/L.`,code:"marineCalcium",params:marineParams});
-   if(row.parameter==="magnesium")warnings.push({level:"warning",title:"Magnezyum hedefin dışında",message:`Kaynakların (OATA, UF/IFAS, NOAA) ${targetName} hedefi magnezyum ${range(row)} mg/L; son ölçüm ${fmt(value,2)} mg/L.`,code:"marineMagnesium",params:marineParams});
    if(row.parameter==="kh")warnings.push({level:"warning",title:"KH hedefin dışında",message:`OATA'nın ${targetName} hedefi KH ${range(row)} dKH; son ölçüm ${fmt(value,2)} dKH.`,code:"marineKh",params:marineParams});
    // 100 mg/L'nin üstünde su kalitesi kuralının tehlike uyarısı yeter.
    if(row.parameter==="nitrate"&&nitrate?.level!=="danger")warnings.push({level:"warning",title:"Nitrat hedefin üstünde",message:`OATA'nın ${targetName} hedefi nitrat ${range(row)} mg/L; son ölçüm ${fmt(value,2)} mg/L.`,code:"marineNitrate",params:marineParams});

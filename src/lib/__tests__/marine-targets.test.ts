@@ -45,23 +45,27 @@ describe("0048: gerçek katalogla sınırlar ve puan etkisi", () => {
   });
 
   it.each([
-    ["calcium", 379, true], ["calcium", 380, false], ["calcium", 450, false], ["calcium", 451, true],
-    ["magnesium", 1249, true], ["magnesium", 1250, false], ["magnesium", 1350, false], ["magnesium", 1351, true],
-  ] as const)("%s %s: yalnız resifte uyarı %s", (parameter, value, warning) => {
+    ["calcium", 0], ["calcium", 379], ["calcium", 380], ["calcium", 450], ["calcium", 451], ["calcium", 1000],
+    ["magnesium", 0], ["magnesium", 1249], ["magnesium", 1250], ["magnesium", 1350], ["magnesium", 1351], ["magnesium", 5000],
+  ] as const)("%s %s: karidesli akvaryumda yalnız bilgi, yalnız balıkta satır yok", (parameter, value) => {
     const result = analyze(reef, { [parameter]: value });
-    expect([result.score, result.status]).toEqual(warning ? [74, "warning"] : [99, "good"]);
+    expect([result.score, result.status]).toEqual([99, "good"]);
+    expect(result.warnings).toEqual(analyze(reef).warnings);
+    expect(result.metrics).toEqual(analyze(reef).metrics);
+    expect(result.marineWater!.rows.find((item) => item.parameter === parameter)).toMatchObject({ status: "info", value });
     expect(analyze(fish, { [parameter]: value })).toEqual(analyze(fish));
   });
 
-  it("karar örnekleri, ölçülmeyen Ca/Mg ve yalnız balıkta KH", () => {
-    for (const values of [{ calcium: 360, magnesium: 1200 }, { calcium: 460, magnesium: 1400 }]) {
-      expect(analyze(reef, values)).toMatchObject({ score: 74, status: "warning" });
-    }
+  it("karar örnekleri: karidesli akvaryumda Ca 360 / Mg 1200 99 İyi ve uyarısız; yalnız balıkta KH", () => {
     const missing = analyze(reef);
-    const measured = analyze(reef, { calcium: 420, magnesium: 1300 });
-    expect(missing.metrics).toEqual(measured.metrics);
-    expect(missing.warnings).toEqual(measured.warnings);
-    expect([missing.score, measured.score]).toEqual([99, 99]);
+    for (const values of [{ calcium: 360, magnesium: 1200 }, { calcium: 460, magnesium: 1400 }, { calcium: 420, magnesium: 1300 }]) {
+      const measured = analyze(reef, values);
+      expect([measured.score, measured.status]).toEqual([99, "good"]);
+      expect(measured.warnings.filter((item) => item.code?.startsWith("marine"))).toEqual([]);
+      expect(measured.metrics).toEqual(missing.metrics);
+      expect(measured.warnings).toEqual(missing.warnings);
+    }
+    expect([missing.score, missing.status]).toEqual([99, "good"]);
     expect(analyze(fish, { specificGravity: 1.018 })).toMatchObject({ score: 99, status: "good" });
     for (const kh of [undefined, 3, 6, 8, 12, 15]) {
       const result = analyze(fish, { kh });

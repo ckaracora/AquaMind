@@ -35,7 +35,7 @@ Sıcaklık her canlının kendi aralığıyla değerlendirilir (karar 0029); OAT
 
 **Sonra değişti (2026-11-12, karar 0042, motor 1.17.0):** 1. kararın kesin tehlike sınırı. Güvenli aralığın (1,017–1,026) bir okuma basamağı (0,001) dışı artık sarı uyarıdır: yalnız balıklı akvaryumda 1,016 ve 1,027 dahil, omurgasızlı akvaryumda yalnız üstte 1,027 dahil. Kesin tehlike yalnız balıkta 1,016'nın altı ve 1,027'nin üstü, omurgasızlıda 1,017'nin altı ve 1,027'nin üstü. Hedefler ve metinler değişmedi.
 
-**Sonra değişti (2026-11-29, karar 0048, motor 1.22.0):** iki hedefte pH 8,0–8,3; omurgasızlıda kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L (hedef dışı sarı); yalnız balıkta KH 8–12 dKH bilgi; yalnız balıklı tuzluluk hedefi 1,020–1,025 gösterilir, 1,017–1,020 kabul edilebilir (uyarı yok). Kesin tehlike sınırları değişmedi.
+**Sonra değişti (2026-11-29, karar 0048, motor 1.22.0):** iki hedefte pH 8,0–8,3; omurgasızlıda kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L yalnız bilgi (puansız, 2026-11-30); yalnız balıkta KH 8–12 dKH bilgi; yalnız balıklı tuzluluk hedefi 1,020–1,025 gösterilir, 1,017–1,020 kabul edilebilir (uyarı yok). Kesin tehlike sınırları değişmedi.
 
 Teknik kararlar (Claude):
 

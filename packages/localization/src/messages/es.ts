@@ -231,7 +231,10 @@ export const es: Messages = {
       eyebrow: "Agua de mar",
       title: { fishOnly: "Objetivo para acuario solo de peces", invertebrates: "Objetivo para acuario con invertebrados" },
       reason: { fishOnly: "No hay invertebrados marinos registrados en el acuario.", invertebrates: "Hay invertebrados marinos (como camarones, caracoles o anémonas) registrados en el acuario." },
-      source: "Fuente: OATA, guía de montaje de acuarios marinos y fichas de cuidado de corales (2022) y fichas de cuidado de peces marinos; para calcio y magnesio, también UF/IFAS (EDIS 4H433, 2023) y NOAA (NCCOS 165, 2013).",
+      source: {
+        fishOnly: "Fuente: OATA, guía de montaje de acuarios marinos (2022) y fichas de cuidado de peces marinos.",
+        invertebrates: "Fuente: OATA, guía de montaje de acuarios marinos y fichas de cuidado de corales (2022); para calcio y magnesio, también UF/IFAS (EDIS 4H433, 2023) y NOAA (NCCOS 165, 2013).",
+      },
       parameters: { specificGravity: "Gravedad específica", ph: "pH", kh: "KH", calcium: "Calcio", magnesium: "Magnesio", nitrate: "Nitrato", phosphate: "Fosfato", temperature: "Temperatura" },
       units: { kh: "dKH", calcium: "mg/L", magnesium: "mg/L", nitrate: "mg/L", phosphate: "mg/L" },
       status: {
@@ -241,14 +244,17 @@ export const es: Messages = {
         speciesDependent: "Depende de la especie",
         info: "Información",
         acceptable: "Aceptable",
-        outOfTarget: (target: string) => `Objetivo: ${target}`,
       },
       atMost: (value: string) => `como máximo ${value}`,
       targetLabel: (value: string) => `Objetivo: ${value}`,
-      acceptableFrom: (value: string) => `aceptable hasta ${value}`,
+      acceptableFrom: (value: string) => `aceptable: ${value} como mínimo`,
       oataLabel: (value: string) => `Rango de OATA: ${value}`,
+      coralLabel: (value: string) => `Para acuarios con corales: ${value}`,
       noReading: "—",
-      note: "Este objetivo no es específico de cada especie; es un objetivo general para acuarios marinos. La temperatura se evalúa según el rango propio de cada animal. En acuarios con invertebrados, OATA indica que el nitrato y el fosfato dependen de la especie; por eso se muestran solo como información. En acuarios solo con peces, el KH no afecta la puntuación y se muestra como información. El calcio y el magnesio se evalúan en acuarios con invertebrados; si no los mediste, no afectan la puntuación.",
+      note: {
+        fishOnly: "Este objetivo no es específico de cada especie; es un objetivo general para acuarios marinos. La temperatura se evalúa según el rango propio de cada animal. El KH no afecta la puntuación y se muestra como información.",
+        invertebrates: "Este objetivo no es específico de cada especie; es un objetivo general para acuarios marinos. La temperatura se evalúa según el rango propio de cada animal. OATA indica que el nitrato y el fosfato dependen de la especie; por eso se muestran solo como información. Los rangos de calcio y magnesio son para acuarios con corales; se muestran como información y no afectan la puntuación.",
+      },
     },
     overall: { good: "Bueno", warning: "Atención", danger: "Riesgo alto" },
     loadFailed: "No se pudo cargar el análisis.",
@@ -348,7 +354,7 @@ export const es: Messages = {
       magnesium: "Magnesio (Mg)",
     },
     marineTargets: (calcium: string, magnesium: string) =>
-      `Objetivo en un acuario marino con invertebrados: calcio ${calcium}, magnesio ${magnesium}. Fuente: OATA, UF/IFAS, NOAA. Más detalles en la sección "Agua de mar" del análisis de salud.`,
+      `Información, para acuarios con corales: calcio ${calcium}, magnesio ${magnesium}. No afectan la puntuación. Fuente: OATA, UF/IFAS, NOAA. Más detalles en la sección "Agua de mar" del análisis de salud.`,
   },
   maintenance: {
     eyebrow: "Rutinas",

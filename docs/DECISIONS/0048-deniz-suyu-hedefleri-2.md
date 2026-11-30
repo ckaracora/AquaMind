@@ -1,7 +1,7 @@
 # 0048 — Deniz suyu hedefleri 2: pH, kalsiyum, magnezyum, yalnız balıkta KH ve kabul edilebilir tuzluluk
 
 - Tarih: 2026-11-29
-- Durum: Kabul edildi. Ürün sahibi (Burak) 2026-11-29'da araştırma tablosundaki ("Tuzlu su hedef aralıkları", 2026-11-29) dört öneriyi onayladı. Motor 1.22.0, kural seti 1.19.0.
+- Durum: Kabul edildi. Ürün sahibi (Burak) 2026-11-29'da araştırma tablosundaki ("Tuzlu su hedef aralıkları", 2026-11-29) dört öneriyi onayladı. Motor 1.22.0, kural seti 1.19.0. 1. karar, sürüm yayımlanmadan 2026-11-30'da değişti: kalsiyum ve magnezyum puansız bilgidir (aşağıda).
 - **Veri dondurması (karar 0039) bu iş için Burak'ın kararıyla açıldı.**
 
 ## Bağlam
@@ -16,12 +16,18 @@ Motor 1.13.0'dan beri (karar 0029, 0030) deniz akvaryumunun son ölçümü OATA'
 
 ## Karar (ürün sahibi, 2026-11-29)
 
-1. **Omurgasızlı (resif) profilde kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L hedefi.** Hedef dışı sarı uyarı (`marineCalcium`, `marineMagnesium`).
+1. **Omurgasızlı profilde kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L, puansız bilgi.** Uyarı ve puan etkisi yok, ölçülmese de. (2026-11-29'daki ilk hâli hedef dışında sarı uyarıydı; 2026-11-30'da değişti, aşağıdaki "Kalsiyum ve magnezyum neden bilgi" bölümü.)
 2. **Yalnız balıklı profilde KH 8–12 dKH bilgi olarak.** Uyarı ya da puan etkisi yok; omurgasızlıdaki nitrat/fosfat bilgi satırı gibi.
 3. **pH üst sınırı 8,2'den 8,3'e** (iki deniz profilinde).
 4. **Yalnız balıklı tuzluluk hedefi 1,020–1,025 gösterilir; 1,017 kabul edilebilir değer olarak kalır.** Kesin tehlike sınırları (yalnız balıkta 1,016'nın altı, 1,027'nin üstü) korunur.
 
 Değişmeyenler: omurgasızlı tuzluluk 1,024–1,026, omurgasızlı KH 8–12, nitrat kuralları, amonyak ve nitrit sıfır.
+
+## Kalsiyum ve magnezyum neden bilgi (ürün sahibi, 2026-11-30)
+
+- Motorun omurgasızlı profili balık olmayan tek bir canlıyla (ör. bir karides) başlar; uygulamada mercan ayrı kategori değildir. Kalsiyum ve magnezyum kaynakları ise mercan ve resif içindir: araştırma notuna göre OATA rehberi bunları yalnız mercan varsa ölçtürür. İlk hâl, mercansız karidesli akvaryumu da sarı uyarı ve 74 tavanıyla değerlendiriyordu; bu kapsam hatasıydı.
+- Ürün sahibine "Kalsiyum/magnezyum mercan ayırt edilene kadar puansız bilgi olsun mu?" soruldu; cevabı: "Evet, puansız bilgi".
+- Uygulama: satırlar her zaman `info`; uyarı kodları, canlı riski listesi kayıtları ve uyarı metinleri kaldırıldı. Ekranda "Bilgi" etiketi ve "mercanlı akvaryumlar için" notu vardır. Mercan ayırt edilirse konu yeniden ele alınır.
 
 ## Kaynaklar ve alıntılar
 
@@ -59,28 +65,31 @@ Gerekçe:
 
 ## Teknik kararlar (Claude)
 
-- **Motor (`packages/compatibility-engine/src/marine.ts`):** `MARINE_TARGETS.fishOnly`: `specificGravity` [1,020, 1,025], `specificGravityAcceptableMin` 1,017, `ph` [8,0, 8,3], `khInfo` [8, 12]. `MARINE_TARGETS.invertebrates`: `ph` [8,0, 8,3], `calcium` [380, 450], `magnesium` [1250, 1350]. `MarineRow` iki isteğe bağlı alan alır: `acceptableMin` ve `acceptable`. Yeni parametreler `calcium`, `magnesium`. `MARINE_SPECIFIC_GRAVITY_SAFE` (1,017–1,026) ve `MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS` değişmedi.
-- **Uyarılar:** `marineCalcium` ve `marineMagnesium` (sarı, canlı riski sınıfı: genel en çok 74; sınıf 28 kod). Toplam uyarı kodu 68. `marineSpecificGravity` değişkenlerine yalnız balıkta `acceptableMin` eklendi.
-- **Puan:** kalsiyum ve magnezyum yalnız ölçülmüşse su değeri ölçütüne denetim olarak girer; ölçülmezse "ölçüm yok" satırıdır, puana girmez (KH ile aynı kalıp). Yalnız balıkta KH bilgi satırıdır, puana girmez.
+- **Motor (`packages/compatibility-engine/src/marine.ts`):** `MARINE_TARGETS.fishOnly`: `specificGravity` [1,020, 1,025], `specificGravityAcceptableMin` 1,017, `ph` [8,0, 8,3], `khInfo` [8, 12]. `MARINE_TARGETS.invertebrates`: `ph` [8,0, 8,3], `calciumInfo` [380, 450], `magnesiumInfo` [1250, 1350]. `MarineRow` iki isteğe bağlı alan alır: `acceptableMin` ve `acceptable`. Yeni parametreler `calcium`, `magnesium`. `MARINE_SPECIFIC_GRAVITY_SAFE` (1,017–1,026) ve `MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS` değişmedi.
+- **Uyarılar:** yeni uyarı kodu yok: toplam 66, canlı riski sınıfı 26 kod (1.21.0'daki gibi). `marineSpecificGravity` değişkenlerine yalnız balıkta `acceptableMin` eklendi.
+- **Puan:** omurgasızlıda kalsiyum ve magnezyum, yalnız balıkta KH bilgi satırıdır; ölçülse de ölçülmese de puana girmez.
 - **Ölçüm kaydı:** `WaterParameters` ve şemasına isteğe bağlı `calcium` ve `magnesium` (mg/L). Göç yok: eski kayıt ve yedekler aynen açılır; yeni alanlı bir yedek eski sürümde de açılır. Yedek okuma ve depolama şemayı yalnız doğrulama için kullanır ve özgün nesneyi saklar; bu yüzden eski sürüm bilmediği bu iki alanı atmaz, korur, yalnız ekranda göstermez ve hesapta kullanmaz (`src/lib/backup-restore.ts`, `src/lib/aquarium-storage.ts`; sınaması `src/lib/__tests__/backup-restore.test.ts`). Sunucu veritabanında ölçüm tablosu yok.
-- **Ekran:** su sayfasında ölçüm penceresi, son ölçüm özeti ve ölçüm geçmişi kalsiyum ve magnezyumu yalnız tuzlu su akvaryumunda gösterir; özette etiket ve kaynaklı hedef satırı ("Kaynak: OATA, UF/IFAS, NOAA"). Sağlık sayfasının "Deniz suyu" bölümü yeni satırları ve güncel kaynak cümlesini gösterir. Metinler Türkçe, İngilizce (ABD) ve İspanyolca (Latin Amerika ortak).
+- **Ekran:** su sayfasında ölçüm penceresi, son ölçüm özeti ve not kalsiyum ve magnezyumu yalnız omurgasızlı deniz akvaryumunda gösterir (profil motorun `marineProfileFor` işlevinden); özette "Bilgi" etiketi ve "mercanlı akvaryumlar için" satırı ("Kaynak: OATA, UF/IFAS, NOAA"). Yalnız balıklı akvaryumda eskiden kaydedilmiş değer silinmez, yalnız ölçüm geçmişinde görünür. Sağlık sayfasının "Deniz suyu" bölümünde kaynak cümlesi ve not profile göredir (yalnız balıkta kalsiyum ve magnezyum kaynakları anlatılmaz); hedef dışı satırın rozeti "Hedefin dışında" der, hedef yanında yazar. İspanyolcada kabul edilebilir uç "1.017 como mínimo" diye yazılır ("hasta" yönü belirsizdi). Su kartlarının rozeti sığmazsa simgenin altına iner. Metinler Türkçe, İngilizce (ABD) ve İspanyolca (Latin Amerika ortak).
 - **Özgül ağırlığın yazımı:** her yerde en az üç ondalıkla ("1,020"; sayı biçimleyicisi sondaki sıfırı atmaz), dört ondalıklı ölçüm korunur ("1,0169"): ekran biçimleyicisinde `specificGravity`, motor metinlerinin biçimleyicisinde `specificGravity` (üç dil), motorun Türkçe metninde de aynı kural. Altın fikstürde özgül ağırlık uyarısı olmadığı için fikstür bundan etkilenmedi.
-- **Sürüm:** motor 1.22.0; yeni gömülü eşikler ve uyarı kodları geldiği için kural seti 1.19.0.
+- **Sürüm:** motor 1.22.0; gömülü eşikler değiştiği için kural seti 1.19.0.
 
 ## Puan etkisi
 
-- Altın fikstür (1138 vaka; `main`'deki 13 yeni balıktan, PR #106, sonra 1167 vaka ile yeniden ölçüldü, sonuç aynı): 62 vaka değişti; hiçbirinin puanı, durumu ya da su değeri ölçütü değişmedi. 31 vakada yalnız `marinePh` metnindeki hedef (8–8,2 → 8–8,3), 31 vakada yalnız `marineWater` satırları. Fikstürde 8,2–8,3 arası pH, kalsiyum/magnezyum ölçümü ve 1,017–1,020 arası yalnız balıklı tuzluluk yok.
+- Altın fikstür (1138 vaka; `main`'deki 13 yeni balıktan, PR #106, sonra 1167 vaka ile yeniden ölçüldü, sonuç aynı; kalsiyum ve magnezyum bilgiye çevrildikten sonra 2026-11-30'da `main`'deki fikstürle yine ölçüldü: 1167 vakanın 62'si, puan ve hüküm farkı 0): 62 vaka değişti; hiçbirinin puanı, durumu ya da su değeri ölçütü değişmedi. 31 vakada yalnız `marinePh` metnindeki hedef (8–8,2 → 8–8,3), 31 vakada yalnız `marineWater` satırları. Fikstürde 8,2–8,3 arası pH, kalsiyum/magnezyum ölçümü ve 1,017–1,020 arası yalnız balıklı tuzluluk yok.
 - Temsilî örneklerin girdileri (gerçek katalog; `src/lib/__tests__/marine-targets.test.ts` aynı girdilerle 1.22.0 puanlarını sınar): 100×50×50 cm, net 200 litre tuzlu su akvaryumu; yalnız balık: 2 × `ocellaris-clownfish`; omurgasızlı: aynı balıklar + 1 × `cleaner-shrimp`; ekipman `eheim-classic-250` ve `eheim-thermo-150`; son ölçüm 25 °C, pH 8,1, özgül ağırlık 1,025, KH 9 dKH, amonyak 0, nitrit 0, nitrat 10 mg/L, kalsiyum ve magnezyum ölçülmemiş. Her örnekte yalnız yazılan değer değişir.
-- Temsilî örneklerin sonuçları (okun solu 1.21.0, sağı 1.22.0): yalnız balık pH 8,25 ve 8,3 "Dikkat 74" → "İyi 99"; pH 8,31 "Dikkat 74" kalır; omurgasızlı pH 8,25 "Dikkat 74" → "İyi 99"; omurgasızlı kalsiyum 360 / magnezyum 1200 ve kalsiyum 460 / magnezyum 1400 "İyi 99" → "Dikkat 74"; kalsiyum 420 / magnezyum 1300 "İyi 99" kalır; yalnız balık 1,018 "İyi 99" kalır (etiket "Kabul edilebilir"); yalnız balık KH 6 "İyi 99" kalır.
+- Temsilî örneklerin sonuçları (okun solu 1.21.0, sağı 1.22.0): yalnız balık pH 8,25 ve 8,3 "Dikkat 74" → "İyi 99"; pH 8,31 "Dikkat 74" kalır; omurgasızlı pH 8,25 "Dikkat 74" → "İyi 99"; omurgasızlı kalsiyum 360 / magnezyum 1200, 460 / 1400 ve 420 / 1300 "İyi 99" kalır (uyarı yok); yalnız balık 1,018 "İyi 99" kalır (etiket "Kabul edilebilir"); yalnız balık KH 6 "İyi 99" kalır.
 
 ## Sonuçlar
 
 - pH 8,21–8,30 tutan deniz akvaryumu artık uyarı görmez.
-- Kalsiyum ve magnezyum ölçen omurgasızlı akvaryum kaynaklı hedefle karşılaştırılır; Tropic Marin'in düşük KH ya da yüksek magnezyum yöntemini izleyen kullanıcı magnezyumda 1350'nin üstünde sarı görebilir.
+- Omurgasızlı akvaryum kalsiyum ve magnezyumu kaynaklı aralığın yanında bilgi olarak görür; uyarı ya da puan etkisi yoktur.
 - Altın fikstür kod ve belge commit'inden ayrı bir fikstür commit'inde üretildi; `main` alındıktan (13 yeni balık, PR #106) sonra yine ayrı bir fikstür commit'inde yeniden üretildi.
 
 ## Denetim
 
 - Claude, sıfır bağlam (2026-11-29): özgül ağırlığın üç ondalıkla yazımı ve bir İngilizce metin düzeltildi.
 - Codex: iki kez limitle yarıda kaldı, tamamlanmadı. Yarıda kalmadan önce fikstürü, dokuz örnek puanı, kaynak eşleşmesini ve tip denetimini doğruladı; sınır, yedek, form ve metin testlerini ekledi (`marine-targets.test.ts`, `backup-restore.test.ts`, `aquarium-selection-pages.test.ts`, `marine-water.test.ts`).
-- Gemini 4 Argon, salt okuma: kodda hata bulmadı; dört belge bulgusu düzeltildi.
+- Gemini 4 Argon, salt okuma: yalnız kod ve belge inceledi, kodda hata bulmadı; dört belge bulgusu düzeltildi. Ürün turunu bitiremedi.
+- Devin (SWE-2.1 High, salt okuma, 2026-11-30): kalsiyum ve magnezyumun mercansız omurgasızlı akvaryumu da değerlendirdiğini (kapsam hatası) buldu; düzeltildi. Aynı turda ekran, metin ve belge düzeltmeleri yapıldı (hedef dışı rozeti, yalnız balıklı kaynak cümlesi, İspanyolca alt uç, `docs/DATA_SOURCES.md` pH).
+- Ekranlar başsız Chrome'da görüldü (bu düzeltme turundan önceki hâliyle).
+- `marine-water.test.ts` ve `aquarium-selection-pages.test.ts` içindeki üç dilli testler dil paketini yüklemediği için İngilizce ve İspanyolcada da Türkçe metinle koşuyordu; paket artık yüklenir.

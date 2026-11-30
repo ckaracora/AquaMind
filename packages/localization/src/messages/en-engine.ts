@@ -226,14 +226,6 @@ export const enEngine: EngineMessages = {
       title: fixed("pH off target"),
       message: (p, f) => `OATA's target for ${marineTarget(p)} is pH ${marineRange(p, f)}; latest reading ${f.measurement(num(p, "value"), 2)}.`,
     },
-    marineCalcium: {
-      title: fixed("Calcium off target"),
-      message: (p, f) => `The sources' (OATA, UF/IFAS, NOAA) target for ${marineTarget(p)} is calcium ${marineRange(p, f)} mg/L; latest reading ${f.measurement(num(p, "value"), 2)} mg/L.`,
-    },
-    marineMagnesium: {
-      title: fixed("Magnesium off target"),
-      message: (p, f) => `The sources' (OATA, UF/IFAS, NOAA) target for ${marineTarget(p)} is magnesium ${marineRange(p, f)} mg/L; latest reading ${f.measurement(num(p, "value"), 2)} mg/L.`,
-    },
     marineKh: {
       title: fixed("KH off target"),
       message: (p, f) => `OATA's target for ${marineTarget(p)} is KH ${marineRange(p, f)} dKH; latest reading ${f.measurement(num(p, "value"), 2)} dKH.`,
