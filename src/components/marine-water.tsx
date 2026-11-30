@@ -2,8 +2,9 @@
 
 import { Waves } from "lucide-react";
 import type { MarineRow, MarineWaterAssessment } from "@aquamind/compatibility-engine";
+import type { WaterParameters } from "@aquamind/domain";
 import { useDisplayFormat } from "@/lib/use-display-format";
-import { marineRowStatus } from "@/lib/water-status";
+import { marineReadingStatus, type StatusTone } from "@/lib/water-status";
 import { useI18n } from "@/providers/i18n-provider";
 
 // Sağlık analizindeki "Deniz suyu" bölümü (motor 1.13.0, docs/DECISIONS/0030-deniz-suyu-hedefleri.md; taslak ürün sahibince 2026-10-30'da
@@ -11,15 +12,14 @@ import { useI18n } from "@/providers/i18n-provider";
 // rehberindendir, türe özgü değildir. Değerlendirme motorundur; bu bileşen yalnız gösterir. Motor 1.22.0 (karar 0048): omurgasızlıda kalsiyum ve
 // magnezyum bilgi satırları ("Bilgi", mercanlı akvaryumlar için); yalnız balıklıda KH bilgi satırı ("Bilgi") ve özgül ağırlığın kabul edilebilir alt ucu ("Kabul edilebilir").
 
-const tagTone: Record<MarineRow["status"], string> = {
-  ok: "bg-emerald-400/10 text-emerald-300",
+const tagTone: Record<StatusTone, string> = {
+  good: "bg-emerald-400/10 text-emerald-300",
   warning: "bg-amber-300/10 text-amber-300",
   danger: "bg-red-400/10 text-red-300",
-  missing: "bg-white/[.05] text-[#91a3aa]",
-  info: "bg-white/[.05] text-[#91a3aa]",
+  neutral: "bg-white/[.05] text-[#91a3aa]",
 };
 
-export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment }) {
+export function MarineWaterSection({ marine, latest }: { marine?: MarineWaterAssessment; latest?: WaterParameters }) {
   const { t } = useI18n();
   const fmt = useDisplayFormat();
   if (!marine) return null;
@@ -40,11 +40,11 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
   const coral = (row: MarineRow) => row.parameter === "calcium" || row.parameter === "magnesium";
   const tag = (row: MarineRow) => {
     // Su sayfasındaki kartla aynı karar, aynı söz (src/lib/water-status.ts); kartı olmayan bilgi satırlarının sözü burada.
-    const shared = marineRowStatus(row);
+    const shared = marineReadingStatus(row, latest);
     if (shared) return t.waterStatus[shared.key];
     return row.parameter === "temperature" ? c.status.temperatureInfo : row.parameter === "kh" || coral(row) ? c.status.info : t.waterStatus.speciesDependent;
   };
-  const tone = (row: MarineRow) => tagTone[marineRowStatus(row)?.tone === "danger" ? "danger" : row.status];
+  const tone = (row: MarineRow) => tagTone[marineReadingStatus(row, latest)?.tone ?? "neutral"];
   const label = (row: MarineRow) => (row.status !== "info" ? c.targetLabel(target(row)) : coral(row) ? c.coralLabel(target(row)) : c.oataLabel(target(row)));
   return (
     <section className="surface mt-5 overflow-hidden" aria-labelledby="marine-water-title">

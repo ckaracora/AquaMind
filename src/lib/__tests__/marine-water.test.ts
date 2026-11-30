@@ -21,7 +21,11 @@ vi.mock("@/lib/use-display-format", async () => {
 const { MarineWaterSection } = await import("@/components/marine-water");
 const decode = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
 const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-const section = (marine: Parameters<typeof MarineWaterSection>[0]["marine"]) => textOf(renderToStaticMarkup(createElement(MarineWaterSection, { marine })));
+const section = (marine: Parameters<typeof MarineWaterSection>[0]["marine"]) => {
+  // Etiket son ölçümü de okur; geçerli ölçüm motor satırındaki değerdir.
+  const nitrate = marine?.rows.find((row) => row.parameter === "nitrate")?.value;
+  return textOf(renderToStaticMarkup(createElement(MarineWaterSection, { marine, latest: reading({ nitrate }) })));
+};
 const count = (text: string, part: string) => text.split(part).length - 1;
 const reading = (values: Partial<WaterParameters>): WaterParameters => ({ id: "w", aquariumId: "a", measuredAt: "2026-10-30", ...values });
 const fish: Pick<Livestock, "category">[] = [{ category: "fish" }];
@@ -59,19 +63,28 @@ describe("Deniz suyu bölümü", () => {
     expect(c.acceptableFrom("1.017")).toBe({ tr: "1.017'ye kadar kabul edilebilir", en: "acceptable down to 1.017", es: "aceptable: 1.017 como mínimo" }[locale]);
   });
 
-  it.each(["tr", "en", "es"] as const)("%s: nitrat ve fosfat su kartıyla aynı kararı aynı sözle yazar", async (locale) => {
+  it.each(["tr", "en", "es"] as const)("%s: nitrat su kartıyla aynı kararı aynı sözle yazar (iki profil, sınırlar, eksik ve negatif); ölçülmüş fosfat türe bağlıdır", async (locale) => {
     await loadLocaleBundle(locale);
     language.locale = locale;
     const t = messagesFor(locale);
     const c = t.health.marine;
-    for (const [animals, nitrate, key] of [[fish, 10, "inTarget"], [fish, 30, "outOfTarget"], [fish, 150, "veryHigh"], [withShrimp, 10, "speciesDependent"], [withShrimp, 150, "veryHigh"]] as const) {
+    const matrix = [
+      [10, "inTarget", "speciesDependent"], [20, "inTarget", "speciesDependent"], [21, "outOfTarget", "speciesDependent"], [100, "outOfTarget", "speciesDependent"],
+      [101, "veryHigh", "veryHigh"], [undefined, "noReading", "noReading"], [-5, "invalidReading", "invalidReading"],
+    ] as const;
+    const tones = { good: "bg-emerald-400/10 text-emerald-300", warning: "bg-amber-300/10 text-amber-300", danger: "bg-red-400/10 text-red-300", neutral: "bg-white/[.05] text-[#91a3aa]" };
+    for (const [nitrate, fishKey, reefKey] of matrix) for (const [animals, key] of [[fish, fishKey], [withShrimp, reefKey]] as const) {
+      const label = `${nitrate} ${key}`;
       const latest = reading({ nitrate });
       const card = parameterStatuses(animals as Livestock[], undefined, latest, "saltwater").nitrate;
-      expect(card.key).toBe(key);
-      const html = renderToStaticMarkup(createElement(MarineWaterSection, { marine: assessMarineWater("saltwater", animals as Livestock[], latest) }));
-      expect(textOf(html)).toContain(`${c.parameters.nitrate} ${nitrate} mg/L ${t.waterStatus[key]} `);
-      if (key === "veryHigh") expect(html).toContain(`bg-red-400/10 text-red-300">${t.waterStatus.veryHigh}<`);
+      expect(card.key, label).toBe(key);
+      const html = renderToStaticMarkup(createElement(MarineWaterSection, { marine: assessMarineWater("saltwater", animals as Livestock[], latest), latest }));
+      const row = html.split(`>${c.parameters.nitrate}</dt>`)[1].split("</dl>")[0].split("<dt")[0];
+      expect(textOf(row).startsWith(`${nitrate === undefined || nitrate < 0 ? c.noReading : `${nitrate} mg/L`} ${t.waterStatus[key]} `), `${label}: ${textOf(row)}`).toBe(true);
+      expect(row, label).toContain(`${tones[card.tone]}">${t.waterStatus[key]}<`);
     }
+    // Hiç ölçüm yokken de iki ekran "Ölçüm yok" yazar.
+    expect(textOf(renderToStaticMarkup(createElement(MarineWaterSection, { marine: assessMarineWater("saltwater", withShrimp) })))).toContain(`${c.parameters.nitrate} — ${t.waterStatus.noReading} `);
     expect(section(assessMarineWater("saltwater", withShrimp, reading({ phosphate: 0.05 })))).toContain(`${c.parameters.phosphate} ${createDisplayFormat(locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" }).measurement(0.05)} mg/L ${t.waterStatus.speciesDependent} `);
   });
 

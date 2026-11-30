@@ -73,6 +73,18 @@ export function marineRowStatus(row: MarineRow | undefined): ParameterStatus | u
 }
 
 /**
+ * Deniz satırının son ölçümle birlikte etiketi; su kartları ve sağlıktaki "Deniz suyu" bölümü bunu kullanır. Motorun nitrat satırı geçersiz
+ * (negatif) ölçümü "ölçüm yok"tan, omurgasızlıda eksik ölçümü bilgi satırından ayırmaz; bu iki durum su kalitesi etiketinden gelir.
+ */
+export function marineReadingStatus(row: MarineRow | undefined, latest: WaterParameters | undefined): ParameterStatus | undefined {
+  if (row?.parameter === "nitrate") {
+    const quality = nitrateStatus(latest, "saltwater");
+    if (quality.key === "invalidReading" || quality.key === "noReading") return quality;
+  }
+  return marineRowStatus(row);
+}
+
+/**
  * Su değeri kartlarının etiketleri. Sıcaklık ve pH akvaryumdaki doğrulanmış türlerin ortak aralığıyla, nitrat motorun su kalitesi
  * kuralıyla karşılaştırılır; TDS ve özgül ağırlık yalnızca bilgi amaçlıdır. Deniz akvaryumunda pH ve özgül ağırlık (yalnız balıklı
  * akvaryumda nitrat da) OATA'nın hedefiyle karşılaştırılır (motor 1.13.0, karar 0029); 100 mg/L'nin üstündeki nitrat yine "çok yüksek",
@@ -85,12 +97,11 @@ export function parameterStatuses(animals: Livestock[], speciesFor: ((item: Live
   const ranges = speciesFor ? commonSpeciesRanges(animals, speciesFor) : undefined;
   const range = (value: number | undefined, key: "temperature" | "ph") => (value === undefined || ranges ? rangeStatus(value, ranges?.[key]) : unknownRange);
   const marine = assessMarineWater(type, animals, latest);
-  const row = (parameter: MarineRow["parameter"]) => marineRowStatus(marine?.rows.find((item) => item.parameter === parameter));
-  const nitrate = nitrateStatus(latest, type);
+  const row = (parameter: MarineRow["parameter"]) => marineReadingStatus(marine?.rows.find((item) => item.parameter === parameter), latest);
   return {
     temperature: range(latest?.temperature, "temperature"),
     ph: row("ph") ?? range(latest?.ph, "ph"),
-    nitrate: nitrate.key === "invalidReading" ? nitrate : row("nitrate") ?? nitrate,
+    nitrate: row("nitrate") ?? nitrateStatus(latest, type),
     tds: informationalStatus(latest?.tds),
     specificGravity: row("specificGravity") ?? informationalStatus(latest?.specificGravity),
   };

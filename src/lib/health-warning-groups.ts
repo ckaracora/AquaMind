@@ -2,6 +2,7 @@
 // ve metni aynı kalır; burada yalnız ekranda hangi sırayla ve hangi grupta gösterilecekleri belirlenir. Katalog verisi içe aktarılmaz (sağlık
 // sayfası yalnız gereken katalog parçalarını yükler, src/lib/__tests__/catalog-lookup.test.ts).
 import { UNEVALUATED_RECORD_WARNING_CODES, type HealthAnalysis, type HealthMetric, type HealthWarning, type UnevaluatedCode, type UnevaluatedItem } from "@aquamind/compatibility-engine";
+import type { Messages } from "@aquamind/localization";
 import type { CatalogTranslator } from "@aquamind/localization/catalog";
 import type { EngineMessages, EngineTextFormat } from "@aquamind/localization/engine";
 import { translateCatalogParams } from "@/lib/engine-text";
@@ -33,6 +34,11 @@ export function metricView(metric: Pick<HealthMetric, "key" | "status">, warning
   const worst = own.some((warning) => warning.level === "danger") ? "danger" : "warning";
   if (!own.length || metric.status === "danger" || metric.status === worst) return { status: metric.status };
   return { status: worst, warningCount: own.length };
+}
+
+/** Göstergenin uyarı sayısı metni; tehlikede durum sözü de yazar ("1 uyarı · Yüksek risk"), böylece sarıdan yalnız renkle ayrılmaz. */
+export function metricWarningLabel(health: Pick<Messages["health"], "metricWarnings" | "overall">, status: HealthMetric["status"], count: number): string {
+  return status === "danger" ? `${health.metricWarnings(count)} · ${health.overall.danger}` : health.metricWarnings(count);
 }
 
 /** Ekranda önce gösterilen seviye küçük sayıdır. */

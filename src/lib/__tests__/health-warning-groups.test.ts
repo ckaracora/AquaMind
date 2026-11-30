@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { analyzeAquarium } from "@/lib/health-analysis";
 import { loadLocaleBundle, messagesFor } from "@aquamind/localization";
 import { engineMessagesFor } from "@aquamind/localization/engine";
-import { groupHealthWarnings, healthAdviceView, metricView, sortWarningsBySeverity, SPECIES_NOTE_CODES, WATER_WARNING_CODES } from "@/lib/health-warning-groups";
+import { groupHealthWarnings, healthAdviceView, metricView, metricWarningLabel, sortWarningsBySeverity, SPECIES_NOTE_CODES, WATER_WARNING_CODES } from "@/lib/health-warning-groups";
 import type { Aquarium, Livestock } from "@/types/aquarium";
 
 // Sağlık sayfasındaki uyarıların ekrandaki düzeni (kullanılabilirlik turu, 2026-11-12, ürün sahibi onayı). Kırmızı uyarı sarıların altında
@@ -108,9 +108,14 @@ describe("su uyarısı varken 'Su değeri uyumu' yeşil 'Uygun' yazmaz (yalnız 
   it("sayfa bu görünümü çizer; metin üç dilde uyarı sayısını yazar", async () => {
     await Promise.all([loadLocaleBundle("en"), loadLocaleBundle("es")]);
     expect(page()).toContain("status={view.status} warningCount={view.warningCount}");
-    expect(page()).toContain("{warningCount!==undefined?t.health.metricWarnings(warningCount):");
+    expect(page()).toContain("{warningCount!==undefined?metricWarningLabel(t.health,status,warningCount):");
     expect((["tr", "en", "es"] as const).map((locale) => [messagesFor(locale).health.metricWarnings(1), messagesFor(locale).health.metricWarnings(2)])).toEqual([
       ["1 uyarı", "2 uyarı"], ["1 warning", "2 warnings"], ["1 advertencia", "2 advertencias"],
+    ]);
+    // Tehlike yalnız renkle değil sözle de ayrılır; sarıda yalnız sayı.
+    const label = (locale: "tr" | "en" | "es", level: Level) => { const view = metricView(water("good"), [stub("nitriteHigh", level)]); return metricWarningLabel(messagesFor(locale).health, view.status, view.warningCount!); };
+    expect((["tr", "en", "es"] as const).map((locale) => [label(locale, "danger"), label(locale, "warning")])).toEqual([
+      ["1 uyarı · Yüksek risk", "1 uyarı"], ["1 warning · High risk", "1 warning"], ["1 advertencia · Riesgo alto", "1 advertencia"],
     ]);
   });
 });
