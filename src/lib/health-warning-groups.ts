@@ -2,6 +2,7 @@
 // ve metni aynı kalır; burada yalnız ekranda hangi sırayla ve hangi grupta gösterilecekleri belirlenir. Katalog verisi içe aktarılmaz (sağlık
 // sayfası yalnız gereken katalog parçalarını yükler, src/lib/__tests__/catalog-lookup.test.ts).
 import { UNEVALUATED_RECORD_WARNING_CODES, type HealthAnalysis, type HealthMetric, type HealthWarning, type UnevaluatedCode, type UnevaluatedItem } from "@aquamind/compatibility-engine";
+import type { Messages } from "@aquamind/localization";
 import type { CatalogTranslator } from "@aquamind/localization/catalog";
 import type { EngineMessages, EngineTextFormat } from "@aquamind/localization/engine";
 import { translateCatalogParams } from "@/lib/engine-text";
@@ -12,6 +13,37 @@ import { translateCatalogParams } from "@/lib/engine-text";
  * Senden bir şey isteyen uyarılar (ör. "Isıtıcı kayıtlı değil") bu gruba girmez.
  */
 export const SPECIES_NOTE_CODES: ReadonlySet<string> = new Set(["communityCaution", "husbandryCaution", "tankLengthNote"]);
+
+/**
+ * "Su değeri uyumu" ölçütüne ait uyarı kodları: son ölçümden çıkan ya da ölçümü eksik/geçersiz sayan uyarılar. Motorun uyarısı ölçüt
+ * anahtarı taşımadığı için liste burada sabittir (motorun kod tablosuna karşı src/lib/__tests__/health-warning-groups.test.ts sınar). Türlerin
+ * birbiriyle aralık çakışması (`temperatureConflict`, `phConflict`…) ölçümden değil tür uyumundan gelir, bu listede değildir.
+ */
+export const WATER_WARNING_CODES: ReadonlySet<string> = new Set([
+  "marineSpecificGravity", "marineSpecificGravityDanger", "marinePh", "marineKh", "marineNitrate", "salinityOutOfRange", "salinityReadingNeeded",
+  "invalidReading", "cycleIncomplete", "ammoniaWorstCase", "ammoniaToxic", "ammoniaDetected", "nitriteHigh", "nitriteDetected",
+  "nitrateTooHighSaltwater", "nitrateTooHigh", "nitrateHigh", "speciesTemperatureOutOfRange", "speciesPhOutOfRange",
+]);
+
+/** Bir göstergeye ait uyarıların sayısı; tehlike ve sarı ayrı (toplam çift sayılmaz). */
+export interface MetricWarningCounts { danger: number; warning: number }
+
+/**
+ * Göstergenin ekrandaki durumu. Puanı ve durumu motor verir; burada yalnız çelişki giderilir: su uyarısı varken "Su değeri uyumu" yeşil
+ * "Uygun" yazmaz, uyarının rengini alır ve uyarıları sayar (`counts`; tehlike ve sarı ayrı). Motorun durumu uyarılar kadar ağırsa aynen kalır.
+ */
+export function metricView(metric: Pick<HealthMetric, "key" | "status">, warnings: readonly Pick<HealthWarning, "level" | "code">[]): { status: HealthMetric["status"]; counts?: MetricWarningCounts } {
+  const own = metric.key === "water" ? warnings.filter((warning) => WATER_WARNING_CODES.has(warning.code)) : [];
+  const danger = own.filter((warning) => warning.level === "danger").length;
+  const worst = danger ? "danger" : "warning";
+  if (!own.length || metric.status === "danger" || metric.status === worst) return { status: metric.status };
+  return { status: worst, counts: { danger, warning: own.length - danger } };
+}
+
+/** Göstergenin uyarı metni: tehlike sözle de ayrılır ("1 ciddi uyarı · 2 uyarı"); yalnız sarıda "2 uyarı". Genel sonucun sözleri kullanılmaz. */
+export function metricWarningLabel(health: Pick<Messages["health"], "metricWarnings" | "metricSeriousWarnings">, counts: MetricWarningCounts): string {
+  return [...(counts.danger ? [health.metricSeriousWarnings(counts.danger)] : []), ...(counts.warning ? [health.metricWarnings(counts.warning)] : [])].join(" · ");
+}
 
 /** Ekranda önce gösterilen seviye küçük sayıdır. */
 const SEVERITY_ORDER: Record<HealthWarning["level"], number> = { danger: 0, warning: 1 };

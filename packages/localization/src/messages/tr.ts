@@ -142,6 +142,8 @@ export const tr = {
     outOfTarget: "Hedefin dışında",
     /** Deniz akvaryumu: yalnız balıklı özgül ağırlık 1,017–1,020 (motor 1.22.0). */
     acceptable: "Kabul edilebilir",
+    /** Deniz akvaryumu: puanlanmayan, türe bağlı bilgi (omurgasızlıda nitrat ve fosfat); su kartı ve sağlık aynı sözü yazar. */
+    speciesDependent: "Türe bağlı",
     pending: "…",
     unavailable: "Yüklenemedi",
   },
@@ -258,15 +260,11 @@ export const tr = {
       parameters: { specificGravity: "Özgül ağırlık", ph: "pH", kh: "KH", calcium: "Kalsiyum", magnesium: "Magnezyum", nitrate: "Nitrat", phosphate: "Fosfat", temperature: "Sıcaklık" },
       /** Değerin birimi; özgül ağırlık ve pH birimsiz. Sıcaklık kullanıcının birimiyle ayrıca yazılır. */
       units: { kh: "dKH", calcium: "mg/L", magnesium: "mg/L", nitrate: "mg/L", phosphate: "mg/L" },
+      /** Su kartı olmayan bilgi satırlarının etiketi; öbür satırlar su kartıyla aynı etiketi `waterStatus`tan alır. */
       status: {
-        ok: "Hedefte",
-        missing: "Ölçüm yok",
         temperatureInfo: "Canlılara göre",
-        speciesDependent: "Türe bağlı",
         /** Yalnız gösterilen, puanı etkilemeyen aralık (yalnız balıklıda KH; omurgasızlıda kalsiyum ve magnezyum; motor 1.22.0). */
         info: "Bilgi",
-        /** Yalnız balıklı özgül ağırlık hedefin altında ama kabul edilebilir aralıkta (1,017–1,020; motor 1.22.0). */
-        acceptable: "Kabul edilebilir",
       },
       atMost: (value: string) => `en çok ${value}`,
       targetLabel: (value: string) => `Hedef ${value}`,
@@ -314,6 +312,10 @@ export const tr = {
     metricNoLivestockCounted: "Hesaba giren canlı yok",
     /** Uygunluk göstergelerinde çubuğun yanındaki etiket (ölçütün durumu). */
     metricStatus: { good: "Uygun", warning: "Sınırda", danger: "Yetersiz" },
+    /** Göstergenin puanı iyi ama o ölçüte ait uyarı var: "Uygun" yerine uyarı sayısı yazar (yalnız görünüm). */
+    metricWarnings: (count: number) => `${count} uyarı`,
+    /** Tehlike düzeyindeki uyarılar ayrı sayılır ("1 ciddi uyarı · 2 uyarı"). */
+    metricSeriousWarnings: (count: number) => `${count} ciddi uyarı`,
     /** "Veri güveni" ölçütünün sade açıklaması. */
     recordsCounted: (ready: number, total: number, userValue: number) => `Hesaba giren kayıtlar: ${ready}/${total}${userValue ? ` · ${userValue} kayıt senin girdiğin değerle` : ""}`,
     /** Canlı kaydı olmayan akvaryumda puan yerine gösterilen durum (kullanılabilirlik turu, 2026-11-12). */

@@ -2,7 +2,9 @@
 
 import { Waves } from "lucide-react";
 import type { MarineRow, MarineWaterAssessment } from "@aquamind/compatibility-engine";
+import type { WaterParameters } from "@aquamind/domain";
 import { useDisplayFormat } from "@/lib/use-display-format";
+import { marineReadingStatus, type StatusTone } from "@/lib/water-status";
 import { useI18n } from "@/providers/i18n-provider";
 
 // Sağlık analizindeki "Deniz suyu" bölümü (motor 1.13.0, docs/DECISIONS/0030-deniz-suyu-hedefleri.md; taslak ürün sahibince 2026-10-30'da
@@ -10,15 +12,14 @@ import { useI18n } from "@/providers/i18n-provider";
 // rehberindendir, türe özgü değildir. Değerlendirme motorundur; bu bileşen yalnız gösterir. Motor 1.22.0 (karar 0048): omurgasızlıda kalsiyum ve
 // magnezyum bilgi satırları ("Bilgi", mercanlı akvaryumlar için); yalnız balıklıda KH bilgi satırı ("Bilgi") ve özgül ağırlığın kabul edilebilir alt ucu ("Kabul edilebilir").
 
-const tagTone: Record<MarineRow["status"], string> = {
-  ok: "bg-emerald-400/10 text-emerald-300",
+const tagTone: Record<StatusTone, string> = {
+  good: "bg-emerald-400/10 text-emerald-300",
   warning: "bg-amber-300/10 text-amber-300",
   danger: "bg-red-400/10 text-red-300",
-  missing: "bg-white/[.05] text-[#91a3aa]",
-  info: "bg-white/[.05] text-[#91a3aa]",
+  neutral: "bg-white/[.05] text-[#91a3aa]",
 };
 
-export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment }) {
+export function MarineWaterSection({ marine, latest }: { marine?: MarineWaterAssessment; latest?: WaterParameters }) {
   const { t } = useI18n();
   const fmt = useDisplayFormat();
   if (!marine) return null;
@@ -30,17 +31,20 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
   const value = (row: MarineRow, amount: number) =>
     row.parameter === "temperature" ? fmt.temperature(amount) : `${number(row, amount)}${unit(row)}`;
   const target = (row: MarineRow) => {
+    // pH hedefinin iki ucu da en az bir ondalıkla yazılır ("8,0–8,3").
+    if (row.parameter === "ph") return [row.min!, row.max!].map((amount) => fmt.number(amount, { minimumFractionDigits: 1, maximumFractionDigits: 3 })).join("–");
     if (row.parameter === "temperature") return `${fmt.temperatureNumber(row.min!)}–${fmt.temperature(row.max!)}`;
     return row.min === undefined ? c.atMost(`${number(row, row.max!)}${unit(row)}`) : `${number(row, row.min)}–${number(row, row.max!)}${unit(row)}`;
   };
   // Kalsiyum ve magnezyum aralıkları mercan içindir; puansız bilgi (karar 0048).
   const coral = (row: MarineRow) => row.parameter === "calcium" || row.parameter === "magnesium";
   const tag = (row: MarineRow) => {
-    if (row.status === "ok") return row.acceptable ? c.status.acceptable : c.status.ok;
-    if (row.status === "missing") return c.status.missing;
-    if (row.status === "info") return row.parameter === "temperature" ? c.status.temperatureInfo : row.parameter === "kh" || coral(row) ? c.status.info : c.status.speciesDependent;
-    return t.waterStatus.outOfTarget;
+    // Su sayfasındaki kartla aynı karar, aynı söz (src/lib/water-status.ts); kartı olmayan bilgi satırlarının sözü burada.
+    const shared = marineReadingStatus(row, latest);
+    if (shared) return t.waterStatus[shared.key];
+    return row.parameter === "temperature" ? c.status.temperatureInfo : row.parameter === "kh" || coral(row) ? c.status.info : t.waterStatus.speciesDependent;
   };
+  const tone = (row: MarineRow) => tagTone[marineReadingStatus(row, latest)?.tone ?? "neutral"];
   const label = (row: MarineRow) => (row.status !== "info" ? c.targetLabel(target(row)) : coral(row) ? c.coralLabel(target(row)) : c.oataLabel(target(row)));
   return (
     <section className="surface mt-5 overflow-hidden" aria-labelledby="marine-water-title">
@@ -57,10 +61,12 @@ export function MarineWaterSection({ marine }: { marine?: MarineWaterAssessment 
           <div key={row.parameter} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 sm:grid-cols-[1fr_auto_auto] sm:px-6">
             <dt className="text-sm font-bold">{c.parameters[row.parameter]}</dt>
             <dd className="text-right text-sm tabular-nums text-[#c7d5d9]">{row.value === undefined ? c.noReading : value(row, row.value)}</dd>
-            <dd className="col-span-2 sm:col-span-1 sm:text-right">
-              <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold ${tagTone[row.status]}`}>{tag(row)}</span>
+            <dd className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 sm:col-span-1 sm:justify-end">
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${tone(row)}`}>{tag(row)}</span>
               {/* Etiket durumu söyler, yanındaki yazı hedefi; ölçüm yokken de hangi değerin hedeflendiği görünür. */}
-              {row.max !== undefined && <span className="ml-2 text-[11px] text-[#71858d]">{label(row)}{row.acceptableMin !== undefined && ` · ${c.acceptableFrom(fmt.specificGravity(row.acceptableMin))}`}</span>}
+              {row.max !== undefined && <span className="text-[11px] text-[#71858d]">{label(row)}</span>}
+              {/* Telefonda kendi satırında; rozetin altına bölünmez. */}
+              {row.acceptableMin !== undefined && <span className="w-full text-[11px] text-[#71858d] sm:w-auto"><span aria-hidden="true" className="hidden sm:inline">· </span>{c.acceptableFrom(fmt.specificGravity(row.acceptableMin))}</span>}
             </dd>
           </div>
         ))}
