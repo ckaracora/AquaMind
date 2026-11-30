@@ -197,9 +197,10 @@ export const enEngine: EngineMessages = {
     externalThermostatRequired: {
       title: fixed("Heater without constant temperature control"),
       message: (p) => {
-        const many = list(p, "names").length > 1;
+        const many = num(p, "count") > 1;
+        const makers = list(p, "names").length > 1;
         const it = many ? "them" : "it";
-        return `${nameList(list(p, "names"))}: ${many ? "the manufacturers state that these devices have" : "the manufacturer states that this device has"} no constant temperature control and ${many ? "ask" : "asks"} you to check the water temperature with a thermometer. ${flag(p, "alone") ? `We suggest connecting ${it} to an external thermostat or using a heater with a thermostat instead.` : `Another heater in the aquarium does not switch ${it} off. We suggest connecting ${it} to an external thermostat or removing ${it}.`}`;
+        return `${nameList(list(p, "names"))}: ${makers ? "the manufacturers state" : "the manufacturer states"} that ${many ? "these devices have" : "this device has"} no constant temperature control and ${makers ? "ask" : "asks"} you to check the water temperature with a thermometer. ${flag(p, "alone") ? `We suggest connecting ${it} to an external thermostat or using a heater with a thermostat instead.` : `We suggest connecting ${it} to an external thermostat or removing ${it}.`}`;
       },
     },
     heaterMismatch: {

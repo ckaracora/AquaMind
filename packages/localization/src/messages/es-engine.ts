@@ -198,9 +198,10 @@ export const esEngine: EngineMessages = {
     externalThermostatRequired: {
       title: fixed("Calentador sin control de temperatura constante"),
       message: (p) => {
-        const many = list(p, "names").length > 1;
+        const many = num(p, "count") > 1;
+        const makers = list(p, "names").length > 1;
         const it = many ? "los" : "lo";
-        return `${nameList(list(p, "names"))}: ${many ? "los fabricantes indican que estos dispositivos no tienen" : "el fabricante indica que este dispositivo no tiene"} control de temperatura constante y ${many ? "piden" : "pide"} vigilar la temperatura del agua con un termómetro. ${flag(p, "alone") ? `Te sugerimos conectar${it} a un termostato externo o usar en su lugar un calentador con termostato.` : `Que haya otro calentador en el acuario no ${it} apaga. Te sugerimos conectar${it} a un termostato externo o retirar${it}.`}`;
+        return `${nameList(list(p, "names"))}: ${makers ? "los fabricantes indican" : "el fabricante indica"} que ${many ? "estos dispositivos no tienen" : "este dispositivo no tiene"} control de temperatura constante y ${makers ? "piden" : "pide"} vigilar la temperatura del agua con un termómetro. ${flag(p, "alone") ? `Te sugerimos conectar${it} a un termostato externo o usar en su lugar un calentador con termostato.` : `Te sugerimos conectar${it} a un termostato externo o retirar${it}.`}`;
       },
     },
     heaterMismatch: {

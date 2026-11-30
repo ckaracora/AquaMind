@@ -60,16 +60,16 @@ describe("harici termostat gerektiren ısıtıcı", () => {
       title: "Isıtıcıda sabit sıcaklık kontrolü yok",
       message: "Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.",
       code: "externalThermostatRequired",
-      params: { names: ["Stub Kontrolsüz 10"], alone: true },
+      params: { names: ["Stub Kontrolsüz 10"], count: 1, alone: true },
     });
     expectOnlyYellow(result, twin, true);
     expect([twin.warnings, result.status, heater(result).score, heater(result).detailCode]).toEqual([[], "good", 95, "manufacturerOk"]);
   });
 
-  it("yanında işaretsiz ısıtıcı varsa metin başka ısıtıcının bu cihazı kapatmadığını söyler, öbür cihaz hakkında iddia kurmaz", () => {
+  it("yanında işaretsiz ısıtıcı varsa metin öbür cihaz hakkında iddia kurmaz", () => {
     const mixed = run([device("filter"), device("unregulated"), device("regulated")]);
     expectOnlyYellow(mixed, run([device("filter"), device("regulatedTwin"), device("regulated")]), false);
-    expect(externalWarning(mixed)!.message).toContain("Akvaryumda başka ısıtıcı olması bu cihazı kapatmaz. Önerimiz: cihazı harici bir termostata bağlayın ya da çıkarın.");
+    expect(externalWarning(mixed)!.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da çıkarın.");
   });
 
   it("uyarı canlı riski sınıfında değildir (genel puana tavan koymaz)", () => {
@@ -78,7 +78,11 @@ describe("harici termostat gerektiren ısıtıcı", () => {
 
   it("aynı modelden iki kayıt tek adla söylenir; canlısız akvaryumda da sarıdır", () => {
     const twice = run([device("filter"), device("unregulated", 0), device("unregulated", 1)]);
-    expect(externalWarning(twice)?.params).toEqual({ names: ["Stub Kontrolsüz 10"], alone: true });
+    expect(externalWarning(twice)?.params).toEqual({ names: ["Stub Kontrolsüz 10"], count: 2, alone: true });
+    // Çoğul cihaz sayısına göredir: tek model adı, iki cihaz.
+    expect(externalWarning(twice)?.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazlarda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazları harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.");
+    const twiceMixed = run([device("filter"), device("unregulated", 0), device("unregulated", 1), device("regulated")]);
+    expect(externalWarning(twiceMixed)?.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazlarda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazları harici bir termostata bağlayın ya da çıkarın.");
     expectOnlyYellow(twice, run([device("filter"), device("regulatedTwin", 0), device("regulatedTwin", 1)]), true);
     expectOnlyYellow(run([device("filter"), device("unregulated")], []), run([device("filter"), device("regulatedTwin")], []), true);
   });
@@ -148,7 +152,7 @@ describe("harici termostat sınır durumları", () => {
     const passive = withProfiles({ regulated: { ...devices.regulated, passiveComponent: true, requiresExternalTemperatureControl: true } });
     expect(externalWarning(passive(tank, [fish], [device("filter"), device("regulated")], water))).toBeUndefined();
     const result = passive(tank, [fish], [device("filter"), device("unregulated"), device("regulated")], water);
-    expect(externalWarning(result)?.params).toEqual({ names: ["Stub Kontrolsüz 10"], alone: true });
+    expect(externalWarning(result)?.params).toEqual({ names: ["Stub Kontrolsüz 10"], count: 1, alone: true });
   });
 
   it("ısıtıcı gerekmeyen soğuk su türünde ve deniz akvaryumunda da yalnız sarıdır; kesin tehlike aynı kalır", () => {

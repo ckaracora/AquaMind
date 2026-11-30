@@ -265,6 +265,7 @@ const scenarios: Array<[string, HealthAnalysis]> = [
   ["türlerin toplam alan ihtiyacı yüksek", analyze(tank({ netVolumeLiters: 55 }), [animal("plain"), animal("halfCm"), animal("tropicalStub")], [])],
   // Motor 1.23.0 (karar 0049).
   ["sabit sıcaklık kontrolü olmayan tek ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater")])],
+  ["sabit sıcaklık kontrolü olmayan aynı modelden iki ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater")])],
   ["sabit sıcaklık kontrolü olmayan iki ayrı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("unregulatedHeater2")])],
   ["sabit sıcaklık kontrolü olmayan ısıtıcı, yanında termostatlı ısıtıcı", analyze(tank(), [animal("plain")], [device("big"), device("unregulatedHeater"), device("wattHeater")])],
 ];
@@ -923,16 +924,17 @@ describe("ikinci kademe alan değerleri (karar 0045)", () => {
 });
 
 describe("harici termostat metinleri: üç dilde çözüm ve tekil/çoğul", () => {
-  for (const [locale, messages, title, suggestion, thermostatClaim, replacement, otherHeater, claim] of [
-    ["tr", tr, "Isıtıcıda sabit sıcaklık kontrolü yok", "Önerimiz", /termostatlı/i, "ya da yerine termostatlı bir ısıtıcı kullanın", "başka ısıtıcı olması", /durmadan|fazla ısın|termostatlı ısıtıcı bu/],
-    ["en", en, "Heater without constant temperature control", "We suggest", /with a thermostat/i, "or using a heater with a thermostat instead", "Another heater in the aquarium does not switch", /nonstop|overheat|The heater with a thermostat/],
-    ["es", es, "Calentador sin control de temperatura constante", "Te sugerimos", /con termostato/i, "usar en su lugar un calentador con termostato", "otro calentador en el acuario no", /sin parar|sobrecalent|El calentador con termostato/],
+  for (const [locale, messages, title, suggestion, thermostatClaim, replacement, removal, claim] of [
+    ["tr", tr, "Isıtıcıda sabit sıcaklık kontrolü yok", "Önerimiz", /termostatlı/i, "ya da yerine termostatlı bir ısıtıcı kullanın", ["cihazı harici bir termostata bağlayın ya da çıkarın.", "cihazları harici bir termostata bağlayın ya da çıkarın."], /kapatmaz|başka ısıtıcı|durmadan|fazla ısın|termostatlı ısıtıcı bu/],
+    ["en", en, "Heater without constant temperature control", "We suggest", /with a thermostat/i, "or using a heater with a thermostat instead", ["or removing it.", "or removing them."], /Another heater|switch|nonstop|overheat|The heater with a thermostat/],
+    ["es", es, "Calentador sin control de temperatura constante", "Te sugerimos", /con termostato/i, "usar en su lugar un calentador con termostato", ["o retirarlo.", "o retirarlos."], /otro calentador|apaga|sin parar|sobrecalent|El calentador con termostato/],
   ] as const) {
-    it.each([1, 2])(locale + ": %s modelde öneri yazılır, kaynağın yazmadığı iddia kurulmaz", (count) => {
-      const names = ["Model A", "Model B"].slice(0, count);
+    // Cihaz ve model sayısı ayrıdır: aynı modelden iki cihaz tek adla ama çoğul yazılır.
+    it.each([[1, 1], [2, 1], [2, 2]])(locale + ": %s cihaz, %s model; öneri yazılır, kaynağın yazmadığı iddia kurulmaz", (count, models) => {
+      const names = ["Model A", "Model B"].slice(0, models);
       const source = warningOf(scenario("sabit sıcaklık kontrolü olmayan tek ısıtıcı"), "externalThermostatRequired");
-      const alone = engineWarningText(messages, liters, { ...source, params: { names, alone: true } });
-      const mixed = engineWarningText(messages, liters, { ...source, params: { names, alone: false } });
+      const alone = engineWarningText(messages, liters, { ...source, params: { names, count, alone: true } });
+      const mixed = engineWarningText(messages, liters, { ...source, params: { names, count, alone: false } });
       // Başlık yalnız üreticinin yazdığını söyler; harici termostat yalnız gövdede öneridir.
       expect([alone.title, mixed.title]).toEqual([title, title]);
       expect(alone.message).toContain(suggestion);
@@ -940,23 +942,22 @@ describe("harici termostat metinleri: üç dilde çözüm ve tekil/çoğul", () 
       // Öbür ısıtıcının termostatı olduğu iddia edilmez.
       expect(mixed.message).not.toMatch(thermostatClaim);
       expect(alone.message).toContain(replacement);
-      expect(mixed.message).toContain(otherHeater);
+      expect(mixed.message).toContain(removal[count - 1]);
       expect(alone.message + mixed.message).not.toMatch(claim);
       for (const name of names) {
         expect(alone.message).toContain(name);
         expect(mixed.message).toContain(name);
       }
       expect(alone.message + mixed.message).not.toMatch(/undefined|\[object Object\]/);
-      const [aloneStates, aloneSuggests] = {
-        tr: count === 1 ? ["üreticisi bu cihazda", "cihazı harici"] : ["üreticileri bu cihazlarda", "cihazları harici"],
-        en: count === 1 ? ["this device has", "connecting it to"] : ["these devices have", "connecting them to"],
-        es: count === 1 ? ["este dispositivo no tiene", "conectarlo a"] : ["estos dispositivos no tienen", "conectarlos a"],
+      const [states, suggests] = {
+        tr: count === 1 ? ["üreticisi bu cihazda", "cihazı harici"] : [models === 1 ? "üreticisi bu cihazlarda" : "üreticileri bu cihazlarda", "cihazları harici"],
+        en: count === 1 ? ["the manufacturer states that this device has", "connecting it to"] : [models === 1 ? "the manufacturer states that these devices have" : "the manufacturers state that these devices have", "connecting them to"],
+        es: count === 1 ? ["el fabricante indica que este dispositivo no tiene", "conectarlo a"] : [models === 1 ? "el fabricante indica que estos dispositivos no tienen" : "los fabricantes indican que estos dispositivos no tienen", "conectarlos a"],
       }[locale];
-      expect(alone.message).toContain(aloneStates);
-      expect(alone.message).toContain(aloneSuggests);
-      if (locale === "tr") expect(mixed.message).toContain(count === 1 ? "bu cihazı kapatmaz" : "bu cihazları kapatmaz");
-      if (locale === "en") expect(mixed.message).toContain(count === 1 ? "does not switch it off" : "does not switch them off");
-      if (locale === "es") expect(mixed.message).toContain(count === 1 ? "no lo apaga" : "no los apaga");
+      for (const text of [alone, mixed]) {
+        expect(text.message).toContain(states);
+        expect(text.message).toContain(suggests);
+      }
     });
   }
 });

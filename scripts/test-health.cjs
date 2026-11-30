@@ -1583,7 +1583,7 @@ for (const [id, name] of [["texas-cichlid", "Texas ciklet"], ["blue-acara", "Mav
   const ah1001 = device("dophin-ah-1001-25", "heater", "Dophin", "AH-1001 25 W");
   const external = (result) => result.warnings.find((item) => item.code === "externalThermostatRequired");
   const alone = analyzeAquarium(nano, shrimp, [filter, ah1002], water);
-  assert.deepEqual([external(alone)?.level, external(alone)?.title, external(alone)?.params], ["warning", "Isıtıcıda sabit sıcaklık kontrolü yok", { names: ["Dophin AH-1002 10 W"], alone: true }], "AH-1002 tek ısıtıcıysa sarı uyarı");
+  assert.deepEqual([external(alone)?.level, external(alone)?.title, external(alone)?.params], ["warning", "Isıtıcıda sabit sıcaklık kontrolü yok", { names: ["Dophin AH-1002 10 W"], count: 1, alone: true }], "AH-1002 tek ısıtıcıysa sarı uyarı");
   assert.deepEqual([metric(alone, "heater").score, metric(alone, "heater").detailCode], [95, "manufacturerOk"], "AH-1002'nin ısıtıcı ölçütü değişmez");
   assert.deepEqual([alone.score, alone.status], [98, "good"], "AH-1002 tek ısıtıcı: İyi 98 kalır");
   const twin = analyzeAquarium(nano, shrimp, [filter, ah1001], water);
