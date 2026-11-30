@@ -84,6 +84,8 @@ describe("durum metinleri", () => {
       inTarget: "Hedefte", outOfTarget: "Hedefin dışında",
       // Motor 1.22.0 (karar 0048): yalnız balıklı özgül ağırlık 1,017–1,020.
       acceptable: "Kabul edilebilir",
+      // Omurgasızlı deniz akvaryumunda puanlanmayan nitrat; sağlıktaki satırla aynı söz.
+      speciesDependent: "Türe bağlı",
     });
     expect(t.healthSummary).toEqual({
       noData: "Durum özeti için canlı ve su ölçümü ekle.",
@@ -137,10 +139,14 @@ describe("parameterStatuses ve latestReading", () => {
     // 100 mg/L'nin üstü ve geçersiz ölçüm su kalitesi kuralının etiketini korur.
     expect(fishOnly({ nitrate: 150 }).nitrate).toEqual({ key: "veryHigh", tone: "danger" });
     expect(fishOnly({ nitrate: -5 }).nitrate).toEqual({ key: "invalidReading", tone: "warning" });
-    // Omurgasızlı akvaryumda özgül ağırlık 1,024–1,026; nitrat türe bağlı (yalnız bilgi), su kalitesi kuralının etiketi kalır.
+    // Omurgasızlı akvaryumda özgül ağırlık 1,024–1,026; nitrat türe bağlı (yalnız bilgi): sağlıktaki satırla aynı etiket; 100 mg/L'nin üstü yine "çok yüksek".
     const reef = parameterStatuses([animal("ocellaris-clownfish"), animal("bubble-tip-anemone")], speciesForLivestock, reading({ specificGravity: 1.025, nitrate: 30 }), "saltwater");
     expect(reef.specificGravity).toEqual({ key: "inTarget", tone: "good" });
-    expect(reef.nitrate).toEqual({ key: "inRange", tone: "good" });
+    expect(reef.nitrate).toEqual({ key: "speciesDependent", tone: "neutral" });
+    const reefNitrate = (nitrate?: number) => parameterStatuses([animal("bubble-tip-anemone")], speciesForLivestock, reading({ nitrate }), "saltwater").nitrate;
+    expect(reefNitrate(150)).toEqual({ key: "veryHigh", tone: "danger" });
+    expect(reefNitrate(-5)).toEqual({ key: "invalidReading", tone: "warning" });
+    expect(reefNitrate()).toEqual({ key: "noReading", tone: "neutral" });
     // Acı su akvaryumu değişmedi: özgül ağırlık bilgi amaçlı, pH türün aralığıyla.
     const brackish = parameterStatuses([animal("molly")], speciesForLivestock, reading({ specificGravity: 1.005, ph: 7.5 }), "brackish");
     expect([brackish.specificGravity.key, brackish.ph.key]).toEqual(["informational", "inRange"]);

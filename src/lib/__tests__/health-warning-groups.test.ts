@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { analyzeAquarium } from "@/lib/health-analysis";
-import { groupHealthWarnings, healthAdviceView, sortWarningsBySeverity, SPECIES_NOTE_CODES } from "@/lib/health-warning-groups";
+import { loadLocaleBundle, messagesFor } from "@aquamind/localization";
+import { engineMessagesFor } from "@aquamind/localization/engine";
+import { groupHealthWarnings, healthAdviceView, metricView, sortWarningsBySeverity, SPECIES_NOTE_CODES, WATER_WARNING_CODES } from "@/lib/health-warning-groups";
 import type { Aquarium, Livestock } from "@/types/aquarium";
 
 // Sağlık sayfasındaki uyarıların ekrandaki düzeni (kullanılabilirlik turu, 2026-11-12, ürün sahibi onayı). Kırmızı uyarı sarıların altında
@@ -66,6 +68,50 @@ describe("türlerin bakım notları ayrı grupta", () => {
     expect(source).toContain("{notes.length>0&&<details");
     expect(source).not.toContain("{analysis.warnings.map(");
     expect(source).not.toContain("<details open");
+  });
+});
+
+describe("su uyarısı varken 'Su değeri uyumu' yeşil 'Uygun' yazmaz (yalnız görünüm)", () => {
+  const water = (status: "good" | "warning" | "danger") => ({ key: "water", status });
+
+  it("uyarının rengini ve gerçek uyarı sayısını verir; kırmızı ve zaten sarı gösterge bozulmaz", () => {
+    expect(metricView(water("good"), [])).toEqual({ status: "good" });
+    expect(metricView(water("good"), [stub("marinePh", "warning")])).toEqual({ status: "warning", warningCount: 1 });
+    expect(metricView(water("good"), [stub("marinePh", "warning"), stub("marineNitrate", "warning"), stub("heaterMissing", "warning")])).toEqual({ status: "warning", warningCount: 2 });
+    expect(metricView(water("good"), [stub("nitriteHigh", "danger"), stub("marinePh", "warning")])).toEqual({ status: "danger", warningCount: 2 });
+    expect(metricView(water("warning"), [stub("marinePh", "warning")])).toEqual({ status: "warning" });
+    expect(metricView(water("warning"), [stub("nitriteHigh", "danger")])).toEqual({ status: "danger", warningCount: 1 });
+    expect(metricView(water("danger"), [stub("marinePh", "warning")])).toEqual({ status: "danger" });
+    // Su dışındaki uyarı ve su dışındaki gösterge etkilenmez.
+    expect(metricView(water("good"), [stub("heaterMissing", "danger"), stub("phConflict", "danger")])).toEqual({ status: "good" });
+    expect(metricView({ key: "heater", status: "good" }, [stub("marinePh", "warning")])).toEqual({ status: "good" });
+  });
+
+  it("kod listesi motorun uyarı tablosundadır ve tablodaki bütün deniz, amonyak, nitrit, nitrat kodlarını içerir", () => {
+    const codes = Object.keys(engineMessagesFor("tr").warnings);
+    for (const code of WATER_WARNING_CODES) expect(codes, code).toContain(code);
+    for (const code of codes.filter((item) => /^(marine|ammonia|nitrite|nitrate|salinity)/.test(item) || /^species(Ph|Temperature)OutOfRange$/.test(item))) expect(WATER_WARNING_CODES.has(code), code).toBe(true);
+  });
+
+  it("motorun gerçek sonuçları: deniz pH'ı ve tatlı su pH'ı hedef dışı; puan ve motor durumu aynı kalır", () => {
+    const sea = analyzeAquarium({ ...aquarium, type: "saltwater" }, [animal("l1", "ocellaris-clownfish", "Palyaço balığı", 2)], [], { id: "w", aquariumId: "a", measuredAt: "2026-11-12T10:00:00Z", temperature: 25, ph: 8.5, specificGravity: 1.023, nitrate: 5, ammonia: 0, nitrite: 0 });
+    const fresh = analyzeAquarium(aquarium, [animal("l1", "neon-tetra", "Neon tetra", 10)], [], { id: "w", aquariumId: "a", measuredAt: "2026-11-12T10:00:00Z", temperature: 24, ph: 8.4, nitrate: 5, ammonia: 0, nitrite: 0 });
+    for (const analysis of [sea, fresh]) {
+      const before = JSON.stringify(analysis);
+      const metric = analysis.metrics.find((item) => item.key === "water")!;
+      expect(metric.status).toBe("good");
+      expect(metricView(metric, analysis.warnings)).toEqual({ status: "warning", warningCount: 1 });
+      expect(JSON.stringify(analysis)).toBe(before);
+    }
+  });
+
+  it("sayfa bu görünümü çizer; metin üç dilde uyarı sayısını yazar", async () => {
+    await Promise.all([loadLocaleBundle("en"), loadLocaleBundle("es")]);
+    expect(page()).toContain("status={view.status} warningCount={view.warningCount}");
+    expect(page()).toContain("{warningCount!==undefined?t.health.metricWarnings(warningCount):");
+    expect((["tr", "en", "es"] as const).map((locale) => [messagesFor(locale).health.metricWarnings(1), messagesFor(locale).health.metricWarnings(2)])).toEqual([
+      ["1 uyarı", "2 uyarı"], ["1 warning", "2 warnings"], ["1 advertencia", "2 advertencias"],
+    ]);
   });
 });
 

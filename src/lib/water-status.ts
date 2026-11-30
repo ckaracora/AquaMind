@@ -1,7 +1,7 @@
 // Su değeri kartları (ana sayfa, akvaryum sayfası, su değerleri sayfası) ve ana sayfanın özet cümlesi. Etiketler sabit yazılmaz;
 // son ölçüm, akvaryumdaki türlerin katalog aralıkları ve uyumluluk motorunun sonucundan hesaplanır. Fonksiyonlar metin değil anahtar
 // döndürür; ekran metni dil dosyasından alır (`t.waterStatus[key]`, `t.healthSummary[key]`; docs/DECISIONS/0021-dil-altyapisi.md).
-import { assessMarineWater, assessWaterQuality, type HealthAnalysis, type MarineRow } from "@aquamind/compatibility-engine";
+import { assessMarineWater, assessWaterQuality, MARINE_NITRATE_LIMIT, type HealthAnalysis, type MarineRow } from "@aquamind/compatibility-engine";
 import type { Messages } from "@aquamind/localization";
 import { isVerifiedSpeciesProfile } from "@/data/catalog-shared";
 import type { SpeciesProfile } from "@/data/catalog-species";
@@ -57,9 +57,15 @@ export const unavailableStatus: ParameterStatus = { key: "unavailable", tone: "w
 
 export interface ParameterStatuses { temperature: ParameterStatus; ph: ParameterStatus; nitrate: ParameterStatus; tds: ParameterStatus; specificGravity: ParameterStatus; }
 
-/** Deniz akvaryumunun hedef satırının etiketi (motorun `assessMarineWater` sonucu; OATA hedefi). */
+/**
+ * Deniz akvaryumunun hedef satırının etiketi (motorun `assessMarineWater` sonucu; OATA hedefi). Su kartları ve sağlıktaki "Deniz suyu"
+ * bölümü aynı etiketi buradan alır. Su kalitesi sınırını (100 mg/L) aşan nitrat satırın durumu ne olursa olsun "çok yüksek"tir; ölçülmüş
+ * ama puanlanmayan nitrat ve fosfat "türe bağlı"dır. Öbür bilgi satırlarının (KH, kalsiyum, magnezyum, sıcaklık) su kartı etiketi yoktur.
+ */
 export function marineRowStatus(row: MarineRow | undefined): ParameterStatus | undefined {
-  if (!row || row.status === "info") return undefined;
+  if (!row) return undefined;
+  if (row.parameter === "nitrate" && row.value !== undefined && row.value > MARINE_NITRATE_LIMIT) return { key: "veryHigh", tone: "danger" };
+  if (row.status === "info") return row.value !== undefined && (row.parameter === "nitrate" || row.parameter === "phosphate") ? { key: "speciesDependent", tone: "neutral" } : undefined;
   if (row.status === "missing") return { key: "noReading", tone: "neutral" };
   // 1.22.0 (karar 0048): yalnız balıklı özgül ağırlık 1,017–1,020 "kabul edilebilir"dir.
   if (row.status === "ok") return row.acceptable ? { key: "acceptable", tone: "good" } : { key: "inTarget", tone: "good" };
@@ -69,7 +75,8 @@ export function marineRowStatus(row: MarineRow | undefined): ParameterStatus | u
 /**
  * Su değeri kartlarının etiketleri. Sıcaklık ve pH akvaryumdaki doğrulanmış türlerin ortak aralığıyla, nitrat motorun su kalitesi
  * kuralıyla karşılaştırılır; TDS ve özgül ağırlık yalnızca bilgi amaçlıdır. Deniz akvaryumunda pH ve özgül ağırlık (yalnız balıklı
- * akvaryumda nitrat da) OATA'nın hedefiyle karşılaştırılır (motor 1.13.0, karar 0029); 100 mg/L'nin üstündeki nitrat yine "çok yüksek".
+ * akvaryumda nitrat da) OATA'nın hedefiyle karşılaştırılır (motor 1.13.0, karar 0029); 100 mg/L'nin üstündeki nitrat yine "çok yüksek",
+ * omurgasızlı akvaryumda öbür nitrat ölçümleri "türe bağlı"dır (motorun bilgi satırı).
  * Her sayfa aynı kuralı buradan alır.
  * Türlerin katalog kayıtları henüz yoksa (`speciesFor` verilmemiş) ölçülmüş sıcaklık ve pH `unknownRange` etiketini alır (yüklenirken
  * `pendingStatus`, yüklenemediyse `unavailableStatus`); katalog gerektirmeyen etiketler yine hesaplanır.
@@ -83,7 +90,7 @@ export function parameterStatuses(animals: Livestock[], speciesFor: ((item: Live
   return {
     temperature: range(latest?.temperature, "temperature"),
     ph: row("ph") ?? range(latest?.ph, "ph"),
-    nitrate: nitrate.tone === "danger" || nitrate.key === "invalidReading" ? nitrate : row("nitrate") ?? nitrate,
+    nitrate: nitrate.key === "invalidReading" ? nitrate : row("nitrate") ?? nitrate,
     tds: informationalStatus(latest?.tds),
     specificGravity: row("specificGravity") ?? informationalStatus(latest?.specificGravity),
   };

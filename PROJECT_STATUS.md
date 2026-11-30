@@ -2,7 +2,20 @@
 
 Son güncelleme: 2026-11-30
 
-## Son iş: bakım zorluğu ve karıştırılabilir türler (karar 0050 ve ek paket, 2026-11-30, dal `claude/difficulty-followup-1`; ilk iş PR #109 ile `main`e alındı, `4597964`)
+## Son iş: tuzlu su ekranlarında görünüm tutarlılığı (2026-11-30, dal `claude/marine-visual-1`, taban `main` `cfc0687`)
+
+- **Ne:** yalnız görünüm. Puan, hüküm, uyarı kodları, motor ve kural seti sürümü, altın fikstür ve katalog değerleri değişmedi.
+- **Sağlık:** "Su değeri uyumu" göstergesi iyi puanlıyken su uyarısı varsa yeşil "Uygun" yerine uyarının rengi ve sayısı ("1 uyarı"); motor uyarıları ölçüte bağlamadığı için sabit su uyarısı kodları (`WATER_WARNING_CODES`, motorun kod tablosuna karşı sınanır). Motorun kırmızı ya da aynı ağırlıktaki durumu aynen kalır.
+- **Nitrat:** su kartı, panel, akvaryum sayfası ve sağlıktaki "Deniz suyu" satırı aynı etiketi `marineRowStatus`tan alır: yalnız balıkta "Hedefte"/"Hedefin dışında", omurgasızlıda "Türe bağlı", 100 mg/L üstü her yerde "Çok yüksek". Paneldeki son ölçümler tablosunun nitrat rengi de aynı kuraldan. Tatlı ve acı su etiketleri değişmedi.
+- **Küçük düzen:** kabul edilebilir özgül ağırlık yazısı telefonda kendi satırında; kart başlıkları rozet alt satıra inse de hizalı; ölçüm formunda Ca/Mg altında mercan aralığı ipucu (motorun sabitinden); tatlı suda özgül ağırlık yalnız kayıtlı değer varsa özette ve geçmişte; "Deniz suyu" bölümünde pH hedefi "8,0–8,3".
+- **Doğrulama:** `pnpm verify` yeşil (2026-11-30): tip denetimi, katalog akışı, sağlık senaryoları, hesaplayıcılar, katalog denetimi, 90 Vitest dosyasında 1276 test, üretim derlemesi (257 sayfa), dil paketi sınırı ve herkese açık sayfa denetimi.
+- **Açık:** bu işin ekranları henüz görülmedi. Karşı firma denetimi yapılmadı. `marinePh` uyarı metni "8–8,3" yazmaya devam eder: motorun Türkçe metniyle birebir sınanıyor, motor bu işin dışında. Nitrat/fosfat birimi (ppm, mg/L) ve masaüstü sütun hizası kapsam dışı.
+
+## Birleştirme kaydı: PR #110
+
+- PR #110 (`claude/difficulty-followup-1`, bakım zorluğu ek paketi: 13 yeni balık, eş ad bağlantıları, avcıyı ayıran benzer tür listesi, su sertliği) `main` dalına merge commit ile birleşti: `cfc0687`, 2026-11-30. İçerdiği commit'ler: `d2363a7`, `d4273fd`.
+
+## Önceki iş: bakım zorluğu ve karıştırılabilir türler (karar 0050 ve ek paket, 2026-11-30, dal `claude/difficulty-followup-1`; ilk iş PR #109 ile `main`e alındı, `4597964`; ek paket PR #110 ile birleşti, `cfc0687`)
 
 - **Ne:** tür kartında ve herkese açık tür sayfasında "Bakım zorluğu" (kaynaklı; yoksa katalogdan "dikkat isteyen noktalar"), "Karıştırılabilir türler" (her küme kendi kaynağıyla) ve "Benzer bakım isteyen türler" (hesap). Veri dondurması ürün sahibinin 2026-11-29 onayıyla yalnız bu iş için açıldı.
 - **Veri:** zorluk 41 → 99 tür (76 kolay, 21 yeni başlayana değil, 2 yalnız ileri düzey); 99'u alıntılı. Devin denetiminde 19 zorluk değeri ve 14 karıştırma kaydı, sonraki Claude kontrolünde `pearlscale-cichlid` zorluğu kaldırıldı. Karıştırılabilir tür 153 türde 232 kayıt. Kanıt `src/data/species-care-evidence.ts`; ayrıntı `docs/CATALOG_LOG.md` 2026-11-30, ham kayıtlar `docs/research/difficulty-2026-11/`.
@@ -43,7 +56,7 @@ Son güncelleme: 2026-11-30
 - **Eklenen testler:** yeni `src/lib/__tests__/marine-targets.test.ts` (gerçek katalogla sınırlar ve 74/99 örnekleri); `backup-restore.test.ts` (kalsiyum/magnezyum yedekte korunur), `aquarium-selection-pages.test.ts` (ölçüm formu ve geçmişi, üç dil) ve `marine-water.test.ts` (metinler, üç dil) genişletildi.
 - **Son doğrulama (2026-11-30):** `pnpm verify` yeşil: tip denetimi, katalog akışı, 125 sağlık senaryosu, 87 Vitest dosyasında 1204 test, üretim derlemesi (257 sayfa), dil paketi sınırı ve herkese açık sayfa denetimi.
 - **Kalsiyum ve magnezyum puansız bilgi (2026-11-30):** Devin (SWE-2.1 High, salt okuma) kapsam hatasını buldu: kaynaklar mercan içindir, motor ise tek karidesli akvaryumu da sarı uyarı ve 74 tavanıyla değerlendiriyordu. "Kalsiyum/magnezyum mercan ayırt edilene kadar puansız bilgi olsun mu?" sorusuna Burak: "Evet, puansız bilgi". Satırlar her zaman bilgi; iki uyarı kodu, canlı riski kayıtları ve metinleri kaldırıldı (66 uyarı kodu, sınıf 26). Ayrıca: ölçüm formu ve özet profile göre; sağlıkta kaynak ve not profile göre, hedef dışı rozeti "Hedefin dışında" + hedef; İspanyolca alt uç "1.017 como mínimo"; su kartı rozeti simgeye yapışmaz; yanıltıcı özgül ağırlık yorumu ve `docs/DATA_SOURCES.md` pH 8,0–8,3 düzeltildi. Üç dilli iki test dosyası dil paketini yüklemediği için Türkçe koşuyordu; artık yükleniyor. Fikstür `main`'e göre: 1167 vakanın 62'si değişti, puan ve hüküm farkı 0, uyarı kodu farkı 0 (31'inde pH metni, 31'inde yalnız deniz satırları). `pnpm verify` yeşil: tip denetimi, katalog akışı, 125 sağlık senaryosu, 87 Vitest dosyasında 1208 test, üretim derlemesi (257 sayfa), dil paketi sınırı ve herkese açık sayfa denetimi.
-- **Açık:** Codex denetimi tamamlanmadı; ekranlar başsız Chrome'da 2026-11-30 düzeltmesinden önceki hâliyle görüldü, yeni hâli görülmedi; mercan ayrı kategori değil.
+- **Açık:** Codex denetimi tamamlanmadı; dokuz ekran başsız Chrome'da 2026-11-30 düzeltmesinden sonraki hâliyle görüldü (PR #107); mercan ayrı kategori değil.
 
 ## Birleştirme kaydı: PR #106
 

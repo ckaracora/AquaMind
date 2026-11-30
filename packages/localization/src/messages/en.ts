@@ -129,6 +129,7 @@ export const en: Messages = {
     inTarget: "On target",
     outOfTarget: "Off target",
     acceptable: "Acceptable",
+    speciesDependent: "Species-dependent",
     pending: "…",
     unavailable: "Could not load",
   },
@@ -238,12 +239,8 @@ export const en: Messages = {
       parameters: { specificGravity: "Specific gravity", ph: "pH", kh: "KH", calcium: "Calcium", magnesium: "Magnesium", nitrate: "Nitrate", phosphate: "Phosphate", temperature: "Temperature" },
       units: { kh: "dKH", calcium: "mg/L", magnesium: "mg/L", nitrate: "mg/L", phosphate: "mg/L" },
       status: {
-        ok: "On target",
-        missing: "No reading",
         temperatureInfo: "By livestock",
-        speciesDependent: "Species-dependent",
         info: "For information",
-        acceptable: "Acceptable",
       },
       atMost: (value: string) => `at most ${value}`,
       targetLabel: (value: string) => `Target ${value}`,
@@ -282,6 +279,7 @@ export const en: Messages = {
     metricNotAssessed: "Not assessed",
     metricNoLivestockCounted: "No livestock included in the calculation",
     metricStatus: { good: "Suitable", warning: "Borderline", danger: "Insufficient" },
+    metricWarnings: (count: number) => (count === 1 ? "1 warning" : `${count} warnings`),
     recordsCounted: (ready: number, total: number, userValue: number) => `Records included: ${ready}/${total}${userValue ? ` · ${userValue} based on a value you entered` : ""}`,
     noLivestock: {
       title: "No livestock to assess yet",

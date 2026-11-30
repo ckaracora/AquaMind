@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createElement, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { loadLocaleBundle, messagesFor } from "@aquamind/localization";
+import { MARINE_TARGETS } from "@aquamind/compatibility-engine";
+import { createDisplayFormat, loadLocaleBundle, messagesFor } from "@aquamind/localization";
 import { aquariums as seedAquariums } from "@/data/mock-data";
 import type { Aquarium, Equipment, Livestock, MaintenanceTask, Plant, WaterParameters } from "@/types/aquarium";
 
@@ -198,6 +200,17 @@ describe("1.22.0: deniz ölçüm formu ve geçmişi", () => {
       for (const key of ["calcium", "magnesium"] as const) {
         expect(html.includes(`name="${key}"`), label).toBe(expected);
         expect(plain(html).includes(messages.water.formFields[key]), label).toBe(expected);
+        // Ölçüm kutusunun altında motorun aralığı; kutu ipucuna bağlıdır.
+        const [min, max] = MARINE_TARGETS.invertebrates[`${key}Info`];
+        const fmt = createDisplayFormat(locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" });
+        const hint = messages.health.marine.coralLabel(`${fmt.measurement(min)}–${fmt.measurement(max)} mg/L`);
+        expect(plain(html).includes(hint), label).toBe(expected);
+        if (expected) {
+          const input = (html.match(/<input[^>]*>/g) ?? []).find((tag) => tag.includes(`name="${key}"`))!;
+          const hintId = /aria-describedby="([^"]+)"/.exec(input)?.[1];
+          expect(hintId, label).toBeTruthy();
+          expect(plain(html.split(`<p id="${hintId}"`)[1].split("</p>")[0]), label).toContain(hint);
+        }
       }
       // Özet "Bilgi" etiketi ve mercan notu yalnız omurgasızlıda; özet kutusu + iki geçmiş. Yalnız balıkta eski değer yalnız iki geçmişte; tatlı ve acı suda yok.
       const note = messages.water.marineTargets("", "").split(":")[0];
@@ -216,6 +229,34 @@ describe("1.22.0: deniz ölçüm formu ve geçmişi", () => {
       expect(saved.calcium).toBe(expected ? 420 : undefined);
       expect(saved.magnesium).toBe(expected ? 1300 : undefined);
     }
+  });
+});
+
+describe("tatlı suda özgül ağırlık", () => {
+  it("kayıtlı değer yoksa özet kutusu ve geçmiş sütunu yoktur, varsa görünür; acı ve deniz suyunda hep görünür", () => {
+    const label = `>${t.water.fields.specificGravity}<`;
+    const count = (type: Aquarium["type"], readings: Partial<WaterParameters>[]) => {
+      const aquarium = tank("sg-test", "Test", type);
+      const waterReadings = readings.map((values, index) => ({ ...readingOf(aquarium.id), id: `w-${index}`, measuredAt: `2026-11-1${index}T10:00:00Z`, ...values }));
+      return show(waterPage, { first: [aquarium], then: [aquarium], data: { waterReadings }, set: { 1: false } }).split(label).length - 1;
+    };
+    expect(count("freshwater", [{}])).toBe(0);
+    // Özet kutusu + mobil geçmiş + masaüstü sütunu.
+    expect(count("freshwater", [{ specificGravity: 1.002 }])).toBe(3);
+    // Yalnız eski ölçümde: geçmişte görünür, son ölçüm özetinde boş kutu yok.
+    expect(count("freshwater", [{ specificGravity: 1.002 }, {}])).toBe(2);
+    // Değer kartı + özet kutusu + masaüstü sütunu.
+    expect(count("saltwater", [{}])).toBe(3);
+    expect(count("brackish", [{}])).toBe(3);
+  });
+});
+
+describe("su kartlarının hizası", () => {
+  it("rozet alt satıra inse de kart başlığı ve değeri kartın altına dayanır (su sayfası, panel, akvaryum sayfası)", () => {
+    const html = show(waterPage, { data: { waterReadings: [readingOf("own-1")] } });
+    expect(html.match(/surface flex flex-col p-4[^>]*><div class="mb-5 flex flex-wrap/g)).toHaveLength(4);
+    expect(html.match(/<p class="mt-auto /g)).toHaveLength(4);
+    for (const file of ["src/components/parameter-card.tsx", "src/app/(app)/aquariums/[id]/page.tsx"]) expect(readFileSync(file, "utf8"), file).toMatch(/flex-col [^]*<p className="mt-auto /);
   });
 });
 

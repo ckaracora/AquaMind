@@ -13,6 +13,28 @@ import { translateCatalogParams } from "@/lib/engine-text";
  */
 export const SPECIES_NOTE_CODES: ReadonlySet<string> = new Set(["communityCaution", "husbandryCaution", "tankLengthNote"]);
 
+/**
+ * "Su değeri uyumu" ölçütüne ait uyarı kodları: son ölçümden çıkan ya da ölçümü eksik/geçersiz sayan uyarılar. Motorun uyarısı ölçüt
+ * anahtarı taşımadığı için liste burada sabittir (motorun kod tablosuna karşı src/lib/__tests__/health-warning-groups.test.ts sınar). Türlerin
+ * birbiriyle aralık çakışması (`temperatureConflict`, `phConflict`…) ölçümden değil tür uyumundan gelir, bu listede değildir.
+ */
+export const WATER_WARNING_CODES: ReadonlySet<string> = new Set([
+  "marineSpecificGravity", "marineSpecificGravityDanger", "marinePh", "marineKh", "marineNitrate", "salinityOutOfRange", "salinityReadingNeeded",
+  "invalidReading", "cycleIncomplete", "ammoniaWorstCase", "ammoniaToxic", "ammoniaDetected", "nitriteHigh", "nitriteDetected",
+  "nitrateTooHighSaltwater", "nitrateTooHigh", "nitrateHigh", "speciesTemperatureOutOfRange", "speciesPhOutOfRange",
+]);
+
+/**
+ * Göstergenin ekrandaki durumu. Puanı ve durumu motor verir; burada yalnız çelişki giderilir: su uyarısı varken "Su değeri uyumu" yeşil
+ * "Uygun" yazmaz, uyarının rengini alır ve uyarı sayısını yazar (`warningCount`). Motorun durumu uyarılar kadar ağırsa aynen kalır.
+ */
+export function metricView(metric: Pick<HealthMetric, "key" | "status">, warnings: readonly Pick<HealthWarning, "level" | "code">[]): { status: HealthMetric["status"]; warningCount?: number } {
+  const own = metric.key === "water" ? warnings.filter((warning) => WATER_WARNING_CODES.has(warning.code)) : [];
+  const worst = own.some((warning) => warning.level === "danger") ? "danger" : "warning";
+  if (!own.length || metric.status === "danger" || metric.status === worst) return { status: metric.status };
+  return { status: worst, warningCount: own.length };
+}
+
 /** Ekranda önce gösterilen seviye küçük sayıdır. */
 const SEVERITY_ORDER: Record<HealthWarning["level"], number> = { danger: 0, warning: 1 };
 
