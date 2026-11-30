@@ -2,12 +2,20 @@
 
 Son güncelleme: 2026-11-30
 
-## Son iş: üç ısıtıcı ailesinin sıcaklık kontrolü (karar 0049'un açık işi; 2026-11-30, dal `claude/heater-sources-1`, taban `main` `858733f`)
+## Son iş: "Harici termostata bağlı" kullanıcı seçeneği (karar 0051, motor 1.24.0, kural seti 1.21.0; 2026-11-30, dal `claude/heater-thermostat-option-1`, taban `claude/heater-sources-1` `c2162d4`)
+
+- **Ne:** üreticisi sabit sıcaklık kontrolü olmadığını yazan ısıtıcıda (bugün Dophin AH-1002) ekleme penceresinde ve ekipman kartında isteğe bağlı işaret. İşaretli kayıt sarı `externalThermostatRequired` uyarısında sayılmaz. Kayıt alanı `externalThermostatConnected` (isteğe bağlı boolean, göç yok). Uyarı metnine "Bağlıysa bunu Ekipmanlar sayfasında işaretleyin." cümlesi eklendi (TR/EN/ES).
+- **Etki:** puan, ölçüt, hüküm ve tavan değişmez. 1.410 kurulumda `858733f` ile fark 0 (11 AH-1002 kurulumunda yalnız uyarı metni); işaret açıkken 11'inde yalnız sarı uyarı kalkar. Altın fikstür birebir aynı.
+- **Birleşme sırası:** önce PR #112 (`claude/heater-sources-1`), sonra bu dal (üstüne yığılı). Push ve PR yapılmadı; denetim bekliyor.
+- **Doğrulama:** `pnpm verify` yeşil (2026-11-30). Yerel önizlemede TR/EN/ES ve 375 px denendi.
+- **Açık:** harici termostat cihazı (ör. Ferplast HYDROSET) motorda tanınmıyor (0049).
+
+## Önceki iş: üç ısıtıcı ailesinin sıcaklık kontrolü (karar 0049'un açık işi; 2026-11-30, dal `claude/heater-sources-1`, taban `main` `858733f`)
 
 - **Ne:** Jeneca BX-29 (3 kayıt), Jeneca SX-265 500 W (1) ve Resun RH9000 (8) için üretici kaynakları okundu. Üçü de sıcaklık kontrollü; hiçbiri `requiresExternalTemperatureControl` işareti almadı. Alıntılar ve adresler `docs/CATALOG_LOG.md`, "2026-11-30 Üç ısıtıcı ailesinin sıcaklık kontrolü".
 - **Etki:** katalog verisi, `verifiedAt`, motor (1.23.0, kural seti 1.20.0), altın fikstür ve kullanıcı metni değişmedi; puan ve hüküm farkı yok. Kayıtların işaretsiz kaldığı `scripts/test-catalog-flow.cjs`'te denetlenir.
 - **Doğrulama:** `pnpm verify` yeşil (2026-11-30): tip denetimi, katalog akışı, 126 sağlık senaryosu, 90 Vitest dosyasında 1276 test (altın fikstür aynı), üretim derlemesi, dil paketi sınırı ve herkese açık sayfa denetimi.
-- **Açık:** aleas.cn BX-29 için "only for China market" yazıyor (dokunulmadı). "Harici termostata bağlı" kullanıcı seçeneği ayrı iş olarak duruyor.
+- **Açık:** aleas.cn BX-29 için "only for China market" yazıyor (dokunulmadı). "Harici termostata bağlı" kullanıcı seçeneği yukarıdaki işte yapıldı.
 
 ## Birleştirme kaydı: PR #111
 

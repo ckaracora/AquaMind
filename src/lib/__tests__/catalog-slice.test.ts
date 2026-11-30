@@ -147,6 +147,17 @@ describe("gereken kayıtlarla analiz", () => {
     expect(analyzeAquarium(aquarium, animals, sets[3])).toEqual(analyzeAquarium(aquarium, animals, [{ ...sets[3][0], userRatedFlowLph: undefined }]));
   });
 
+  it("harici termostat işareti (karar 0051) gereken parçalarla da aynı sonucu verir", async () => {
+    const aquarium = mockAquariums[0];
+    const heater: Equipment = { id: "e1", aquariumId: aquarium.id, category: "heater", catalogId: "dophin-ah-1002-10", installedAt: "2026-01-01" };
+    for (const [items, warned] of [[[heater], true], [[{ ...heater, externalThermostatConnected: true }], false]] as const) {
+      const slice = await loadCatalogSlice([], [...items], fromBuilders);
+      const analysis = createHealthAnalyzer(slice)(aquarium, [], [...items]);
+      expect(analysis).toEqual(analyzeAquarium(aquarium, [], [...items]));
+      expect(analysis.warnings.some((warning) => warning.code === "externalThermostatRequired")).toBe(warned);
+    }
+  });
+
   it("yüklenmemiş bir kayda bakılırsa sessizce 'bulunamadı' demez", async () => {
     const slice = await loadCatalogSlice([], [], fromBuilders);
     const absent = speciesCatalog.find((profile) => profile.id)!;

@@ -200,7 +200,7 @@ export const enEngine: EngineMessages = {
         const many = num(p, "count") > 1;
         const makers = list(p, "names").length > 1;
         const it = many ? "them" : "it";
-        return `${nameList(list(p, "names"))}: ${makers ? "the manufacturers state" : "the manufacturer states"} that ${many ? "these devices have" : "this device has"} no constant temperature control and ${makers ? "ask" : "asks"} you to check the water temperature with a thermometer. ${flag(p, "alone") ? `We suggest connecting ${it} to an external thermostat or using a heater with a thermostat instead.` : `We suggest connecting ${it} to an external thermostat or removing ${it}.`}`;
+        return `${nameList(list(p, "names"))}: ${makers ? "the manufacturers state" : "the manufacturer states"} that ${many ? "these devices have" : "this device has"} no constant temperature control and ${makers ? "ask" : "asks"} you to check the water temperature with a thermometer. ${flag(p, "alone") ? `We suggest connecting ${it} to an external thermostat or using a heater with a thermostat instead.` : `We suggest connecting ${it} to an external thermostat or removing ${it}.`} If already connected, mark ${it} on the Equipment page.`;
       },
     },
     heaterMismatch: {
