@@ -1572,9 +1572,39 @@ for (const [id, name] of [["texas-cichlid", "Texas ciklet"], ["blue-acara", "Mav
   assert.equal(gramma.status, "danger", "Kraliyet gramması ile dottyback birlikte tutulmaz (Fishkeeper)");
 }
 
+// Motor 1.23.0 (karar 0049): Dophin AH-1002, üreticisi "No constant temperature heating" diyor. Yalnız sarı "Isıtıcıda sabit sıcaklık kontrolü yok"; puan, ölçütler ve
+// hüküm değişmez (ürün sahibinin kararı 2026-11-30).
+{
+  const nano = aquarium({ lengthCm: 40, widthCm: 25, heightCm: 25, netVolumeLiters: 20 });
+  const shrimp = [{ ...animal("cherry-shrimp", "Kiraz karides", 10), category: "shrimp" }];
+  const water = { id: "w-ah", aquariumId: "test-aquarium", measuredAt: "2026-11-29", temperature: 25, ph: 7, ammonia: 0, nitrite: 0, nitrate: 10 };
+  const filter = device("dophin-fc-602", "filter", "Dophin", "FC-602");
+  const ah1002 = device("dophin-ah-1002-10", "heater", "Dophin", "AH-1002 10 W");
+  const ah1001 = device("dophin-ah-1001-25", "heater", "Dophin", "AH-1001 25 W");
+  const external = (result) => result.warnings.find((item) => item.code === "externalThermostatRequired");
+  const alone = analyzeAquarium(nano, shrimp, [filter, ah1002], water);
+  assert.deepEqual([external(alone)?.level, external(alone)?.title, external(alone)?.params], ["warning", "Isıtıcıda sabit sıcaklık kontrolü yok", { names: ["Dophin AH-1002 10 W"], count: 1, alone: true }], "AH-1002 tek ısıtıcıysa sarı uyarı");
+  assert.deepEqual([metric(alone, "heater").score, metric(alone, "heater").detailCode], [95, "manufacturerOk"], "AH-1002'nin ısıtıcı ölçütü değişmez");
+  assert.deepEqual([alone.score, alone.status], [98, "good"], "AH-1002 tek ısıtıcı: İyi 98 kalır");
+  const twin = analyzeAquarium(nano, shrimp, [filter, ah1001], water);
+  assert.equal(twin.warnings.length, 0, "Termostatlı AH-1001 ile aynı kurulum uyarısız");
+  const mixed = analyzeAquarium(nano, shrimp, [filter, ah1002, ah1001], water);
+  assert.deepEqual([external(mixed)?.level, external(mixed)?.params.alone], ["warning", false], "Yanında işaretsiz ısıtıcı varsa sarı, metin ona göre");
+  const unknown = { id: "e-unknown-thermostat", aquariumId: nano.id, category: "heater", brand: "Kontrol testi", model: "Katalog dışı", installedAt: "2026-11-29" };
+  const withUnknown = analyzeAquarium(nano, shrimp, [filter, ah1002, unknown], water);
+  assert.deepEqual([external(withUnknown)?.params.alone, external(withUnknown)?.level, withUnknown.score, withUnknown.status], [true, "warning", 95, "good"], "Tanınmayan, elle değeri olmayan ısıtıcı kullanılabilir listeye girmez; puan İyi 95 kalır");
+  assert(withUnknown.unevaluated.some((item) => item.code === "unknownEquipment"), "Tanınmayan ısıtıcı değerlendirilemeyenlerde kalmalı");
+  const withManual = analyzeAquarium(nano, shrimp, [filter, ah1002, { ...unknown, userPowerW: 10 }], water);
+  assert.deepEqual([external(withManual)?.params.alone, external(withManual)?.level], [false, "warning"], "Geçerli elle güç girildiğinde işaretsiz ısıtıcı alone değerini false yapar");
+  // Uyarı risk listesine girer; "Belirgin bir risk görünmüyor" kutusu bu kurulumda çıkmaz.
+  const { healthAdviceView } = require("../src/lib/health-warning-groups.ts");
+  const view = healthAdviceView(alone, shrimp.length, 0);
+  assert.deepEqual([view.risks.map((item) => item.code), view.emptyBox, view.notes.length, view.records.length], [["externalThermostatRequired"], undefined, 0, 0], "Sarı uyarı varken risk yok kutusu gösterilmez");
+}
+
 // 1.14.0 kontrolü: ölçüm ve sınır aynı hassasiyetle yazılmalı (TR/EN/ES).
 require("../packages/compatibility-engine/test/warning-format-checks.ts").assertWarningFormatting();
-console.log("Sağlık analizi: 125 senaryo başarıyla doğrulandı.");
+console.log("Sağlık analizi: 126 senaryo başarıyla doğrulandı.");
 console.log("Uyarı biçimlemesi: 3 dilde 18 sınır kontrolü başarıyla doğrulandı.");
 
 const review119 = require("../src/lib/__tests__/engine-identity-checks.ts");

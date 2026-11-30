@@ -2701,6 +2701,78 @@ const e4ShopEquipment: EquipmentProfile[] = ([
   {id:"venusaqua-uv-018",category:"uv",brand:"Venusaqua",model:"UV-018",specifications:"UV sterilizatör · 18 W · önerilen pompa 6000–8000 L/saat",powerW:18,sourceUrl:`${e4Betta}uv-filtre-18-watt-venusaqua`},
 ] satisfies EquipmentProfile[]).map((item): EquipmentProfile => ({ ...item, verifiedAt: e4VerifiedAt }));
 
+// Canberk'in dalından paket 1 (2026-11-29, ürün sahibinin isteği, karar 0039 madde 2): sağlık hesabına giren Dophin, Sera ve
+// Tropical cihazları. Kayıtlar dalın `catalog-equipment-recovered.ts` dosyasında vardı; değerler daldan alınmadı, her biri
+// üreticinin sayfası ya da kılavuzu 2026-11-29'da açılarak okundu (docs/CATALOG_LOG.md, "2026-11-29 Canberk'in dalından paket 1").
+// Dophin tablolarında "120V/230V" ve "60/50Hz" sütunlarının ikinci değeri 230 V / 50 Hz'inkidir (şebeke değeri kuralı).
+const canberkPackage1VerifiedAt = "2026-11-29";
+const qimei = "https://www.qimeigroup.com/Products_detail/";
+const dophin950fSource = `${qimei}dophin-aquarium-internal-filter-950f.html`;
+const dophinCf2500Source = `${qimei}dophin-external-uv-canister-filter-with-drainage-system.html`;
+const dophinFSource = `${qimei}dophin-aquarium-internal-filter-f800.html`;
+const dophinFcSource = `${qimei}dophin-aquarium-internal-filter-fc601.html`;
+const dophinCo2CanisterSource = `${qimei}dophin-co2-canister-filter-wholesale.html`;
+const dophinAh1000Source = `${qimei}dophin-preset-plastic-heater-ah1000.html`;
+const seraUvcXtremeSource = "https://www.sera.de/en/product/freshwater-aquarium/sera-uvc-xtreme-external-filters/";
+const seraUvcXtremeManual = "https://www.sera.de/fileadmin/user_upload/manuals/sourcefiles/45071_45072_-INT-_sera-uvc-xtreme-800-1200_09_2017.pdf";
+const seraInternalFilterFSource = "https://www.sera.de/en/product/freshwater-aquarium/sera-internal-filter-f-adjustable/";
+const seraInternalFilterFManual = "https://www.sera.de/fileadmin/user_upload/manuals/sourcefiles/06821_06825_06827_sera_Innenfilter_F_400_700_1200_2017-04_INT.pdf";
+const canberkPackage1Equipment: EquipmentProfile[] = ([
+  // Dophin 950F serisi iç filtreler (980F 2026-11-12 paket A'da alındı).
+  {id:"dophin-950f",category:"filter",brand:"Dophin",model:"950F",specifications:"Dalga yapma ve oksijenlendirme işlevli kompakt iç filtre · 230 V / 50 Hz · 470 L/saat · 7 W · 90 litreye kadar",ratedFlowLph:470,powerW:7,recommendedMaxL:90,sourceUrl:dophin950fSource},
+  {id:"dophin-960f",category:"filter",brand:"Dophin",model:"960F",specifications:"Dalga yapma ve oksijenlendirme işlevli kompakt iç filtre · 230 V / 50 Hz · 1030 L/saat · 16 W · 180 litreye kadar",ratedFlowLph:1030,powerW:16,recommendedMaxL:180,sourceUrl:dophin950fSource},
+  {id:"dophin-970f",category:"filter",brand:"Dophin",model:"970F",specifications:"Dalga yapma ve oksijenlendirme işlevli kompakt iç filtre · 230 V / 50 Hz · 1500 L/saat · 24,8 W · üreticinin tablosunda litre ve galon hacmi çeliştiği için hacim kullanılmaz",ratedFlowLph:1500,powerW:24.8,sourceUrl:dophin950fSource},
+  // Dophin FB serisi (FB1000 F, FB3000 F ve FB4000 F paket A'da alındı).
+  {id:"dophin-fb2000f",category:"filter",brand:"Dophin",model:"FB2000 F",specifications:"Dalga yapma işlevli kompakt iç filtre · 230 V / 50 Hz · 400 L/saat · 5 W · 80 litreye kadar",ratedFlowLph:400,powerW:5,recommendedMaxL:80,sourceUrl:`${qimei}dophin-aquarium-internal-filter-fb4000.html`},
+  // Dophin F serisi iç filtreler.
+  {id:"dophin-f-800",category:"filter",brand:"Dophin",model:"F-800",specifications:"Ayarlanabilir debili, oksijenlendirmeli, geniş medya kutulu iç filtre · 230 V / 50 Hz · 360 L/saat · 5,3 W · 80 litreye kadar",ratedFlowLph:360,powerW:5.3,recommendedMaxL:80,adjustableFlow:true,sourceUrl:dophinFSource},
+  {id:"dophin-f-1200",category:"filter",brand:"Dophin",model:"F-1200",specifications:"Ayarlanabilir debili, oksijenlendirmeli, geniş medya kutulu iç filtre · 230 V / 50 Hz · 500 L/saat · 5,8 W · 120 litreye kadar",ratedFlowLph:500,powerW:5.8,recommendedMaxL:120,adjustableFlow:true,sourceUrl:dophinFSource},
+  {id:"dophin-f-2000",category:"filter",brand:"Dophin",model:"F-2000",specifications:"Ayarlanabilir debili, oksijenlendirmeli, geniş medya kutulu iç filtre · 230 V / 50 Hz · 800 L/saat · 16 W · 160 litreye kadar",ratedFlowLph:800,powerW:16,recommendedMaxL:160,adjustableFlow:true,sourceUrl:dophinFSource},
+  // Dophin FC serisi kartuşlu iç filtreler.
+  {id:"dophin-fc-601",category:"filter",brand:"Dophin",model:"FC-601",specifications:"Değiştirilebilir kartuşlu, motoru altta, sığ akvaryuma uygun iç filtre · tatlı ve deniz suyu · 230 V / 50 Hz · 670 L/saat · 6,3 W · 130 litreye kadar",ratedFlowLph:670,powerW:6.3,recommendedMaxL:130,sourceUrl:dophinFcSource},
+  {id:"dophin-fc-602",category:"filter",brand:"Dophin",model:"FC-602",specifications:"Değiştirilebilir kartuşlu, motoru altta, sığ akvaryuma uygun iç filtre · tatlı ve deniz suyu · 230 V / 50 Hz · 3 W · 30 litreye kadar · üretici debiyi 170–200 L/saat aralığıyla yazdığı için tek debi seçilmedi",powerW:3,recommendedMaxL:30,sourceUrl:dophinFcSource},
+  {id:"dophin-fc-603",category:"filter",brand:"Dophin",model:"FC-603",specifications:"Değiştirilebilir kartuşlu, motoru altta, sığ akvaryuma uygun iç filtre · tatlı ve deniz suyu · 230 V / 50 Hz · 280 L/saat · 4,2 W · 55 litreye kadar",ratedFlowLph:280,powerW:4.2,recommendedMaxL:55,sourceUrl:dophinFcSource},
+  {id:"dophin-fc-604",category:"filter",brand:"Dophin",model:"FC-604",specifications:"Değiştirilebilir kartuşlu, motoru altta, sığ akvaryuma uygun iç filtre · tatlı ve deniz suyu · 230 V / 50 Hz · 380 L/saat · 5 W · 75 litreye kadar",ratedFlowLph:380,powerW:5,recommendedMaxL:75,sourceUrl:dophinFcSource},
+  {id:"dophin-fc-700",category:"filter",brand:"Dophin",model:"FC-700",specifications:"Değiştirilebilir kartuşlu, motoru altta, sığ akvaryuma uygun iç filtre · tatlı ve deniz suyu · 230 V / 50 Hz · 180 L/saat · 3 W · 35 litreye kadar",ratedFlowLph:180,powerW:3,recommendedMaxL:35,sourceUrl:dophinFcSource},
+  // Dophin CF2500 serisi tahliye sistemli dış filtreler (üretici hacim yazmıyor; UV'li sürümde ayrı UV lamba gücü yok).
+  ...([["2500",750,9.3,20.8],["2600",850,9.3,20.8],["2700",1200,13.2,25.5],["2800",1400,17,29.3]] as const).flatMap(([model,flow,power,uvPower])=>[
+    {id:`dophin-cf${model}`,category:"filter" as const,brand:"Dophin",model:`CF${model}`,specifications:`Tahliye sistemli çok kademeli dış filtre · 230 V / 50 Hz · ${flow} L/saat · ${String(power).replace(".",",")} W`,ratedFlowLph:flow,powerW:power,sourceUrl:dophinCf2500Source},
+    {id:`dophin-cf${model}-uv`,category:"filter" as const,brand:"Dophin",model:`CF${model}UV`,specifications:`UV güvenlik anahtarlı, tahliye sistemli çok kademeli dış filtre · 230 V / 50 Hz · ${flow} L/saat · toplam ${String(uvPower).replace(".",",")} W`,ratedFlowLph:flow,powerW:uvPower,sourceUrl:dophinCf2500Source},
+  ]),
+  // Dophin CO₂ karıştırmalı dış filtreler: güç tabloda iki değerle ("10W / 18W") ve karşılığı yazılmadan veriliyor, alınmadı.
+  ...([["11008","kendinden emişli",950,120,200,10,18],["11308","kendinden emişli",1200,140,230,14,20],["11508","kendinden emişli",1450,160,260,15,20],
+    ["12008","otomatik ilk çalıştırmalı",750,100,160,10,18],["12308","otomatik ilk çalıştırmalı",1000,120,200,14,20],["12508","otomatik ilk çalıştırmalı",1250,140,230,15,20]] as const)
+    .map(([model,start,flow,minL,maxL,powerA,powerB])=>({id:`dophin-cf-${model}`,category:"filter" as const,brand:"Dophin",model:`CF${model}`,specifications:`Entegre CO₂ karıştırmalı, ısıtıcı bölmeli, ${start} çok kademeli dış filtre · 230 V / 50 Hz · ${flow} L/saat · ${minL}–${maxL} litre · üretici gücü ${powerA} W / ${powerB} W diye iki değerle yazıyor; güç kullanılmaz`,ratedFlowLph:flow,recommendedMinL:minL,recommendedMaxL:maxL,sourceUrl:dophinCo2CanisterSource})),
+  // Dophin hava motorları (AP1302 paket A'da alındı). Hava debisi L/dakika × 60.
+  {id:"dophin-bp189",category:"air_pump",brand:"Dophin",model:"BP-189",specifications:"Şebeke ve lityum bataryayla çalışan taşınabilir hava motoru · 230 V / 50 Hz · 1,6 L/dakika (96 L/saat) · 5 W · 30–120 litre · 2600 mAh batarya, tam şarjla 30 saatten uzun çalışma · bataryada 1,2 L/dakika ve 0,9 W",ratedFlowLph:96,powerW:5,recommendedMinL:30,recommendedMaxL:120,sourceUrl:`${qimei}dophin-li-battery-aquarium-air-pump-bp189.html`},
+  {id:"dophin-bp188",category:"air_pump",brand:"Dophin",model:"BP-188",specifications:"AC/DC hava motoru · 230 V / 50 Hz · 2,0 L/dakika (120 L/saat) · 6,1 W · 120–230 litre",ratedFlowLph:120,powerW:6.1,recommendedMinL:120,recommendedMaxL:230,sourceUrl:`${qimei}dophin-aquarium-air-pump-ac-dc-bp188.html`},
+  {id:"dophin-bp1",category:"air_pump",brand:"Dophin",model:"BP1",specifications:"Kuru pille çalışan hava motoru · 1,5 V DC · 0,4 L/dakika (24 L/saat) · 1,9 W · 30–60 litre",ratedFlowLph:24,powerW:1.9,recommendedMinL:30,recommendedMaxL:60,sourceUrl:`${qimei}dophin-aquarium-air-pump-bp1.html`},
+  {id:"dophin-ap1600",category:"air_pump",brand:"Dophin",model:"AP1600",specifications:"Type-C bağlantılı, düşük voltajlı sessiz hava motoru · çalışma LED'i · 100 L/saat · 1,8 W",ratedFlowLph:100,powerW:1.8,sourceUrl:`${qimei}dophin-aquarium-air-pump-type-c-ap1600.html`},
+  {id:"dophin-ap1500",category:"air_pump",brand:"Dophin",model:"AP1500",specifications:"Sessiz kompakt hava motoru · 230 V / 50 Hz · 0,6 L/dakika (36 L/saat) · 1,9 W · 30–60 litre",ratedFlowLph:36,powerW:1.9,recommendedMinL:30,recommendedMaxL:60,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1500.html`},
+  {id:"dophin-ap1301",category:"air_pump",brand:"Dophin",model:"AP1301",specifications:"Süper sessiz kompakt hava motoru · 230 V / 50 Hz · 1,6 L/dakika (96 L/saat) · 1,8 W · 40–80 litre",ratedFlowLph:96,powerW:1.8,recommendedMinL:40,recommendedMaxL:80,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1301.html`},
+  {id:"dophin-ap1501",category:"air_pump",brand:"Dophin",model:"AP1501",specifications:"Hava çıkışı ayarlanabilir süper sessiz hava motoru · 230 V / 50 Hz · 2,0 L/dakika (120 L/saat) · 1,8 W · 40–80 litre",ratedFlowLph:120,powerW:1.8,recommendedMinL:40,recommendedMaxL:80,adjustableFlow:true,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1501.html`},
+  {id:"dophin-ap1502",category:"air_pump",brand:"Dophin",model:"AP1502",specifications:"Hava çıkışı ayarlanabilir süper sessiz hava motoru · 230 V / 50 Hz · 2,4 L/dakika (144 L/saat) · 2 W · 120–200 litre",ratedFlowLph:144,powerW:2,recommendedMinL:120,recommendedMaxL:200,adjustableFlow:true,sourceUrl:`${qimei}dophin-aquarium-air-pump-ap1501.html`},
+  // Dophin ön ayarlı plastik ısıtıcılar. AH-1002 (sabit sıcaklık kontrolü yok) paket 3 olarak motor 1.23.0 ile ayrıca alındı (`canberkPackage3Equipment`).
+  {id:"dophin-mf-924",category:"heater",brand:"Dophin",model:"MF-924",specifications:"28 °C ön ayarlı, adaptörlü ısıtıcı · ±1,5 °C kontrol hassasiyeti · 110–240 V giriş, 12 V DC çıkış · aşırı ısınma koruması ve kırmızı durum LED'i · 25 W · 5–25 litre",powerW:25,recommendedMinL:5,recommendedMaxL:25,sourceUrl:`${qimei}dophin-aquarium-preset-plastic-heater-mf924.html`},
+  {id:"dophin-ah-1011",category:"heater",brand:"Dophin",model:"AH-1011",specifications:"28 °C ön ayarlı tam dalgıç ısıtıcı · ±2 °C kontrol hassasiyeti · tatlı ve deniz suyu · 50 W · 50–100 litre",powerW:50,recommendedMinL:50,recommendedMaxL:100,sourceUrl:`${qimei}dophin-aquarium-preset-plastic-heater-ah1011.html`},
+  {id:"dophin-ah-1000-10",category:"heater",brand:"Dophin",model:"AH-1000 10 W",specifications:"Termostatlı, 26–28 °C ön ayarlı ısıtıcı · tatlı ve deniz suyu · 10 W · 15 litreye kadar",powerW:10,recommendedMaxL:15,sourceUrl:dophinAh1000Source},
+  {id:"dophin-ah-1001-25",category:"heater",brand:"Dophin",model:"AH-1001 25 W",specifications:"Termostatlı, 26–28 °C ön ayarlı ısıtıcı · tatlı ve deniz suyu · 25 W · 30 litreye kadar",powerW:25,recommendedMaxL:30,sourceUrl:dophinAh1000Source},
+  // Sera: ürün sayfası hacmi ve ürün numarasını, kılavuz debiyi ve gücü yazıyor.
+  {id:"sera-uvc-xtreme-800",category:"filter",brand:"Sera",model:"UVC-Xtreme 800",specifications:"Elektronik ayarlı, amalgam UV-C lambalı dış filtre · 24 V DC · 450–840 L/saat · azami 24 W · 5 W UV-C · 100–800 litre · ürün no. 32147",ratedFlowLph:840,powerW:24,integratedUvcW:5,recommendedMinL:100,recommendedMaxL:800,adjustableFlow:true,sourceUrl:seraUvcXtremeSource,additionalSourceUrls:[seraUvcXtremeManual]},
+  {id:"sera-uvc-xtreme-1200",category:"filter",brand:"Sera",model:"UVC-Xtreme 1200",specifications:"Elektronik ayarlı, amalgam UV-C lambalı dış filtre · 24 V DC · 570–1220 L/saat · azami 34 W · 5 W UV-C · 200–1200 litre · ürün no. 32148",ratedFlowLph:1220,powerW:34,integratedUvcW:5,recommendedMinL:200,recommendedMaxL:1200,adjustableFlow:true,sourceUrl:seraUvcXtremeSource,additionalSourceUrls:[seraUvcXtremeManual]},
+  {id:"sera-bioactive-if-400-uv",category:"filter",brand:"Sera",model:"bioactive IF 400 + UV",specifications:"Yüzey ve yan emişli, ayarlanabilir FP 750 pompalı UV-C iç filtre · 750 L/saat · 12 W pompa · 5 W UV-C · 400 litreye kadar · ürün no. 30598",ratedFlowLph:750,integratedUvcW:5,recommendedMaxL:400,adjustableFlow:true,sourceUrl:"https://www.sera.de/en/product/freshwater-aquarium/sera-bioactive-if-400-uv/",additionalSourceUrls:["https://www.sera.de/fileadmin/user_upload/manuals/sourcefiles/30598_sera_bioactive_IF_400UV_2014-08_INT.pdf"]},
+  {id:"sera-internal-filter-f400-adjustable",category:"filter",brand:"Sera",model:"internal filter F400 adjustable",specifications:"Ayarlanabilir, ince süngerli iç filtre · 230 V / 50 Hz · 400 L/saat · 4 W · ürün no. 06821",ratedFlowLph:400,powerW:4,adjustableFlow:true,sourceUrl:seraInternalFilterFSource,additionalSourceUrls:[seraInternalFilterFManual]},
+  {id:"sera-internal-filter-f700-adjustable",category:"filter",brand:"Sera",model:"internal filter F700 adjustable",specifications:"Ayarlanabilir, ince süngerli iç filtre · 230 V / 50 Hz · 700 L/saat · 5 W · ürün no. 06825",ratedFlowLph:700,powerW:5,adjustableFlow:true,sourceUrl:seraInternalFilterFSource,additionalSourceUrls:[seraInternalFilterFManual]},
+  {id:"sera-internal-filter-f1200-adjustable",category:"filter",brand:"Sera",model:"internal filter F1200 adjustable",specifications:"Ayarlanabilir, ince süngerli iç filtre · 230 V / 50 Hz · 1200 L/saat · 15 W · ürün no. 06827",ratedFlowLph:1200,powerW:15,adjustableFlow:true,sourceUrl:seraInternalFilterFSource,additionalSourceUrls:[seraInternalFilterFManual]},
+  // Tropical: yalnız ürün adındaki litre ile İngilizce açıklamanın aynı olduğu Standard 60 alındı.
+  {id:"tropical-cristal-standard-60",category:"filter",brand:"Tropical",model:"Cristal Standard Filter 60 l",specifications:"Hava motoruyla çalışan biyolojik sünger filtre · tatlı ve deniz suyu · 60 litreye kadar · ürün no. 00215",recommendedMaxL:60,requiresAirPump:true,sourceUrl:"https://tropical.pl/tropical/product/-cristal-standard-filter-60-l"},
+] satisfies EquipmentProfile[]).map((item): EquipmentProfile => ({ ...item, verifiedAt: canberkPackage1VerifiedAt }));
+// Canberk'in dalından paket 3 (2026-11-29, motor 1.23.0, karar 0049): üreticinin "No constant temperature heating, do place a thermometer to read
+// water temperature." dediği ısıtıcı. `requiresExternalTemperatureControl` yalnız üreticinin bunu açıkça yazdığı cihazda true olur.
+const canberkPackage3Equipment: EquipmentProfile[] = [
+  {id:"dophin-ah-1002-10",category:"heater",brand:"Dophin",model:"AH-1002 10 W",specifications:"Sabit sıcaklık kontrolü olmayan ısıtıcı · tatlı ve deniz suyu · üretici suyun sıcaklığını termometreyle izlemeyi istiyor · 10 W · 20 litreye kadar",powerW:10,recommendedMaxL:20,requiresExternalTemperatureControl:true,sourceUrl:dophinAh1000Source,verifiedAt:"2026-11-29"},
+];
+
 export const hardwareEquipmentCatalog: EquipmentProfile[] = [
   ...fluvalCurrentPSeriesHeaters,
   ...fluvalCurrentPumpsAndSkimmers,
@@ -2780,4 +2852,6 @@ export const hardwareEquipmentCatalog: EquipmentProfile[] = [
   ...eheimCurrentSmartEquipment,
   ...eheimCurrentInternalAndHangOnFilters,
   ...e4ShopEquipment,
+  ...canberkPackage1Equipment,
+  ...canberkPackage3Equipment,
 ];

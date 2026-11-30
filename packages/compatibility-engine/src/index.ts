@@ -132,6 +132,11 @@ export interface EquipmentProfileInput {
   /** Ana filtrenin yerine geçmeyen yardımcı filtre (ör. yüzey skimmeri). */
   auxiliaryFiltration?: boolean;
   capacityDataNote?: string;
+  /**
+   * Motor 1.23.0 (karar 0049): üreticisi ısıtıcının sabit sıcaklık kontrolü olmadığını açıkça yazıyor (ör. Dophin AH-1002).
+   * Yalnız kaynakta yazıyorsa true; elle girilen ve katalog dışı ısıtıcılarda yoktur.
+   */
+  requiresExternalTemperatureControl?: boolean;
 }
 
 /** Bilgi çözümleyici: motorun kataloğa (veya ileride veritabanına) açılan tek kapısı. */
@@ -474,6 +479,10 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
  const heaterDataReady=manufacturerHeaterRanges.length>0||heaterPowerW>0;
  // Isıtıcı yoksa: tropikal bir canlı varsa ısıtıcı ölçütü tehlikededir (1.14.0'dan beri `heaterMissing` uyarısıyla aynı tanım, karar 0037).
  const tropicalProfiles=profiles.filter(({profile})=>isTropical(profile!));
+ // 1.23.0 (karar 0049): sabit sıcaklık kontrolü olmayan ısıtıcı yalnız sarı uyarı verir; puanı, ölçütleri ve hükmü değiştirmez (ürün sahibinin kararı
+ // 2026-11-30). Gücü ve hacmi kapasite hesabına bugünkü gibi girer (suyu gerçekten ısıtır). `alone` yalnız metni seçer: kullanılabilir ısıtıcıların
+ // hepsi işaretliyse true; işaretsiz bir ısıtıcı da varsa öneri cihazı çıkarmaktır (öbür cihaz hakkında iddia kurulmaz). `count` cihaz sayısıdır (tekil/çoğul).
+ const unregulatedHeaters=heaters.filter(h=>h.requiresExternalTemperatureControl);
  const heaterScore=heaters.length?(heaterDataReady?(heaterFit?95:45):60):tropicalProfiles.length?35:75;
  // 1.14.0 (karar 0037): filtre ve ısıtıcı yokluğu ham ekipman listesine bakar; katalog dışı ya da doğrulanmamış kayıt da "kayıtlı" sayılır
  // (onlar için eşleşmeyen ya da doğrulanmamış ekipman uyarısı çıkar). Pasif kayıt (filtre parçası, taban ısıtma kablosu) sayılmaz.
@@ -524,6 +533,8 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
  ];
  const warnings:HealthAnalysis["warnings"]=[];
  const fmt=(value:number,digits=3)=>String(Number(value.toFixed(digits))).replace(".",",");
+ // 1.22.0 (karar 0048): özgül ağırlık her zaman en az üç ondalıkla yazılır ("1,020"; sondaki sıfır atılmaz), dört ondalıklı ölçüm korunur ("1,0169").
+ const sgText=(value:number)=>{const [whole,fraction=""]=fmt(value,4).split(",");return `${whole},${fraction.padEnd(3,"0")}`;};
  const nameList=(names:string[])=>names.length>1?`${names.slice(0,-1).join(", ")} ve ${names[names.length-1]}`:names[0];
  const celsius=(value:number)=>`${fmt(value,2)} °C`;
  const commonNames=(entries:typeof profiles)=>entries.map(({profile})=>profile!.commonName);
@@ -545,6 +556,7 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
  if(turnover>targetMax)warnings.push({level:"warning",title:"Filtre akışı güçlü olabilir",message:`Tahmini ${turnover.toFixed(1)} çevrim/saat. Düşük akıntı seven türler için çıkışı dağıtmayı düşün.`,code:"strongFlow",params:{turnover}});
  if(filterFit==="warning"||filterFit==="danger"){const volume=aquarium.netVolumeLiters;const cycles=ratedTurnover.toFixed(1).replace(".",",");if(sizedByManufacturer){const capacityText=sizedFilters.length>1?`filtrelerin üreticilerince önerilen toplam hacmin (${filterOkL} L)`:`filtrenin üreticisinin önerdiği en büyük hacmin (${filterOkL} L)`;warnings.push(filterFit==="danger"?{level:"danger",title:"Filtre bu akvaryum için küçük",message:`Akvaryumun net hacmi (${volume} L), ${capacityText} %50'den fazla üstünde. Akvaryuma uygun bir filtre ekleyin.`,code:"filterTooSmallManufacturer",params:{volume,liters:filterOkL,multiple:sizedFilters.length>1}}:{level:"warning",title:"Filtre üretici önerisinin üstünde",message:`Akvaryumun net hacmi (${volume} L), ${capacityText} üstünde. Filtre bakımını sık yapın; canlı eklemeden önce daha büyük bir filtre düşünün.`,code:"filterOverManufacturer",params:{volume,liters:filterOkL,multiple:sizedFilters.length>1}});}else if(sizedByFlow){warnings.push(filterFit==="danger"?{level:"danger",title:"Filtre debisi yetersiz",message:`Üretici hacim önerisi olmadığı için etiket debisine bakıldı: akvaryumun suyu saatte yaklaşık ${cycles} kez dolaşıyor. Hortum ve filtre malzemesiyle gerçek debi bunun yaklaşık yarısına iner; akvaryuma uygun bir filtre ekleyin.`,code:"filterFlowInsufficient",params:{turnover:ratedTurnover}}:{level:"warning",title:"Filtre debisi düşük olabilir",message:`Üretici hacim önerisi olmadığı için etiket debisine bakıldı: akvaryumun suyu saatte yaklaşık ${cycles} kez dolaşıyor, önerilen en az ${FILTER_MIN_RATED_TURNOVER}. Filtre kirlendikçe gerçek debi daha da düşer.`,code:"filterFlowLow",params:{turnover:ratedTurnover,min:FILTER_MIN_RATED_TURNOVER}});}else{warnings.push(filterFit==="danger"?{level:"danger",title:"Filtre bu akvaryum için küçük",message:`Akvaryumun net hacmi (${volume} L), filtrelerin üretici önerisi ve etiket debisine göre karşılayabildiği en büyük hacmin (${Math.round(filterLimitL)} L) üstünde. Akvaryuma uygun bir filtre ekleyin.`,code:"filterTooSmallMixed",params:{volume,liters:Math.round(filterLimitL)}}:{level:"warning",title:"Filtre kapasitesi düşük olabilir",message:`Akvaryumun net hacmi (${volume} L), filtrelerin üretici önerisi ve etiket debisine göre uygun olduğu hacmin (${Math.round(filterOkL)} L) üstünde. Filtre bakımını sık yapın; canlı eklemeden önce daha güçlü bir filtre düşünün.`,code:"filterCapacityLow",params:{volume,liters:Math.round(filterOkL)}});}}
  if(heaterDataReady&&!heaterFit)warnings.push({level:heaterTooSmall?"danger":"warning",title:heaterTooSmall?"Isıtıcı gücü yetersiz olabilir":heaterTooLarge?"Isıtıcı akvaryuma göre güçlü olabilir":"Isıtıcı hacimle eşleşmiyor",message:heaterTooSmall?"Seçilen ısıtıcının üretici hacim aralığı veya watt kapasitesi bu akvaryum için düşük kalıyor.":heaterTooLarge?"Yüksek güçlü ısıtıcı küçük hacimde sıcaklığı hızlı değiştirebilir. Güvenilir termostat ve doğru konumlandırma önemlidir.":"Seçilen ısıtıcının katalog hacim aralığı bu akvaryumu kapsamıyor.",code:heaterTooSmall?"heaterTooSmall":heaterTooLarge?"heaterTooLarge":"heaterMismatch",params:{}});
+ if(unregulatedHeaters.length){const names=[...new Set(unregulatedHeaters.map(h=>`${h.brand} ${h.model}`))];const alone=unregulatedHeaters.length===heaters.length;const count=unregulatedHeaters.length;const many=count>1;warnings.push({level:"warning",title:"Isıtıcıda sabit sıcaklık kontrolü yok",message:`${nameList(names)}: ${names.length>1?"üreticileri":"üreticisi"} ${many?"bu cihazlarda":"bu cihazda"} sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. ${alone?`Önerimiz: ${many?"cihazları":"cihazı"} harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.`:`Önerimiz: ${many?"cihazları":"cihazı"} harici bir termostata bağlayın ya da çıkarın.`}`,code:"externalThermostatRequired",params:{names,count,alone}});}
  for(const {profile} of habitatIssues)warnings.push({level:"danger",title:profile!.commonName+": akvaryum türü uyumsuz",message:profile!.commonName+", "+(aquarium.type==="freshwater"?"tatlı su":aquarium.type==="saltwater"?"tuzlu su":"acı su")+" akvaryumunda güvenli kabul edilmez. Canlı profilinin desteklediği su türüne uygun ayrı bir akvaryum seçin.",code:"habitatMismatch",params:{name:profile!.commonName,aquariumType:aquarium.type}});
  if((salinityProfiles.length>0||(marine!==undefined&&animals.length>0))&&latest?.specificGravity===undefined)warnings.push({level:"warning",title:"Özgül ağırlık ölçümü gerekli",message:"Deniz canlılarının tuzluluk uyumu değerlendirilemedi. Refraktometre veya hidrometre ile özgül ağırlık ölçümü ekleyin.",code:"salinityReadingNeeded",params:{}});
  if(salinityIssues.length)warnings.push({level:"danger",title:"Özgül ağırlık canlı aralığı dışında",message:salinityIssues.length+" canlı için son özgül ağırlık ölçümü güvenli katalog aralığının dışında.",code:"salinityOutOfRange",params:{count:salinityIssues.length}});
@@ -553,9 +565,10 @@ export function createAnalyzer(resolver:KnowledgeResolver):AnalyzeAquarium{
   const targetName=marine.profile==="fishOnly"?"yalnız balıklı akvaryum":"omurgasızlı akvaryum";
   const range=(row:MarineRow)=>row.min!==undefined?`${fmt(row.min)}–${fmt(row.max!)}`:`en çok ${fmt(row.max!)}`;
   for(const row of marine.rows.filter(row=>(row.status==="warning"||row.status==="danger")&&row.value!==undefined)){
-   const value=row.value!;const marineParams={value,...(row.min!==undefined?{min:row.min}:{}),max:row.max!,profile:marine.profile,direction:value>row.max!?"high":"low"};
-   if(row.parameter==="specificGravity")warnings.push(row.status==="danger"?{level:"danger",title:"Özgül ağırlık güvenli aralığın dışında",message:`Son ölçüm ${fmt(value)}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${fmt(MARINE_SPECIFIC_GRAVITY_SAFE[0])}–${fmt(MARINE_SPECIFIC_GRAVITY_SAFE[1])}). Tuzluluğu yavaşça hedefe getirin.`,code:"marineSpecificGravityDanger",params:marineParams}
-    :{level:"warning",title:"Özgül ağırlık hedefin dışında",message:`OATA'nın ${targetName} hedefi ${range(row)}; son ölçüm ${fmt(value)}.`,code:"marineSpecificGravity",params:marineParams});
+   // 1.22.0 (karar 0048): yalnız balıklı özgül ağırlıkta hedefin altındaki kabul edilebilir uç (`acceptableMin`) da yazılır.
+   const value=row.value!;const marineParams={value,...(row.min!==undefined?{min:row.min}:{}),max:row.max!,...(row.acceptableMin!==undefined?{acceptableMin:row.acceptableMin}:{}),profile:marine.profile,direction:value>row.max!?"high":"low"};
+   if(row.parameter==="specificGravity")warnings.push(row.status==="danger"?{level:"danger",title:"Özgül ağırlık güvenli aralığın dışında",message:`Son ölçüm ${sgText(value)}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${sgText(MARINE_SPECIFIC_GRAVITY_SAFE[0])}–${sgText(MARINE_SPECIFIC_GRAVITY_SAFE[1])}). Tuzluluğu yavaşça hedefe getirin.`,code:"marineSpecificGravityDanger",params:marineParams}
+    :{level:"warning",title:"Özgül ağırlık hedefin dışında",message:`OATA'nın ${targetName} hedefi ${sgText(row.min!)}–${sgText(row.max!)}${row.acceptableMin!==undefined?` (${sgText(row.acceptableMin)}'ye kadar kabul edilebilir)`:""}; son ölçüm ${sgText(value)}.`,code:"marineSpecificGravity",params:marineParams});
    if(row.parameter==="ph")warnings.push({level:"warning",title:"pH hedefin dışında",message:`OATA'nın ${targetName} hedefi pH ${range(row)}; son ölçüm ${fmt(value,2)}.`,code:"marinePh",params:marineParams});
    if(row.parameter==="kh")warnings.push({level:"warning",title:"KH hedefin dışında",message:`OATA'nın ${targetName} hedefi KH ${range(row)} dKH; son ölçüm ${fmt(value,2)} dKH.`,code:"marineKh",params:marineParams});
    // 100 mg/L'nin üstünde su kalitesi kuralının tehlike uyarısı yeter.

@@ -45,8 +45,13 @@ const outsideRange = (p: EngineTextParams) =>
     : list(p, "above").length
       ? `above the source range for ${nameList(list(p, "above"))}.`
       : `below the source range for ${nameList(list(p, "below"))}.`;
-const marineTarget = (p: EngineTextParams) => (str(p, "profile") === "fishOnly" ? "fish-only aquarium" : "aquarium with invertebrates");
+/** With its article ("a fish-only aquarium", "an aquarium with invertebrates"). */
+const marineTarget = (p: EngineTextParams) => (str(p, "profile") === "fishOnly" ? "a fish-only aquarium" : "an aquarium with invertebrates");
 const marineRange = (p: EngineTextParams, f: EngineTextFormat) => `${f.measurement(num(p, "min"), 3)}–${f.measurement(num(p, "max"), 3)}`;
+const sgRange = (p: EngineTextParams, f: EngineTextFormat) => `${f.specificGravity(num(p, "min"))}–${f.specificGravity(num(p, "max"))}`;
+/** Engine 1.22.0 (decision 0048): acceptable lower end below the fish-only specific gravity target; a low reading is compared with it. */
+const hasAcceptable = (p: EngineTextParams) => "acceptableMin" in p;
+const acceptableNote = (p: EngineTextParams, f: EngineTextFormat) => (hasAcceptable(p) ? ` (acceptable down to ${f.specificGravity(num(p, "acceptableMin"))})` : "");
 /** The group of species that should not be mixed (engine 1.19.0, decision 0044). */
 const groupName = (group: string) =>
   ({ clownfish: "clownfish", hermitCrab: "hermit crab", grammaDottyback: "gramma and dottyback" } as Record<string, string>)[group] ?? "related";
@@ -189,6 +194,15 @@ export const enEngine: EngineMessages = {
       title: fixed("The heater may be strong for the aquarium"),
       message: fixed("A high-power heater can change the temperature quickly in a small volume. A reliable thermostat and correct placement are important."),
     },
+    externalThermostatRequired: {
+      title: fixed("Heater without constant temperature control"),
+      message: (p) => {
+        const many = num(p, "count") > 1;
+        const makers = list(p, "names").length > 1;
+        const it = many ? "them" : "it";
+        return `${nameList(list(p, "names"))}: ${makers ? "the manufacturers state" : "the manufacturer states"} that ${many ? "these devices have" : "this device has"} no constant temperature control and ${makers ? "ask" : "asks"} you to check the water temperature with a thermometer. ${flag(p, "alone") ? `We suggest connecting ${it} to an external thermostat or using a heater with a thermostat instead.` : `We suggest connecting ${it} to an external thermostat or removing ${it}.`}`;
+      },
+    },
     heaterMismatch: {
       title: fixed("The heater does not match the volume"),
       message: fixed("The selected heater's catalog volume range does not cover this aquarium."),
@@ -210,24 +224,24 @@ export const enEngine: EngineMessages = {
     marineSpecificGravity: {
       title: fixed("Specific gravity off target"),
       message: (p, f) =>
-        `OATA's target for a ${marineTarget(p)} is ${marineRange(p, f)}; latest reading ${f.measurement(num(p, "value"), 3, str(p, "direction") === "high" ? num(p, "max") : num(p, "min"))}.`,
+        `OATA's target for ${marineTarget(p)} is ${sgRange(p, f)}${acceptableNote(p, f)}; latest reading ${f.specificGravity(num(p, "value"), str(p, "direction") === "high" ? num(p, "max") : hasAcceptable(p) ? num(p, "acceptableMin") : num(p, "min"))}.`,
     },
     marineSpecificGravityDanger: {
       title: fixed("Specific gravity outside the safe range"),
       message: (p, f) =>
-        `Latest reading ${f.measurement(num(p, "value"), 3, marineSpecificGravityDangerBound(str(p, "profile"), str(p, "direction")))}. None of OATA's home aquarium targets covers this value (${f.measurement(MARINE_SPECIFIC_GRAVITY_SAFE_MIN, 3)}–${f.measurement(MARINE_SPECIFIC_GRAVITY_SAFE_MAX, 3)}). Bring the salinity to the target slowly.`,
+        `Latest reading ${f.specificGravity(num(p, "value"), marineSpecificGravityDangerBound(str(p, "profile"), str(p, "direction")))}. None of OATA's home aquarium targets covers this value (${f.specificGravity(MARINE_SPECIFIC_GRAVITY_SAFE_MIN)}–${f.specificGravity(MARINE_SPECIFIC_GRAVITY_SAFE_MAX)}). Bring the salinity to the target slowly.`,
     },
     marinePh: {
       title: fixed("pH off target"),
-      message: (p, f) => `OATA's target for a ${marineTarget(p)} is pH ${marineRange(p, f)}; latest reading ${f.measurement(num(p, "value"), 2)}.`,
+      message: (p, f) => `OATA's target for ${marineTarget(p)} is pH ${marineRange(p, f)}; latest reading ${f.measurement(num(p, "value"), 2)}.`,
     },
     marineKh: {
       title: fixed("KH off target"),
-      message: (p, f) => `OATA's target for a ${marineTarget(p)} is KH ${marineRange(p, f)} dKH; latest reading ${f.measurement(num(p, "value"), 2)} dKH.`,
+      message: (p, f) => `OATA's target for ${marineTarget(p)} is KH ${marineRange(p, f)} dKH; latest reading ${f.measurement(num(p, "value"), 2)} dKH.`,
     },
     marineNitrate: {
       title: fixed("Nitrate above target"),
-      message: (p, f) => `OATA's target for a ${marineTarget(p)} is nitrate at most ${f.measurement(num(p, "max"), 3)} mg/L; latest reading ${f.measurement(num(p, "value"), 2)} mg/L.`,
+      message: (p, f) => `OATA's target for ${marineTarget(p)} is nitrate at most ${f.measurement(num(p, "max"), 3)} mg/L; latest reading ${f.measurement(num(p, "value"), 2)} mg/L.`,
     },
     invalidReading: {
       title: fixed("Invalid water reading"),

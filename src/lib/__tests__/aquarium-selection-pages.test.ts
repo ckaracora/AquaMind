@@ -1,9 +1,9 @@
 import { createElement, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { messagesFor } from "@aquamind/localization";
+import { loadLocaleBundle, messagesFor } from "@aquamind/localization";
 import { aquariums as seedAquariums } from "@/data/mock-data";
-import type { Aquarium, Equipment, MaintenanceTask, Plant, WaterParameters } from "@/types/aquarium";
+import type { Aquarium, Equipment, Livestock, MaintenanceTask, Plant, WaterParameters } from "@/types/aquarium";
 
 // Ekipman, bitki, su ve bakım sayfalarında seçili akvaryum (hata 2026-11-11; canlılar sayfasıyla aynı kök neden, bkz.
 // aquarium-selection.test.ts). Sağlayıcı ilk çizimde örnek veriyle başlar, kullanıcının akvaryumları depodan sonra gelir. Sayfalar seçimi
@@ -13,6 +13,7 @@ import type { Aquarium, Equipment, MaintenanceTask, Plant, WaterParameters } fro
 // `useState` değerleri iki çizim arasında React'teki gibi korunur (ilk çizimin başlangıç değeri kalır). Kullanıcının düğmeye basması
 // (pencereyi açması) ikinci çizimden önce sayfanın pencere durumuna yazılır. Veri ve dil sağlayıcısı yerine sınama değerleri verilir.
 const store = vi.hoisted(() => ({
+  locale: "tr" as "tr" | "en" | "es",
   data: {} as Record<string, unknown[]>,
   /** Sayfanın kendi durumları: ilk `pageStates` `useState` çağrısı. Sonrakiler (pencere bileşenleri) React'in kendi durumudur. */
   slots: new Map<number, unknown>(),
@@ -51,11 +52,11 @@ vi.mock("@/providers/aquarium-provider", () => {
 });
 vi.mock("@/providers/i18n-provider", async () => {
   const { messagesFor: messages } = await import("@aquamind/localization");
-  return { useI18n: () => ({ t: messages("tr"), locale: "tr" }) };
+  return { useI18n: () => ({ t: messages(store.locale), locale: store.locale }) };
 });
 vi.mock("@/lib/use-display-format", async () => {
   const { createDisplayFormat: format } = await import("@aquamind/localization");
-  return { useDisplayFormat: () => format("tr", { temperature: "celsius", volume: "liters", dateFormat: "day-first" }) };
+  return { useDisplayFormat: () => format(store.locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" }) };
 });
 // Ayrı parça yükleyen kancalar: çizimde yükleme yapılmaz; sayfanın durum sırasına da girmezler.
 vi.mock("@/lib/use-equipment-text", () => ({ useEquipmentText: () => (text: string) => text }));
@@ -113,6 +114,7 @@ const waterPage: PageSetup = { page: WaterPage, states: 2, open: 1 };
 const maintenancePage: PageSetup = { page: MaintenancePage, states: 3, open: 2 };
 
 type ShowOptions = {
+  locale?: "tr" | "en" | "es";
   /** İlk çizimdeki akvaryumlar (varsayılan: örnek veri). */
   first?: Aquarium[];
   /** İkinci çizimdeki akvaryumlar (varsayılan: kullanıcının iki akvaryumu). */
@@ -125,6 +127,7 @@ type ShowOptions = {
   set?: Record<number, unknown>;
 };
 const show = (setup: PageSetup, options: ShowOptions = {}) => {
+  store.locale = options.locale ?? "tr";
   store.pageStates = setup.states;
   store.slots = new Map();
   store.search = options.search ?? "";
@@ -178,6 +181,43 @@ const expectNoAquariumState = (setup: PageSetup, addLabel: string) => {
   expect(buttonWith(html, addLabel)).not.toMatch(disabledButton);
   expect(plain(html)).not.toContain(t.water.noAquarium);
 };
+
+describe("1.22.0: deniz ölçüm formu ve geçmişi", () => {
+  it.each(["tr", "en", "es"] as const)("%s: Ca/Mg yalnız omurgasızlı deniz akvaryumunda; SG en az üç ondalık", async (locale) => {
+    await loadLocaleBundle(locale);
+    const messages = messagesFor(locale);
+    const cases = [["freshwater", "fish"], ["freshwater", "shrimp"], ["brackish", "shrimp"], ["saltwater", "fish"], ["saltwater", "shrimp"], ["saltwater", "other"]] as const;
+    for (const [type, category] of cases) {
+      const label = `${type} ${category}`;
+      const expected = type === "saltwater" && category !== "fish";
+      const aquarium = tank("marine-test", "Test", type);
+      const animals: Livestock[] = [{ id: "l-1", aquariumId: aquarium.id, commonName: "Deneme canlısı", category, quantity: 1, addedAt: "2026-01-01" }];
+      const reading = { ...readingOf(aquarium.id), specificGravity: 1.020, calcium: 423, magnesium: 987 };
+      const setup = { first: [aquarium], then: [aquarium], open: true, locale, data: { waterReadings: [reading], livestock: animals } };
+      const html = show(waterPage, setup);
+      for (const key of ["calcium", "magnesium"] as const) {
+        expect(html.includes(`name="${key}"`), label).toBe(expected);
+        expect(plain(html).includes(messages.water.formFields[key]), label).toBe(expected);
+      }
+      // Özet "Bilgi" etiketi ve mercan notu yalnız omurgasızlıda; özet kutusu + iki geçmiş. Yalnız balıkta eski değer yalnız iki geçmişte; tatlı ve acı suda yok.
+      const note = messages.water.marineTargets("", "").split(":")[0];
+      expect(plain(html).includes(note), label).toBe(expected);
+      for (const value of ["423", "987"]) expect(plain(html).split(value).length - 1, `${label} ${value}`).toBe(expected ? 3 : type === "saltwater" ? 2 : 0);
+      // Eski değer yoksa yalnız balıklı geçmişte boş sütun da yoktur.
+      const empty = show(waterPage, { ...setup, data: { waterReadings: [readingOf(aquarium.id)], livestock: animals } });
+      for (const key of ["calcium", "magnesium"] as const) expect(empty.includes(`>${messages.water.fields[key]}<`), label).toBe(expected);
+      // Özet, mobil geçmiş ve masaüstü geçmişi aynı hassasiyeti korur.
+      const sg = locale === "tr" ? "1,020" : "1.020";
+      expect(plain(html).split(sg).length - 1).toBeGreaterThanOrEqual(3);
+      show(waterPage, setup);
+      send({ measuredAt: "2026-11-29T12:00", ph: "7", calcium: "420", magnesium: "1300" });
+      const saved = store.added[0] as WaterParameters;
+      expect(saved.aquariumId).toBe(aquarium.id);
+      expect(saved.calcium).toBe(expected ? 420 : undefined);
+      expect(saved.magnesium).toBe(expected ? 1300 : undefined);
+    }
+  });
+});
 
 describe("ekipman sayfasında seçili akvaryum", () => {
   it("örnek veriden kalan seçimde kullanıcının ilk akvaryumu seçilir ve ekipmanı görünür", () => {

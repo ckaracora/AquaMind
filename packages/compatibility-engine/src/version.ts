@@ -123,5 +123,18 @@
 // boy oranına dayanan av uyarısı en çok "dikkat" kalır. "Tek tutulmalı" kaydında kaynağın kabul ettiği büyük grup (`groupFrom`) ve üstü uyarı almaz, çift
 // ile bu sayı arasındaki grup sarı `conspecificSmallGroup` alır. Birbirine karıştırılmayan gruplara keşiş yengeçleri ve gramma-dottyback eklendi. Yeni sabit
 // (`SPACE_TOTAL_RATIO`), uyarı kodları, kesin tehlike koşulu ve uyarı koşulu değiştiği için kural seti 1.18.0. Sonuç nesnesinin biçimi değişmez.
-export const ENGINE_VERSION = "1.21.0";
-export const RULESET_VERSION = "1.18.0";
+//
+// 1.22.0: deniz suyu hedefleri 2 (bkz. docs/DECISIONS/0048-deniz-suyu-hedefleri-2.md; ürün sahibinin onayı 2026-11-29; veri dondurması bu iş için
+// ürün sahibinin kararıyla açıldı). İki hedefte pH 8,0–8,3 (önce 8,0–8,2). Omurgasızlı akvaryumda kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L
+// yalnız bilgi satırıdır (kaynaklar mercan içindir): uyarı vermez, puana girmez (ürün sahibinin kararı, 2026-11-30). Yalnız balıklı akvaryumda KH 8–12 dKH yalnız bilgi satırı. Yalnız balıklı özgül ağırlık hedefi 1,020–1,025 gösterilir, 1,017–1,020
+// kabul edilebilir (`acceptableMin`, satırda `acceptable: true`): değerlendirme 1.17.0'daki gibidir, puan değişmez; uyarı değişkenlerine `acceptableMin`
+// eklenir. Ölçüm kaydına isteğe bağlı `calcium` ve `magnesium` alanları gelir (göç yok). Gömülü eşikler değiştiği için kural seti 1.19.0; yeni uyarı kodu yoktur.
+//
+// 1.23.0: sabit sıcaklık kontrolü olmayan ısıtıcı (bkz. docs/DECISIONS/0049-harici-termostat-gerektiren-isitici.md; fikir Canberk'in dalından, ürün sahibinin
+// kararı 2026-11-30: "Düşmesin, sarı uyarı"). Ekipman profilinde `requiresExternalTemperatureControl` (yalnız üreticinin sabit sıcaklık kontrolü olmadığını
+// açıkça yazdığı cihazda; bugün Dophin AH-1002). Kullanılabilir ısıtıcılardan biri böyleyse sarı `externalThermostatRequired`; puan, ölçütler ve hüküm
+// değişmez. `alone` yalnız metni seçer (yanında işaretsiz ısıtıcı var mı). Cihazın gücü ve hacmi kapasite hesabına bugünkü gibi girer. Elle
+// girilen ve katalog dışı ısıtıcılar kendiliğinden işaretlenmez; geçerli elle değeri olmayan tanınmayan cihaz kullanılabilir listeye girmez. Yeni uyarı
+// kodu ve koşulu geldiği için kural seti 1.20.0. Sonuç nesnesinin biçimi değişmez.
+export const ENGINE_VERSION = "1.23.0";
+export const RULESET_VERSION = "1.20.0";

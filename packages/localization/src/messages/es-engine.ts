@@ -49,6 +49,10 @@ const outsideRange = (p: EngineTextParams) =>
       : `por debajo del rango de ${nameList(list(p, "below"))} según la fuente.`;
 const marineTarget = (p: EngineTextParams) => (str(p, "profile") === "fishOnly" ? "acuario solo con peces" : "acuario con invertebrados");
 const marineRange = (p: EngineTextParams, f: EngineTextFormat) => `${f.measurement(num(p, "min"), 3)}–${f.measurement(num(p, "max"), 3)}`;
+const sgRange = (p: EngineTextParams, f: EngineTextFormat) => `${f.specificGravity(num(p, "min"))}–${f.specificGravity(num(p, "max"))}`;
+/** Motor 1.22.0 (decisión 0048): extremo inferior aceptable bajo el objetivo de gravedad específica solo con peces; una medición baja se compara con él. */
+const hasAcceptable = (p: EngineTextParams) => "acceptableMin" in p;
+const acceptableNote = (p: EngineTextParams, f: EngineTextFormat) => (hasAcceptable(p) ? ` (aceptable: ${f.specificGravity(num(p, "acceptableMin"))} como mínimo)` : "");
 /** Grupo de especies que no deben mezclarse (motor 1.19.0, decisión 0044). */
 const groupName = (group: string) =>
   ({ clownfish: "de pez payaso", hermitCrab: "de cangrejo ermitaño", grammaDottyback: "de grama y dottyback" } as Record<string, string>)[group] ?? "del mismo grupo";
@@ -191,6 +195,15 @@ export const esEngine: EngineMessages = {
       title: fixed("El calentador puede ser muy potente para el acuario"),
       message: fixed("Un calentador de alta potencia puede cambiar la temperatura rápidamente en un volumen pequeño. Son importantes un termostato confiable y una ubicación correcta."),
     },
+    externalThermostatRequired: {
+      title: fixed("Calentador sin control de temperatura constante"),
+      message: (p) => {
+        const many = num(p, "count") > 1;
+        const makers = list(p, "names").length > 1;
+        const it = many ? "los" : "lo";
+        return `${nameList(list(p, "names"))}: ${makers ? "los fabricantes indican" : "el fabricante indica"} que ${many ? "estos dispositivos no tienen" : "este dispositivo no tiene"} control de temperatura constante y ${makers ? "piden" : "pide"} vigilar la temperatura del agua con un termómetro. ${flag(p, "alone") ? `Te sugerimos conectar${it} a un termostato externo o usar en su lugar un calentador con termostato.` : `Te sugerimos conectar${it} a un termostato externo o retirar${it}.`}`;
+      },
+    },
     heaterMismatch: {
       title: fixed("El calentador no corresponde al volumen"),
       message: fixed("El rango de volumen que indica el catálogo para el calentador seleccionado no cubre este acuario."),
@@ -212,12 +225,12 @@ export const esEngine: EngineMessages = {
     marineSpecificGravity: {
       title: fixed("Gravedad específica fuera del objetivo"),
       message: (p, f) =>
-        `El objetivo de OATA para un ${marineTarget(p)} es ${marineRange(p, f)}; última medición: ${f.measurement(num(p, "value"), 3, str(p, "direction") === "high" ? num(p, "max") : num(p, "min"))}.`,
+        `El objetivo de OATA para un ${marineTarget(p)} es ${sgRange(p, f)}${acceptableNote(p, f)}; última medición: ${f.specificGravity(num(p, "value"), str(p, "direction") === "high" ? num(p, "max") : hasAcceptable(p) ? num(p, "acceptableMin") : num(p, "min"))}.`,
     },
     marineSpecificGravityDanger: {
       title: fixed("Gravedad específica fuera del rango seguro"),
       message: (p, f) =>
-        `Última medición: ${f.measurement(num(p, "value"), 3, marineSpecificGravityDangerBound(str(p, "profile"), str(p, "direction")))}. Ninguno de los objetivos de OATA para acuarios domésticos cubre este valor (${f.measurement(MARINE_SPECIFIC_GRAVITY_SAFE_MIN, 3)}–${f.measurement(MARINE_SPECIFIC_GRAVITY_SAFE_MAX, 3)}). Lleva la salinidad al objetivo poco a poco.`,
+        `Última medición: ${f.specificGravity(num(p, "value"), marineSpecificGravityDangerBound(str(p, "profile"), str(p, "direction")))}. Ninguno de los objetivos de OATA para acuarios domésticos cubre este valor (${f.specificGravity(MARINE_SPECIFIC_GRAVITY_SAFE_MIN)}–${f.specificGravity(MARINE_SPECIFIC_GRAVITY_SAFE_MAX)}). Lleva la salinidad al objetivo poco a poco.`,
     },
     marinePh: {
       title: fixed("pH fuera del objetivo"),

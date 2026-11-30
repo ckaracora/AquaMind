@@ -4015,6 +4015,51 @@ for (const [id, sourceUrl, flow, power, minL, maxL, oldSources] of packageAEquip
 }
 assert.match(equipmentCatalog.find((entry) => entry.id === "sobo-wp-4001")?.specifications ?? "", /saat birimi olmadan yazdığı için debi kullanılmaz/, "Sobo WP-4001 distribütörün birimsiz debisini kullanmamalı ve nedenini söylemeli");
 assert.equal(equipmentCatalog.find((entry) => entry.id === "dophin-980f")?.adjustableFlow, true, "Dophin 980F'in hava ayarı (Malawi İzmir) korunmalı");
+// 2026-11-29 paket 1 (Canberk'in dalından sağlık hesabına giren Dophin, Sera ve Tropical cihazları; ürün sahibinin isteği, karar 0039 madde 2;
+// docs/CATALOG_LOG.md aynı günün bölümü). Her değer üreticinin sayfasında ya da kılavuzunda okundu: [kimlik, debi, güç, en az L, en çok L].
+// Daldan alınmayan değerler: 970F'in hacmi (180 L / 73 gal çelişkili), FC-602'nin debisi (170~200 L/saat aralık), CO₂ dış filtrelerinin gücü
+// (iki değer), IF 400 + UV'nin toplam gücü (kılavuz yalnız pompa 12 W ve lamba 5 W yazıyor), Tropical sünger filtrelerinin çoğunun hacmi.
+const package1Equipment = [
+  ["dophin-950f", 470, 7, undefined, 90], ["dophin-960f", 1030, 16, undefined, 180], ["dophin-970f", 1500, 24.8, undefined, undefined],
+  ["dophin-fb2000f", 400, 5, undefined, 80], ["dophin-f-800", 360, 5.3, undefined, 80], ["dophin-f-1200", 500, 5.8, undefined, 120], ["dophin-f-2000", 800, 16, undefined, 160],
+  ["dophin-fc-601", 670, 6.3, undefined, 130], ["dophin-fc-602", undefined, 3, undefined, 30], ["dophin-fc-603", 280, 4.2, undefined, 55], ["dophin-fc-604", 380, 5, undefined, 75], ["dophin-fc-700", 180, 3, undefined, 35],
+  ["dophin-cf2500", 750, 9.3, undefined, undefined], ["dophin-cf2500-uv", 750, 20.8, undefined, undefined], ["dophin-cf2600", 850, 9.3, undefined, undefined], ["dophin-cf2600-uv", 850, 20.8, undefined, undefined],
+  ["dophin-cf2700", 1200, 13.2, undefined, undefined], ["dophin-cf2700-uv", 1200, 25.5, undefined, undefined], ["dophin-cf2800", 1400, 17, undefined, undefined], ["dophin-cf2800-uv", 1400, 29.3, undefined, undefined],
+  ["dophin-cf-11008", 950, undefined, 120, 200], ["dophin-cf-11308", 1200, undefined, 140, 230], ["dophin-cf-11508", 1450, undefined, 160, 260],
+  ["dophin-cf-12008", 750, undefined, 100, 160], ["dophin-cf-12308", 1000, undefined, 120, 200], ["dophin-cf-12508", 1250, undefined, 140, 230],
+  ["dophin-bp189", 96, 5, 30, 120], ["dophin-bp188", 120, 6.1, 120, 230], ["dophin-bp1", 24, 1.9, 30, 60], ["dophin-ap1600", 100, 1.8, undefined, undefined],
+  ["dophin-ap1500", 36, 1.9, 30, 60], ["dophin-ap1301", 96, 1.8, 40, 80], ["dophin-ap1501", 120, 1.8, 40, 80], ["dophin-ap1502", 144, 2, 120, 200],
+  ["dophin-mf-924", undefined, 25, 5, 25], ["dophin-ah-1011", undefined, 50, 50, 100], ["dophin-ah-1000-10", undefined, 10, undefined, 15], ["dophin-ah-1001-25", undefined, 25, undefined, 30],
+  ["sera-uvc-xtreme-800", 840, 24, 100, 800], ["sera-uvc-xtreme-1200", 1220, 34, 200, 1200], ["sera-bioactive-if-400-uv", 750, undefined, undefined, 400],
+  ["sera-internal-filter-f400-adjustable", 400, 4, undefined, undefined], ["sera-internal-filter-f700-adjustable", 700, 5, undefined, undefined], ["sera-internal-filter-f1200-adjustable", 1200, 15, undefined, undefined],
+  ["tropical-cristal-standard-60", undefined, undefined, undefined, 60],
+];
+assert.equal(new Set(package1Equipment.map(([id]) => id)).size, 45, "Paket 1 45 ayrı kayıt taşımalı");
+assert.deepEqual(["dophin-", "sera-", "tropical-"].map((prefix) => package1Equipment.filter(([id]) => id.startsWith(prefix)).length), [38, 6, 1], "Paket 1: Dophin 38, Sera 6, Tropical 1 kayıt");
+for (const [id, flow, power, minL, maxL] of package1Equipment) {
+  const item = equipmentCatalog.find((entry) => entry.id === id);
+  assert.deepEqual([item?.ratedFlowLph, item?.powerW, item?.recommendedMinL, item?.recommendedMaxL, item?.verifiedAt, item?.capacityDataNote],
+    [flow, power, minL, maxL, "2026-11-29", undefined], `${id} paket 1'de üreticiden okunan değerleri taşımalı`);
+  assert(/^https:\/\/(www\.qimeigroup\.com|www\.sera\.de|tropical\.pl)\//.test(item.sourceUrl), `${id} üreticinin sayfasına bağlanmalı`);
+  assert(!withdrawnEquipmentIds.has(id) && !shopVerified(item), `${id} karar 0019 listelerinde olmamalı`);
+}
+// 2026-11-29 paket 3 (motor 1.23.0, karar 0049): Dophin AH-1002. Üretici sayfası: "AH-1002 (10W) | 20L/5Gal" ve "No constant temperature heating,
+// do place a thermometer to read water temperature." Harici termostat işareti yalnız bu cümleye dayanır; kardeş AH-1000 ve AH-1001 termostatlıdır.
+{
+  const item = equipmentCatalog.find((entry) => entry.id === "dophin-ah-1002-10");
+  assert.deepEqual([item?.category, item?.brand, item?.model, item?.powerW, item?.recommendedMinL, item?.recommendedMaxL, item?.requiresExternalTemperatureControl, item?.sourceUrl, item?.verifiedAt, item?.capacityDataNote],
+    ["heater", "Dophin", "AH-1002 10 W", 10, undefined, 20, true, "https://www.qimeigroup.com/Products_detail/dophin-preset-plastic-heater-ah1000.html", "2026-11-29", undefined], "Dophin AH-1002 üreticinin yazdığı 10 W, 20 L ve sabit sıcaklık kontrolü olmadığı bilgisini taşımalı");
+  assert.match(item.specifications, /Sabit sıcaklık kontrolü olmayan ısıtıcı/, "AH-1002'nin açıklaması termostatsız olduğunu söylemeli");
+  assert(!withdrawnEquipmentIds.has(item.id) && !shopVerified(item), "AH-1002 karar 0019 listelerinde olmamalı");
+  assert.equal(technicalDataReady(item), true, "AH-1002'nin gücü ve hacmi hesaba hazır");
+  // İşaret yalnız üreticinin açıkça yazdığı cihazdadır; katalog taraması (karar 0049) başka cihaz bulmadı.
+  assert.deepEqual(equipmentCatalog.filter((entry) => entry.requiresExternalTemperatureControl).map((entry) => entry.id), ["dophin-ah-1002-10"], "Harici termostat işareti yalnız AH-1002'de");
+  for (const id of ["dophin-ah-1000-10", "dophin-ah-1001-25"]) assert.equal(equipmentCatalog.find((entry) => entry.id === id)?.requiresExternalTemperatureControl, undefined, `${id} termostatlıdır`);
+}
+assert.equal(equipmentCatalog.find((entry) => entry.id === "tropical-cristal-standard-60")?.requiresAirPump, true, "Tropical Cristal Standard hava motoruyla çalışır");
+for (const id of ["sera-uvc-xtreme-800", "sera-uvc-xtreme-1200", "sera-bioactive-if-400-uv"]) {
+  assert.equal(equipmentCatalog.find((entry) => entry.id === id)?.integratedUvcW, 5, `${id} 5 W UV-C lamba taşımalı`);
+}
 for (const model of ["T8-LY", "T8-YW", "T8-JL", "T8-BS", "T12-LY", "T12-JL", "SZ-40D", "SZ-50D", "SZ-60D", "X1", "X3", "X5", "D3", "D5", "D7"]) {
   assert.equal(jenecaProfiles.find((entry) => entry.model === model)?.category, "lighting", `Jeneca ${model} resmî aydınlatma portföyünde bulunmalı`);
 }
@@ -6215,7 +6260,7 @@ assert.equal(giantSnakehead?.verifiedAt, rev14(giantSnakehead?.id, "2026-10-02")
 assert(giantSnakehead?.sourceUrl?.includes("seriouslyfish.com"), "Dev yılanbaş ana bakım kaynağı olarak tür uzmanı profiline bağlanmalı");
 assert(giantSnakehead?.husbandryCaution?.includes("sayısal taban yayımlamayıp") && giantSnakehead?.husbandryCaution?.includes("memeli/kanatlı eti"), "Dev yılanbaş kaynak sınırını ve beslenme güvenliğini açıklamalı");
 assert.equal(speciesForLivestock({commonName:"ZİGZAG EEL",category:"fish",quantity:1}), undefined, "Belirsiz Zigzag eel ticari adı bilimsel kimlik olmadan Half-banded profile bağlanmamalı");
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "monster").length, 41, "Büyük tür kataloğu ayrı Sorubim lima ve iki Pseudoplatystoma profili dahil 41 doğrulanmış profile ulaşmalı (2026-11-12: Metynnis argenteus ve Red Hook eklendi)");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "monster").length, 46, "Büyük tür kataloğu ayrı Sorubim lima ve iki Pseudoplatystoma profili dahil 46 doğrulanmış profile ulaşmalı (2026-11-12: Metynnis argenteus ve Red Hook eklendi; 2026-11-29 Canberk paketi 2: benekli ve kısa burunlu gar, Asya arowanası, iki silver dollar)");
 for (const [id, scientificName, minVolumeL, minTankLengthCm] of [
   ["iridescent-shark-catfish", "Pangasianodon hypophthalmus", 14580, 450],
   ["black-sharkminnow", "Labeo chrysophekadion", 2500, 360],
@@ -6553,7 +6598,7 @@ for (const [id, scientificName, size, volume, length, group, temperature, ph, ex
   assert(profile.sourceUrl?.startsWith("https://"), `${id} güvenilir HTTPS ana kaynağı taşımalı`);
   assert((profile.additionalSourceUrls?.length || 0) >= 2, `${id} en az iki ek doğrulama kaynağını saklamalı`);
 }
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "tetra").length, 35, "Tetra kataloğu ayrı mavi tetra, kalem balığı ve Bentosi profilleri dahil 35 güvenilir profile ulaşmalı (2026-11-12: kör mağara tetrası, gümüş balta balığı, fener tetra eklendi)");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "tetra").length, 40, "Tetra kataloğu ayrı mavi tetra, kalem balığı ve Bentosi profilleri dahil 40 güvenilir profile ulaşmalı (2026-11-12: kör mağara tetrası, gümüş balta balığı, fener tetra eklendi; 2026-11-29 Canberk paketi 2: gerçek kırmızı burun, reed, heliacus, Lowe, sarı fantom)");
 for (const [id, scientificName] of [["coral-red-pencilfish","Nannostomus mortenthaleri"],["purple-pencilfish","Nannostomus rubrocaudatus"]]) {
   const profile = speciesCatalog.find((item) => item.id === id);
   assert.deepEqual(
@@ -7343,7 +7388,7 @@ assert(ocellarisPeacockBass?.husbandryCaution?.includes("10–20 kat") && ocella
 assert.equal(ocellarisPeacockBass?.verifiedAt, rev14(ocellarisPeacockBass?.id, "2026-10-30"), "Ocellaris Peacock Bass güncel doğrulama tarihini taşımalı");
 assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "cichlid").length, 84, "Cichlid kataloğu doğrulanmış Geophagus steindachneri profili dahil 84 profil içermeli (2026-11-12: 11 Malawi, Tanganyika ve Orta Amerika cikleti eklendi)");
 assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "bottom").length, 79, "Dip balığı kataloğu (2026-11-12: Metae, hastatus, siyah kuhli, uçan tilki eklendi; 2026-11-14 E4: leopar yelken vatoz eklendi) ayrı Beaufortia kweichowensis, Gastromyzon stellatus ve Farlowella vittata; gerçek Julii, doğrulanmış Garra türleri, Ninja woodcat ve kesin L146/Ucayalensis profilleri dahil 79 profil içermeli");
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "goby").length, 12, "Goby kataloğu üç ayrı Lipstick Sicyopus türü ve yinelenmeyen iki Blue Neon adayı dahil 12 benzersiz profil içermeli");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "goby").length, 14, "Goby kataloğu üç ayrı Lipstick Sicyopus türü ve yinelenmeyen iki Blue Neon adayı dahil 14 benzersiz profil içermeli (2026-11-29 Canberk paketi 2: Stiphodon ornatus, mor gobi)");
 assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "crayfish").length, 5, "Kerevit kataloğu Cambarellus diminutus ve (2026-11-14 E4) Procambarus clarkii dahil beş tür içermeli");
 for (const [id,group,volume,length,count,temperature,ph,flow] of [
   ["smudge-spot-cory","bottom",100,45,6,[21,27],[5.6,7],"medium"],
@@ -7508,7 +7553,7 @@ const petricola = speciesCatalog.find((item) => item.id === "petricola-catfish")
 assert((petricola?.ph[0] || 0) >= 7.8, "Petricola asidik topluluk akvaryumuna uygun gösterilmemeli");
 assert.equal(petricola?.predatory, true, "Petricola 3 cm altındaki canlılar için avlanma riski taşımalı");
 assert.notEqual(speciesCatalog.find((item) => item.id === "five-banded-barb")?.scientificName, speciesCatalog.find((item) => item.id === "six-banded-barb")?.scientificName, "Piyasada Pentazona adıyla karışan iki barb ayrı biyolojik profil olmalı");
-assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "barb").length, 13, "Barb kataloğu doğrulanmış Sekiz Bantlı, Melon ve Mascara dahil 13 tür içermeli");
+assert.equal(speciesCatalog.filter((item) => speciesGroup(item) === "barb").length, 14, "Barb kataloğu doğrulanmış Sekiz Bantlı, Melon ve Mascara dahil 14 tür içermeli (2026-11-29 Canberk paketi 2: Eirmotus insignis)");
 for (const [id,size,volume,length,group,temperature,ph] of [
   // 2026-11-15 tarih yenileme 2: Seriously Fish "at least 8-10 specimens"; grup aralığın alt ucu.
   ["melon-barb",7.5,150,120,8,[22,26],[6,7]],
@@ -9235,6 +9280,47 @@ for (const [id, minVolumeL, minTankLengthCm] of [["jaguar-cichlid", 680, 182], [
   // PRL karides: kaynakların ortak aralığı Lukhaup'un Taiwan Bee tutma aralığıyla tek noktaya (22 °C) iniyor; kural gelene kadar 18–22 °C kalır.
   assert.deepEqual(speciesCatalog.find((item) => item.id === "prl-shrimp")?.temperature, [18, 22], "PRL karides sıcaklığı kural gelene kadar değişmemeli");
 }
+// Canberk'in dalından paket 2 (2026-11-29, docs/CATALOG_LOG.md): 13 balık; değerler kabul edilen kaynaklardan yeniden okundu.
+for (const [id, scientificName, adultSizeCm, minVolumeL, minTankLengthCm, minGroup, temperature, ph, flow, sourceHost] of [
+  ["true-rummy-nose", "Petitella rhodostoma", 5, 120, 100, 10, [24, 27], [5.5, 7], undefined, "seriouslyfish.com"],
+  ["reed-tetra-elachys", "Hyphessobrycon elachys", 4, 40, undefined, 6, [24, 27], [6, 7], undefined, "fishkeeper.co.uk"],
+  ["kitty-tetra-heliacus", "Hyphessobrycon heliacus", 3, 80, 60, 6, [24, 28], [6, 7], undefined, "fishkeeper.co.uk"],
+  ["lowes-tetra", "Hyphessobrycon loweae", 3.2, 80, 60, 10, [25, 28], [5.8, 7.2], undefined, "fishi-pedia.com"],
+  ["yellow-phantom-tetra", "Hyphessobrycon roseus", 3, 54, 60, 10, [23, 27], [6, 7], undefined, "seriouslyfish.com"],
+  ["ornate-stiphodon", "Stiphodon ornatus", 7, 72, 80, 3, [20, 28], [6.5, 7.5], "high", "seriouslyfish.com"],
+  ["eirmotus-insignis", "Eirmotus insignis", 3.6, 54, 60, 10, [20, 26], [5, 7], "low", "seriouslyfish.com"],
+  ["spotted-gar", "Lepisosteus oculatus", 150, 5000, 200, 1, [12, 20], [6.5, 8], "low", "seriouslyfish.com"],
+  ["shortnose-gar", "Lepisosteus platostomus", 88, 760, undefined, 1, [10, 18], [6.5, 7.5], undefined, "fishipedia.fr"],
+  ["asian-arowana", "Scleropages formosus", 90, 2000, 200, 1, [22, 28], [5, 8], undefined, "seriouslyfish.com"],
+  ["violet-goby", "Gobioides broussonnetii", 62.5, 432, 120, 1, [22, 26], [7.5, 9], undefined, "seriouslyfish.com"],
+  ["plain-silver-dollar", "Metynnis hypsauchen", 20, 800, 180, 5, [24, 28], [6, 7], "medium", "seriouslyfish.com"],
+  ["black-bar-silver-dollar", "Myloplus schomburgkii", 45, 1000, 200, 5, [23, 27], [6, 7], "medium", "seriouslyfish.com"],
+]) {
+  const profile = speciesCatalog.find((item) => item.id === id);
+  assert.deepEqual(
+    [profile?.scientificName, profile?.adultSizeCm, profile?.minVolumeL, profile?.minTankLengthCm, profile?.minGroup, profile?.temperature, profile?.ph, profile?.flow],
+    [scientificName, adultSizeCm, minVolumeL, minTankLengthCm, minGroup, temperature, ph, flow],
+    `${id} Canberk paketi 2'nin kaynaklı değerlerini taşımalı`,
+  );
+  assert(profile?.sourceUrl?.includes(sourceHost) && profile.verifiedAt === "2026-11-29", `${id} kabul edilen ana kaynağa ve okuma gününe bağlı olmalı`);
+  assert(!profile.additionalSourceUrls?.some((url) => /aqua-imports|aquainfo\.nl|b-aqua|zoopet|jnk-aquatics|warehouse-aquatics|thefishcollection/.test(url)), `${id} kabul listesinde olmayan kaynak taşımamalı`);
+}
+assert.deepEqual(speciesCatalog.find((item) => item.id === "violet-goby")?.waterTypes, ["brackish"], "Mor gobi acı su ister (Seriously Fish)");
+assert.deepEqual(speciesCatalog.find((item) => item.id === "violet-goby")?.specificGravity, [1.005, 1.015], "Mor gobinin özgül ağırlığı Seriously Fish'in 1,005–1,015 aralığı olmalı");
+assert.equal(speciesCatalog.find((item) => item.id === "shortnose-gar")?.speciesOnly, true, "Kısa burunlu gar Fishipedia'ya göre tür akvaryumunda tutulmalı");
+assert(["Petitella georgiae", "Pangio semicincta", "Trachelyopterus fisheri", "Atractosteus spatula", "Lepisosteus platyrhincus"].every((name) => !speciesCatalog.some((item) => item.scientificName === name)), "Paket 2'de bırakılan türler (pH tek nokta, kimlik, hacim kaynağı yok) katalogda olmamalı");
+assert.equal(speciesForLivestock({ commonName: "Kitty Tetra", category: "fish", quantity: 1 }), undefined, "Kitty Tetra satış adı birden çok türü kapsar; tek profile bağlanmamalı");
+// Karşı kontrol (2026-11-29): büyük avcılar asıl avcı; silver dollarlar main'deki Metynnis argenteus ve Red Hook gibi fırsatçı avcı (karar 0040).
+{
+  const { speciesBehavior: package2Behavior } = require(path.join(projectRoot, "src/data/species-behavior.ts"));
+  for (const id of ["spotted-gar", "shortnose-gar", "asian-arowana"]) assert.equal(speciesCatalog.find((item) => item.id === id)?.predatory, true, `${id} asıl avcı olarak işaretli olmalı`);
+  for (const id of ["plain-silver-dollar", "black-bar-silver-dollar"]) {
+    assert.equal(Boolean(speciesCatalog.find((item) => item.id === id)?.predatory), false, `${id} asıl avcı değil (SF "Much smaller fish may be eaten")`);
+    assert.deepEqual((package2Behavior[id] ?? []).map((record) => record.flag), ["eatsSmallFish"], `${id} kaynaklı fırsatçı avcı kaydı taşımalı`);
+  }
+  assert.equal(speciesForLivestock({ commonName: "Rainbow Stiphodon", category: "fish", quantity: 1 }), undefined, "Rainbow adıyla birden çok Stiphodon türü satılır (SF); tek profile bağlanmamalı");
+}
+
 console.log(`Katalog akışı: ${equipmentCategories.length} ekipman kategorisi, ${livestockCategories.length} canlı sınıfı ve ${careProductCatalog.length} bakım ürünü başarıyla doğrulandı.`);
 
 require("../src/lib/__tests__/engine-identity-checks.ts").assertIdentity119Review().then(() => {

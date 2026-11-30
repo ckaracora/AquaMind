@@ -17,6 +17,8 @@ export interface EquipmentProfile {
   passiveComponent?: boolean;
   auxiliaryFiltration?: boolean;
   capacityDataNote?: string;
+  /** Üretici cihazın sabit sıcaklık kontrolü olmadığını açıkça yazıyor (motor 1.23.0, karar 0049). Tahmin edilmez. */
+  requiresExternalTemperatureControl?: boolean;
   sourceUrl?: string; additionalSourceUrls?: string[]; verifiedAt?: string;
   /**
    * Aynı ürünün öbür adları (eski katalog adı, üreticinin başka ülke sayfasındaki ya da kılavuzdaki yazımı). Ekipman ekleme penceresinin model

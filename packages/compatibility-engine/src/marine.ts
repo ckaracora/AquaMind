@@ -8,24 +8,35 @@
 // tehlike. 1.17.0 (karar 0042, ürün sahibinin isteği "sınırda dikkat bandı"): güvenli aralığın hemen dışındaki bir okuma basamağı (0,001)
 // sarıdır; yalnız balıklı akvaryumda iki uçta (1.016, 1.027), omurgasızlı akvaryumda yalnız üst uçta (1.027). Bant kaynaklı bir değer değildir.
 // Sıcaklık türün aralığıyla değerlendirilir; rehberin sıcaklığı ve "türe bağlı" nitrat/fosfat aralıkları yalnız bilgidir.
+// 1.22.0 (karar 0048, ürün sahibinin onayı 2026-11-29): iki hedefte pH 8,0–8,3 (OATA mercan ve palyaço kartları, UF/IFAS 4H433, NOAA NCCOS 165);
+// omurgasızlı akvaryumda kalsiyum 380–450 mg/L ve magnezyum 1250–1350 mg/L yalnız bilgi (OATA SPS/LPS kartları, UF/IFAS 4H433, NOAA NCCOS 165;
+// kaynaklar mercan içindir ve mercan ayrı kategori değildir; ürün sahibinin kararı 2026-11-30: puansız bilgi); yalnız balıklı akvaryumda KH 8–12 dKH yalnız bilgi (OATA palyaço ve tang kartları). Yalnız balıklı özgül ağırlık hedefi 1,020–1,025
+// gösterilir (OATA balık kartları, Fishkeeper); 1,017–1,020 "kabul edilebilir"dir (OATA kurulum rehberi): uyarı vermez, satır "ok" ve
+// `acceptable: true` taşır. Kesin tehlike sınırları değişmez.
 import type { AquariumType, Livestock, WaterParameters } from "@aquamind/domain";
 
 export type MarineProfile = "fishOnly" | "invertebrates";
 export type MarineRowStatus = "ok" | "warning" | "danger" | "missing" | "info";
-export type MarineParameter = "specificGravity" | "ph" | "kh" | "nitrate" | "phosphate" | "temperature";
+export type MarineParameter = "specificGravity" | "ph" | "kh" | "calcium" | "magnesium" | "nitrate" | "phosphate" | "temperature";
 
 /** OATA kurulum rehberinin hedefleri (yalnız balıklı tuzluluğun üst sınırı OATA bakım kartlarından, 1.16.0). `limit` alanları değerlendirilir; `info` alanları yalnız gösterilir. */
 export const MARINE_TARGETS = {
   fishOnly: {
-    specificGravity: [1.017, 1.025],
-    ph: [8.0, 8.2],
+    /** Gösterilen hedef (1.22.0); alt uçtan `specificGravityAcceptableMin`'e kadar kabul edilebilir, uyarı yok. */
+    specificGravity: [1.020, 1.025],
+    specificGravityAcceptableMin: 1.017,
+    ph: [8.0, 8.3],
+    khInfo: [8, 12],
     nitrateMax: 20,
     temperatureInfo: [24, 27],
   },
   invertebrates: {
     specificGravity: [1.024, 1.026],
-    ph: [8.0, 8.2],
+    ph: [8.0, 8.3],
     kh: [8, 12],
+    /** Mercanlı akvaryumlar içindir; yalnız gösterilir (1.22.0). */
+    calciumInfo: [380, 450],
+    magnesiumInfo: [1250, 1350],
     nitrateInfo: [5, 10],
     phosphateInfo: [0.04, 0.1],
     temperatureInfo: [24, 26],
@@ -54,6 +65,10 @@ export interface MarineRow {
   value?: number;
   min?: number;
   max?: number;
+  /** Yalnız balıklı özgül ağırlıkta kabul edilebilir alt uç (1.22.0). */
+  acceptableMin?: number;
+  /** Ölçüm hedefin altında ama kabul edilebilir aralıkta (yalnız balıklı özgül ağırlık 1,017–1,020; 1.22.0). */
+  acceptable?: true;
 }
 
 export interface MarineWaterAssessment {
@@ -90,13 +105,22 @@ export function assessMarineWater(type: AquariumType, animals: Pick<Livestock, "
   const rows: MarineRow[] = [];
   const targets = MARINE_TARGETS[profile];
   const sg = latest?.specificGravity;
-  if (!valid(sg)) rows.push({ parameter: "specificGravity", status: "missing", min: targets.specificGravity[0], max: targets.specificGravity[1] });
-  else rows.push({ parameter: "specificGravity", value: sg, min: targets.specificGravity[0], max: targets.specificGravity[1],
-    status: inSpecificGravityRange(sg, targets.specificGravity) ? "ok" : inSpecificGravityRange(sg, MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS[profile]) ? "warning" : "danger" });
+  const acceptableMin = profile === "fishOnly" ? MARINE_TARGETS.fishOnly.specificGravityAcceptableMin : undefined;
+  const sgTarget = { parameter: "specificGravity" as const, min: targets.specificGravity[0], max: targets.specificGravity[1], ...(acceptableMin !== undefined ? { acceptableMin } : {}) };
+  if (!valid(sg)) rows.push({ ...sgTarget, status: "missing" });
+  else {
+    const accepted: readonly [number, number] = [acceptableMin ?? targets.specificGravity[0], targets.specificGravity[1]];
+    const ok = inSpecificGravityRange(sg, accepted);
+    rows.push({ ...sgTarget, value: sg,
+      status: ok ? "ok" : inSpecificGravityRange(sg, MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS[profile]) ? "warning" : "danger",
+      ...(ok && !inSpecificGravityRange(sg, targets.specificGravity) ? { acceptable: true as const } : {}) });
+  }
   const ph = latest?.ph;
   rows.push(valid(ph) ? { parameter: "ph", value: ph, min: targets.ph[0], max: targets.ph[1], status: inRange(ph, targets.ph) ? "ok" : "warning" }
     : { parameter: "ph", status: "missing", min: targets.ph[0], max: targets.ph[1] });
   if (profile === "fishOnly") {
+    const khInfo = MARINE_TARGETS.fishOnly.khInfo;
+    rows.push({ parameter: "kh", status: "info", value: valid(latest?.kh) ? latest!.kh : undefined, min: khInfo[0], max: khInfo[1] });
     const nitrate = latest?.nitrate;
     rows.push(valid(nitrate) ? { parameter: "nitrate", value: nitrate, max: MARINE_TARGETS.fishOnly.nitrateMax, status: nitrate <= MARINE_TARGETS.fishOnly.nitrateMax ? "ok" : "warning" }
       : { parameter: "nitrate", status: "missing", max: MARINE_TARGETS.fishOnly.nitrateMax });
@@ -105,6 +129,10 @@ export function assessMarineWater(type: AquariumType, animals: Pick<Livestock, "
     const kh = latest?.kh;
     rows.push(valid(kh) ? { parameter: "kh", value: kh, min: t.kh[0], max: t.kh[1], status: inRange(kh, t.kh) ? "ok" : "warning" }
       : { parameter: "kh", status: "missing", min: t.kh[0], max: t.kh[1] });
+    for (const parameter of ["calcium", "magnesium"] as const) {
+      const value = latest?.[parameter]; const [min, max] = t[`${parameter}Info`];
+      rows.push({ parameter, status: "info", value: valid(value) ? value : undefined, min, max });
+    }
     rows.push({ parameter: "nitrate", status: "info", value: valid(latest?.nitrate) ? latest!.nitrate : undefined, min: t.nitrateInfo[0], max: t.nitrateInfo[1] });
     rows.push({ parameter: "phosphate", status: "info", value: valid(latest?.phosphate) ? latest!.phosphate : undefined, min: t.phosphateInfo[0], max: t.phosphateInfo[1] });
   }
