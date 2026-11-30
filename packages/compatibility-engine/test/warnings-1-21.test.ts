@@ -61,9 +61,8 @@ const warningOf = (result: HealthAnalysis, code: string) => result.warnings.find
 
 describe("sürüm (karar 0046)", () => {
   // 1.23.0'dan beri (karar 0049) tam değer heater-external-control.test.ts içinde; burada "en az".
-  it("motor 1.21.0, kural seti 1.18.0 ya da sonrası", () => {
-    const parts = (version: string) => version.split(".").map(Number);
-    const atLeast = (version: string, minimum: string) => parts(version).reduce((result, value, index) => result ?? (value === parts(minimum)[index] ? undefined : value > parts(minimum)[index]), undefined as boolean | undefined) ?? true;
+  it("motor en az 1.21.0, kural seti en az 1.18.0", () => {
+    const atLeast = (version: string, minimum: string) => version.localeCompare(minimum, undefined, { numeric: true }) >= 0;
     expect(atLeast(ENGINE_VERSION, "1.21.0")).toBe(true);
     expect(atLeast(RULESET_VERSION, "1.18.0")).toBe(true);
   });

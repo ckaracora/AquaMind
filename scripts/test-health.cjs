@@ -1572,7 +1572,7 @@ for (const [id, name] of [["texas-cichlid", "Texas ciklet"], ["blue-acara", "Mav
   assert.equal(gramma.status, "danger", "Kraliyet gramması ile dottyback birlikte tutulmaz (Fishkeeper)");
 }
 
-// Motor 1.23.0 (karar 0049): Dophin AH-1002, üreticisi "No constant temperature heating" diyor. Yalnız sarı "Harici termostat gerekli"; puan, ölçütler ve
+// Motor 1.23.0 (karar 0049): Dophin AH-1002, üreticisi "No constant temperature heating" diyor. Yalnız sarı "Isıtıcıda sabit sıcaklık kontrolü yok"; puan, ölçütler ve
 // hüküm değişmez (ürün sahibinin kararı 2026-11-30).
 {
   const nano = aquarium({ lengthCm: 40, widthCm: 25, heightCm: 25, netVolumeLiters: 20 });
@@ -1583,7 +1583,7 @@ for (const [id, name] of [["texas-cichlid", "Texas ciklet"], ["blue-acara", "Mav
   const ah1001 = device("dophin-ah-1001-25", "heater", "Dophin", "AH-1001 25 W");
   const external = (result) => result.warnings.find((item) => item.code === "externalThermostatRequired");
   const alone = analyzeAquarium(nano, shrimp, [filter, ah1002], water);
-  assert.deepEqual([external(alone)?.level, external(alone)?.title, external(alone)?.params], ["warning", "Harici termostat gerekli", { names: ["Dophin AH-1002 10 W"], alone: true }], "AH-1002 tek ısıtıcıysa sarı uyarı");
+  assert.deepEqual([external(alone)?.level, external(alone)?.title, external(alone)?.params], ["warning", "Isıtıcıda sabit sıcaklık kontrolü yok", { names: ["Dophin AH-1002 10 W"], alone: true }], "AH-1002 tek ısıtıcıysa sarı uyarı");
   assert.deepEqual([metric(alone, "heater").score, metric(alone, "heater").detailCode], [95, "manufacturerOk"], "AH-1002'nin ısıtıcı ölçütü değişmez");
   assert.deepEqual([alone.score, alone.status], [98, "good"], "AH-1002 tek ısıtıcı: İyi 98 kalır");
   const twin = analyzeAquarium(nano, shrimp, [filter, ah1001], water);

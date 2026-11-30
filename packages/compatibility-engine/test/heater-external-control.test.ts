@@ -57,7 +57,7 @@ describe("harici termostat gerektiren ısıtıcı", () => {
     const twin = run([device("filter"), device("regulatedTwin")]);
     expect(externalWarning(result)).toEqual({
       level: "warning",
-      title: "Harici termostat gerekli",
+      title: "Isıtıcıda sabit sıcaklık kontrolü yok",
       message: "Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.",
       code: "externalThermostatRequired",
       params: { names: ["Stub Kontrolsüz 10"], alone: true },

@@ -57,6 +57,8 @@ export const waterParametersSchema = z.object({
   nitrate: z.number().optional(),
   phosphate: z.number().optional(),
   iron: z.number().optional(),
+  calcium: z.number().optional(),
+  magnesium: z.number().optional(),
   specificGravity: z.number().optional(),
 });
 

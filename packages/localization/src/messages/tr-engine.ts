@@ -55,6 +55,10 @@ const outsideRange = (p: EngineTextParams) =>
 /** Deniz akvaryumunun hedefinin adı (motor 1.13.0, `MarineProfile`). */
 const marineTarget = (p: EngineTextParams) => (str(p, "profile") === "fishOnly" ? "yalnız balıklı akvaryum" : "omurgasızlı akvaryum");
 const marineRange = (p: EngineTextParams, f: EngineTextFormat) => `${f.measurement(num(p, "min"), 3)}–${f.measurement(num(p, "max"), 3)}`;
+const sgRange = (p: EngineTextParams, f: EngineTextFormat) => `${f.specificGravity(num(p, "min"))}–${f.specificGravity(num(p, "max"))}`;
+/** Motor 1.22.0 (karar 0048): yalnız balıklı özgül ağırlıkta hedefin altındaki kabul edilebilir uç; düşük ölçüm bu uçla karşılaştırılır. */
+const hasAcceptable = (p: EngineTextParams) => "acceptableMin" in p;
+const acceptableNote = (p: EngineTextParams, f: EngineTextFormat) => (hasAcceptable(p) ? ` (${f.specificGravity(num(p, "acceptableMin"))}'ye kadar kabul edilebilir)` : "");
 /** Birbirine karıştırılmayan türlerin grubu (motor 1.19.0, karar 0044); motorun Türkçe adıyla aynı. */
 const groupName = (group: string) =>
   ({ clownfish: "palyaço balığı", hermitCrab: "keşiş yengeci", grammaDottyback: "gramma ve dottyback" } as Record<string, string>)[group] ?? "aynı gruptan";
@@ -202,7 +206,7 @@ export const trEngine = {
       message: fixed("Yüksek güçlü ısıtıcı küçük hacimde sıcaklığı hızlı değiştirebilir. Güvenilir termostat ve doğru konumlandırma önemlidir."),
     },
     externalThermostatRequired: {
-      title: fixed("Harici termostat gerekli"),
+      title: fixed("Isıtıcıda sabit sıcaklık kontrolü yok"),
       message: (p) => {
         const many = list(p, "names").length > 1;
         return `${nameList(list(p, "names"))}: ${many ? "üreticileri bu cihazlarda" : "üreticisi bu cihazda"} sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. ${flag(p, "alone") ? `Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.` : `Akvaryumda başka ısıtıcı olması ${many ? "bu cihazları" : "bu cihazı"} kapatmaz. Önerimiz: ${many ? "cihazları" : "cihazı"} harici bir termostata bağlayın ya da çıkarın.`}`;
@@ -230,12 +234,12 @@ export const trEngine = {
     marineSpecificGravity: {
       title: fixed("Özgül ağırlık hedefin dışında"),
       message: (p, f) =>
-        `OATA'nın ${marineTarget(p)} hedefi ${marineRange(p, f)}; son ölçüm ${f.measurement(num(p, "value"), 3, str(p, "direction") === "high" ? num(p, "max") : num(p, "min"))}.`,
+        `OATA'nın ${marineTarget(p)} hedefi ${sgRange(p, f)}${acceptableNote(p, f)}; son ölçüm ${f.specificGravity(num(p, "value"), str(p, "direction") === "high" ? num(p, "max") : hasAcceptable(p) ? num(p, "acceptableMin") : num(p, "min"))}.`,
     },
     marineSpecificGravityDanger: {
       title: fixed("Özgül ağırlık güvenli aralığın dışında"),
       message: (p, f) =>
-        `Son ölçüm ${f.measurement(num(p, "value"), 3, marineSpecificGravityDangerBound(str(p, "profile"), str(p, "direction")))}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${f.measurement(MARINE_SPECIFIC_GRAVITY_SAFE_MIN, 3)}–${f.measurement(MARINE_SPECIFIC_GRAVITY_SAFE_MAX, 3)}). Tuzluluğu yavaşça hedefe getirin.`,
+        `Son ölçüm ${f.specificGravity(num(p, "value"), marineSpecificGravityDangerBound(str(p, "profile"), str(p, "direction")))}. OATA'nın hiçbir ev akvaryumu hedefi bu değeri kapsamıyor (${f.specificGravity(MARINE_SPECIFIC_GRAVITY_SAFE_MIN)}–${f.specificGravity(MARINE_SPECIFIC_GRAVITY_SAFE_MAX)}). Tuzluluğu yavaşça hedefe getirin.`,
     },
     marinePh: {
       title: fixed("pH hedefin dışında"),

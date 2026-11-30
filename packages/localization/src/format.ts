@@ -56,6 +56,8 @@ export interface DisplayPreferences {
 
 /** Su ölçümleri (pH, ppm, özgül ağırlık) yuvarlanmadan yazılır: kullanıcı 0,25 ppm ya da 1,025 SG girmiş olabilir. */
 const MEASUREMENT_DIGITS: Intl.NumberFormatOptions = { maximumFractionDigits: 3 };
+/** Özgül ağırlık her zaman en az üç ondalıkla yazılır ("1,020", sondaki sıfır atılmaz); dört ondalıklı ölçüm de korunur ("1,0169"). */
+const SPECIFIC_GRAVITY_DIGITS: Intl.NumberFormatOptions = { minimumFractionDigits: 3, maximumFractionDigits: 4 };
 
 /** Dile ve kullanıcı tercihine bağlanmış biçimleyiciler; ekranlar `tr-TR` ya da birim yazmak yerine bunları kullanır. */
 export function createDisplayFormat(locale: Locale, preferences: DisplayPreferences) {
@@ -70,6 +72,8 @@ export function createDisplayFormat(locale: Locale, preferences: DisplayPreferen
     number: (value: number, options?: Intl.NumberFormatOptions) => formatNumber(value, locale, options),
     /** Su ölçümü (birimsiz sayı): en çok üç ondalık, dilin ayırıcılarıyla ("7,2", "0,25", "1,025"). */
     measurement: (value: number) => formatNumber(value, locale, MEASUREMENT_DIGITS),
+    /** Özgül ağırlık (birimsiz): en az üç, en çok dört ondalık ("1,020", "1,025", "1,0169"). */
+    specificGravity: (value: number) => formatNumber(value, locale, SPECIFIC_GRAVITY_DIGITS),
     volume: (liters: number, options?: Intl.NumberFormatOptions) => formatVolume(liters, preferences.volume, locale, options),
     /** Birimsiz, tercih edilen birimdeki hacim (aralık yazarken: "60–200" + birim). */
     volumeNumber: (liters: number, options?: Intl.NumberFormatOptions) => formatNumber(volumeFromLiters(liters, preferences.volume), locale, options),

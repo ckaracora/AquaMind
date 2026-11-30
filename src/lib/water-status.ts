@@ -61,7 +61,8 @@ export interface ParameterStatuses { temperature: ParameterStatus; ph: Parameter
 export function marineRowStatus(row: MarineRow | undefined): ParameterStatus | undefined {
   if (!row || row.status === "info") return undefined;
   if (row.status === "missing") return { key: "noReading", tone: "neutral" };
-  if (row.status === "ok") return { key: "inTarget", tone: "good" };
+  // 1.22.0 (karar 0048): yalnız balıklı özgül ağırlık 1,017–1,020 "kabul edilebilir"dir.
+  if (row.status === "ok") return row.acceptable ? { key: "acceptable", tone: "good" } : { key: "inTarget", tone: "good" };
   return { key: "outOfTarget", tone: row.status === "danger" ? "danger" : "warning" };
 }
 
