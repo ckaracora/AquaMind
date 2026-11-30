@@ -13,6 +13,7 @@ import type { Aquarium, Equipment, MaintenanceTask, Plant, WaterParameters } fro
 // `useState` değerleri iki çizim arasında React'teki gibi korunur (ilk çizimin başlangıç değeri kalır). Kullanıcının düğmeye basması
 // (pencereyi açması) ikinci çizimden önce sayfanın pencere durumuna yazılır. Veri ve dil sağlayıcısı yerine sınama değerleri verilir.
 const store = vi.hoisted(() => ({
+  locale: "tr" as "tr" | "en" | "es",
   data: {} as Record<string, unknown[]>,
   /** Sayfanın kendi durumları: ilk `pageStates` `useState` çağrısı. Sonrakiler (pencere bileşenleri) React'in kendi durumudur. */
   slots: new Map<number, unknown>(),
@@ -51,11 +52,11 @@ vi.mock("@/providers/aquarium-provider", () => {
 });
 vi.mock("@/providers/i18n-provider", async () => {
   const { messagesFor: messages } = await import("@aquamind/localization");
-  return { useI18n: () => ({ t: messages("tr"), locale: "tr" }) };
+  return { useI18n: () => ({ t: messages(store.locale), locale: store.locale }) };
 });
 vi.mock("@/lib/use-display-format", async () => {
   const { createDisplayFormat: format } = await import("@aquamind/localization");
-  return { useDisplayFormat: () => format("tr", { temperature: "celsius", volume: "liters", dateFormat: "day-first" }) };
+  return { useDisplayFormat: () => format(store.locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" }) };
 });
 // Ayrı parça yükleyen kancalar: çizimde yükleme yapılmaz; sayfanın durum sırasına da girmezler.
 vi.mock("@/lib/use-equipment-text", () => ({ useEquipmentText: () => (text: string) => text }));
@@ -113,6 +114,7 @@ const waterPage: PageSetup = { page: WaterPage, states: 2, open: 1 };
 const maintenancePage: PageSetup = { page: MaintenancePage, states: 3, open: 2 };
 
 type ShowOptions = {
+  locale?: "tr" | "en" | "es";
   /** İlk çizimdeki akvaryumlar (varsayılan: örnek veri). */
   first?: Aquarium[];
   /** İkinci çizimdeki akvaryumlar (varsayılan: kullanıcının iki akvaryumu). */
@@ -125,6 +127,7 @@ type ShowOptions = {
   set?: Record<number, unknown>;
 };
 const show = (setup: PageSetup, options: ShowOptions = {}) => {
+  store.locale = options.locale ?? "tr";
   store.pageStates = setup.states;
   store.slots = new Map();
   store.search = options.search ?? "";
@@ -178,6 +181,28 @@ const expectNoAquariumState = (setup: PageSetup, addLabel: string) => {
   expect(buttonWith(html, addLabel)).not.toMatch(disabledButton);
   expect(plain(html)).not.toContain(t.water.noAquarium);
 };
+
+describe("1.22.0: deniz ölçüm formu ve geçmişi", () => {
+  it.each(["tr", "en", "es"] as const)("%s: Ca/Mg yalnız tuzlu suda; SG en az üç ondalık", (locale) => {
+    for (const type of ["freshwater", "brackish", "saltwater"] as const) {
+      const aquarium = tank("marine-test", "Test", type);
+      const reading = { ...readingOf(aquarium.id), specificGravity: 1.020, calcium: 420, magnesium: 1300 };
+      const html = show(waterPage, { first: [aquarium], then: [aquarium], open: true, locale, data: { waterReadings: [reading] } });
+      for (const key of ["calcium", "magnesium"] as const) {
+        expect(html.includes(`name="${key}"`)).toBe(type === "saltwater");
+        expect(plain(html).includes(messagesFor(locale).water.formFields[key])).toBe(type === "saltwater");
+      }
+      // Özet, mobil geçmiş ve masaüstü geçmişi aynı hassasiyeti korur.
+      const sg = locale === "tr" ? "1,020" : "1.020";
+      expect(plain(html).split(sg).length - 1).toBeGreaterThanOrEqual(3);
+      send({ measuredAt: "2026-11-29T12:00", ...(type === "saltwater" ? { calcium: "420", magnesium: "1300" } : { ph: "7" }) });
+      const saved = store.added[0] as WaterParameters;
+      expect(saved.aquariumId).toBe(aquarium.id);
+      expect(saved.calcium).toBe(type === "saltwater" ? 420 : undefined);
+      expect(saved.magnesium).toBe(type === "saltwater" ? 1300 : undefined);
+    }
+  });
+});
 
 describe("ekipman sayfasında seçili akvaryum", () => {
   it("örnek veriden kalan seçimde kullanıcının ilk akvaryumu seçilir ve ekipmanı görünür", () => {

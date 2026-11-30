@@ -91,6 +91,29 @@ function parsedPayload(text: string) {
 // --- Dosyayı okuma ---------------------------------------------------------
 
 describe("yedek dosyası okunur ve doğrulanır, depoya yazılmaz", () => {
+  it("1.22.0: Ca/Mg içeren ölçüm dışa aktarma, okuma ve geri yüklemede korunur", () => {
+    const marineReading = { ...reading, calcium: 420, magnesium: 1300 };
+    const snapshot = { ...backupSnapshot, aquariums: [{ ...aquarium, type: "saltwater" as const }], waterReadings: [marineReading] };
+    const exported = buildLocalExport(snapshot, preferences);
+    expect(exported[STORAGE_KEYS.waterReadings]).toEqual([marineReading]);
+    const { payload } = parsedPayload(JSON.stringify(exported));
+    expect(payload.collections.waterReadings).toEqual([marineReading]);
+    expect(restoreFromBackup(payload)).toEqual({ status: "completed" });
+    expect(storage.json(STORAGE_KEYS.waterReadings)).toEqual([marineReading]);
+  });
+
+  it("1.22.0: eski yedekte Ca/Mg yoksa değer eklenmez; yanlış türdeki yeni alan reddedilir", () => {
+    const oldText = backupText();
+    const { payload } = parsedPayload(oldText);
+    expect(restoreFromBackup(payload)).toEqual({ status: "completed" });
+    expect(storage.json(STORAGE_KEYS.waterReadings)).toEqual([reading]);
+    for (const key of ["calcium", "magnesium"]) {
+      const broken = JSON.parse(oldText);
+      broken[STORAGE_KEYS.waterReadings][0][key] = "420";
+      expect(parseBackup(JSON.stringify(broken))).toEqual({ ok: false, reason: "invalid" });
+    }
+  });
+
   it("JSON olmayan, AquaMind yedeği olmayan, daha yeni ve bozuk kayıtlı dosyayı ayrı nedenlerle reddeder", () => {
     expect(parseBackup("{bozuk")).toEqual({ ok: false, reason: "not-json" });
     expect(parseBackup(JSON.stringify([1, 2]))).toEqual({ ok: false, reason: "not-backup" });

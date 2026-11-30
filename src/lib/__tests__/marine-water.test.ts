@@ -1,18 +1,21 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createDisplayFormat, messagesFor } from "@aquamind/localization";
 import { assessMarineWater } from "@aquamind/compatibility-engine";
 import type { Livestock, WaterParameters } from "@aquamind/domain";
 
 // Sağlık analizindeki "Deniz suyu" bölümü (motor 1.13.0, karar 0030): bölüm motorun değerlendirmesini olduğu gibi gösterir.
 // Motor 1.22.0 (karar 0048): pH 8–8,3; yalnız balıkta özgül ağırlık hedefi 1,020–1,025 ve 1,017'ye kadar kabul edilebilir, KH bilgi; omurgasızlıda kalsiyum, magnezyum.
+const language = vi.hoisted(() => ({ locale: "tr" as "tr" | "en" | "es" }));
+beforeEach(() => { language.locale = "tr"; });
 vi.mock("@/providers/i18n-provider", async () => {
   const { messagesFor: messages } = await import("@aquamind/localization");
-  return { useI18n: () => ({ t: messages("tr"), locale: "tr" }) };
+  return { useI18n: () => ({ t: messages(language.locale), locale: language.locale }) };
 });
 vi.mock("@/lib/use-display-format", async () => {
   const { createDisplayFormat: format } = await import("@aquamind/localization");
-  return { useDisplayFormat: () => format("tr", { temperature: "celsius", volume: "liters", dateFormat: "day-first" }) };
+  return { useDisplayFormat: () => format(language.locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" }) };
 });
 const { MarineWaterSection } = await import("@/components/marine-water");
 const decode = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
@@ -24,6 +27,21 @@ const fish: Pick<Livestock, "category">[] = [{ category: "fish" }];
 const withShrimp: Pick<Livestock, "category">[] = [{ category: "fish" }, { category: "shrimp" }];
 
 describe("Deniz suyu bölümü", () => {
+  it.each(["tr", "en", "es"] as const)("%s: SG hassasiyeti ve yeni hedeflerin metinleri", (locale) => {
+    language.locale = locale;
+    const c = messagesFor(locale).health.marine;
+    const fmt = createDisplayFormat(locale, { temperature: "celsius", volume: "liters", dateFormat: "day-first" });
+    const fishText = section(assessMarineWater("saltwater", fish, reading({ specificGravity: 1.020, kh: 6 })));
+    expect(fishText).toContain(`${c.parameters.specificGravity} ${fmt.specificGravity(1.020)} ${c.status.ok}`);
+    expect(fishText).toContain(c.targetLabel(`${fmt.specificGravity(1.020)}–${fmt.specificGravity(1.025)}`));
+    expect(fishText).toContain(`KH 6 dKH ${c.status.info}`);
+    const accepted = section(assessMarineWater("saltwater", fish, reading({ specificGravity: 1.018 })));
+    expect(accepted).toContain(c.status.acceptable);
+    const reefText = section(assessMarineWater("saltwater", withShrimp, reading({ calcium: 379, magnesium: 1350 })));
+    expect(reefText).toContain(`${c.parameters.calcium} 379 mg/L ${c.status.outOfTarget("380–450 mg/L")}`);
+    expect(reefText).toContain(`${c.parameters.magnesium} ${fmt.measurement(1350)} mg/L ${c.status.ok}`);
+  });
+
   it("deniz akvaryumu değilse görünmez", () => {
     expect(section(assessMarineWater("freshwater", fish, reading({ ph: 7 })))).toBe("");
   });

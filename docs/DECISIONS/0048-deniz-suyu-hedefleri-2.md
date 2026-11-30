@@ -53,7 +53,7 @@ Seçilen yorum: **hedef 1,020–1,025 gösterilir; 1,017–1,020 "kabul edilebil
 
 Gerekçe:
 
-- Burak'ın sözü "1.017 kabul edilebilir değer olarak kalacak": kabul edilebilir bir değer uyarı almamalı. Sarı uyarı vermek bugün uyarısız olan 1,017–1,020 kullanıcısını "Dikkat"e düşürürdü (canlı riski sınıfı, karar 0040); bu, onaylanmamış bir hüküm değişikliği olurdu.
+- Ürün sahibinin 4. kararı 1,017'yi kabul edilebilir değer olarak bırakıyor: kabul edilebilir bir değer uyarı almamalı. Sarı uyarı vermek bugün uyarısız olan 1,017–1,020 kullanıcısını "Dikkat"e düşürürdü (canlı riski sınıfı, karar 0040); bu, onaylanmamış bir hüküm değişikliği olurdu.
 - Mevcut kurala en yakın yol: değerlendirme, bant ve kesin tehlike sınırları 1.17.0'daki gibi kalır (yalnız balıkta 1,017–1,025 uyarısız, 1,016 ve 1,027 dahil sarı, dışı kesin tehlike). Yalnız gösterilen hedef ve etiket değişir.
 - 1,017 tek bir kaynağın (OATA kurulum rehberi) alt ucu; OATA'nın kendi balık kartları ve Fishkeeper 1,020'den başlıyor. Ekranda 1,020–1,025 göstermek bu çoğunluğa uyar, 1,017'yi silmez.
 
@@ -62,7 +62,7 @@ Gerekçe:
 - **Motor (`packages/compatibility-engine/src/marine.ts`):** `MARINE_TARGETS.fishOnly`: `specificGravity` [1,020, 1,025], `specificGravityAcceptableMin` 1,017, `ph` [8,0, 8,3], `khInfo` [8, 12]. `MARINE_TARGETS.invertebrates`: `ph` [8,0, 8,3], `calcium` [380, 450], `magnesium` [1250, 1350]. `MarineRow` iki isteğe bağlı alan alır: `acceptableMin` ve `acceptable`. Yeni parametreler `calcium`, `magnesium`. `MARINE_SPECIFIC_GRAVITY_SAFE` (1,017–1,026) ve `MARINE_SPECIFIC_GRAVITY_DANGER_LIMITS` değişmedi.
 - **Uyarılar:** `marineCalcium` ve `marineMagnesium` (sarı, canlı riski sınıfı: genel en çok 74; sınıf 28 kod). Toplam uyarı kodu 68. `marineSpecificGravity` değişkenlerine yalnız balıkta `acceptableMin` eklendi.
 - **Puan:** kalsiyum ve magnezyum yalnız ölçülmüşse su değeri ölçütüne denetim olarak girer; ölçülmezse "ölçüm yok" satırıdır, puana girmez (KH ile aynı kalıp). Yalnız balıkta KH bilgi satırıdır, puana girmez.
-- **Ölçüm kaydı:** `WaterParameters` ve şemasına isteğe bağlı `calcium` ve `magnesium` (mg/L). Göç yok: eski kayıt ve yedekler aynen açılır; yeni alanlı bir yedeği eski sürüm açarsa iki alanı yok sayar (şema bilinmeyen alanları atar), yedek yine açılır. Sunucu veritabanında ölçüm tablosu yok.
+- **Ölçüm kaydı:** `WaterParameters` ve şemasına isteğe bağlı `calcium` ve `magnesium` (mg/L). Göç yok: eski kayıt ve yedekler aynen açılır; yeni alanlı bir yedek eski sürümde de açılır. Yedek okuma ve depolama şemayı yalnız doğrulama için kullanır ve özgün nesneyi saklar; bu yüzden eski sürüm bilmediği bu iki alanı atmaz, korur, yalnız ekranda göstermez ve hesapta kullanmaz (`src/lib/backup-restore.ts`, `src/lib/aquarium-storage.ts`; sınaması `src/lib/__tests__/backup-restore.test.ts`). Sunucu veritabanında ölçüm tablosu yok.
 - **Ekran:** su sayfasında ölçüm penceresi, son ölçüm özeti ve ölçüm geçmişi kalsiyum ve magnezyumu yalnız tuzlu su akvaryumunda gösterir; özette etiket ve kaynaklı hedef satırı ("Kaynak: OATA, UF/IFAS, NOAA"). Sağlık sayfasının "Deniz suyu" bölümü yeni satırları ve güncel kaynak cümlesini gösterir. Metinler Türkçe, İngilizce (ABD) ve İspanyolca (Latin Amerika ortak).
 - **Özgül ağırlığın yazımı:** her yerde en az üç ondalıkla ("1,020"; sayı biçimleyicisi sondaki sıfırı atmaz), dört ondalıklı ölçüm korunur ("1,0169"): ekran biçimleyicisinde `specificGravity`, motor metinlerinin biçimleyicisinde `specificGravity` (üç dil), motorun Türkçe metninde de aynı kural. Altın fikstürde özgül ağırlık uyarısı olmadığı için fikstür bundan etkilenmedi.
 - **Sürüm:** motor 1.22.0; yeni gömülü eşikler ve uyarı kodları geldiği için kural seti 1.19.0.
@@ -70,10 +70,17 @@ Gerekçe:
 ## Puan etkisi
 
 - Altın fikstür (1138 vaka; `main`'deki 13 yeni balıktan, PR #106, sonra 1167 vaka ile yeniden ölçüldü, sonuç aynı): 62 vaka değişti; hiçbirinin puanı, durumu ya da su değeri ölçütü değişmedi. 31 vakada yalnız `marinePh` metnindeki hedef (8–8,2 → 8–8,3), 31 vakada yalnız `marineWater` satırları. Fikstürde 8,2–8,3 arası pH, kalsiyum/magnezyum ölçümü ve 1,017–1,020 arası yalnız balıklı tuzluluk yok.
-- Temsilî örnekler (gerçek katalog, iki ocellaris palyaço; omurgasızlıda ek temizlikçi karides; filtre ve ısıtıcı var): yalnız balık pH 8,25 ve 8,3 "Dikkat 74" → "İyi 99"; pH 8,31 "Dikkat 74" kalır; omurgasızlı pH 8,25 "Dikkat 74" → "İyi 99"; omurgasızlı kalsiyum 360 / magnezyum 1200 ve kalsiyum 460 / magnezyum 1400 "İyi 99" → "Dikkat 74"; kalsiyum 420 / magnezyum 1300 "İyi 99" kalır; yalnız balık 1,018 "İyi 99" kalır (etiket "Kabul edilebilir"); yalnız balık KH 6 "İyi 99" kalır.
+- Temsilî örneklerin girdileri (gerçek katalog; `src/lib/__tests__/marine-targets.test.ts` aynı girdilerle 1.22.0 puanlarını sınar): 100×50×50 cm, net 200 litre tuzlu su akvaryumu; yalnız balık: 2 × `ocellaris-clownfish`; omurgasızlı: aynı balıklar + 1 × `cleaner-shrimp`; ekipman `eheim-classic-250` ve `eheim-thermo-150`; son ölçüm 25 °C, pH 8,1, özgül ağırlık 1,025, KH 9 dKH, amonyak 0, nitrit 0, nitrat 10 mg/L, kalsiyum ve magnezyum ölçülmemiş. Her örnekte yalnız yazılan değer değişir.
+- Temsilî örneklerin sonuçları (okun solu 1.21.0, sağı 1.22.0): yalnız balık pH 8,25 ve 8,3 "Dikkat 74" → "İyi 99"; pH 8,31 "Dikkat 74" kalır; omurgasızlı pH 8,25 "Dikkat 74" → "İyi 99"; omurgasızlı kalsiyum 360 / magnezyum 1200 ve kalsiyum 460 / magnezyum 1400 "İyi 99" → "Dikkat 74"; kalsiyum 420 / magnezyum 1300 "İyi 99" kalır; yalnız balık 1,018 "İyi 99" kalır (etiket "Kabul edilebilir"); yalnız balık KH 6 "İyi 99" kalır.
 
 ## Sonuçlar
 
 - pH 8,21–8,30 tutan deniz akvaryumu artık uyarı görmez.
 - Kalsiyum ve magnezyum ölçen omurgasızlı akvaryum kaynaklı hedefle karşılaştırılır; Tropic Marin'in düşük KH ya da yüksek magnezyum yöntemini izleyen kullanıcı magnezyumda 1350'nin üstünde sarı görebilir.
-- Altın fikstür kod değişikliğinden ayrı bir commit'te kaydedilecek (planlandı).
+- Altın fikstür kod ve belge commit'inden ayrı bir fikstür commit'inde üretildi; `main` alındıktan (13 yeni balık, PR #106) sonra yine ayrı bir fikstür commit'inde yeniden üretildi.
+
+## Denetim
+
+- Claude, sıfır bağlam (2026-11-29): özgül ağırlığın üç ondalıkla yazımı ve bir İngilizce metin düzeltildi.
+- Codex: iki kez limitle yarıda kaldı, tamamlanmadı. Yarıda kalmadan önce fikstürü, dokuz örnek puanı, kaynak eşleşmesini ve tip denetimini doğruladı; sınır, yedek, form ve metin testlerini ekledi (`marine-targets.test.ts`, `backup-restore.test.ts`, `aquarium-selection-pages.test.ts`, `marine-water.test.ts`).
+- Gemini 4 Argon, salt okuma: kodda hata bulmadı; dört belge bulgusu düzeltildi.
