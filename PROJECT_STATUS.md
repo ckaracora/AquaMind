@@ -2,7 +2,19 @@
 
 Son güncelleme: 2026-11-30
 
-## Son iş: tuzlu su ekranlarında görünüm tutarlılığı (2026-11-30, dal `claude/marine-visual-1`, taban `main` `cfc0687`)
+## Son iş: üç ısıtıcı ailesinin sıcaklık kontrolü (karar 0049'un açık işi; 2026-11-30, dal `claude/heater-sources-1`, taban `main` `858733f`)
+
+- **Ne:** Jeneca BX-29 (3 kayıt), Jeneca SX-265 500 W (1) ve Resun RH9000 (8) için üretici kaynakları okundu. Üçü de sıcaklık kontrollü; hiçbiri `requiresExternalTemperatureControl` işareti almadı. Alıntılar ve adresler `docs/CATALOG_LOG.md`, "2026-11-30 Üç ısıtıcı ailesinin sıcaklık kontrolü".
+- **Etki:** katalog verisi, `verifiedAt`, motor (1.23.0, kural seti 1.20.0), altın fikstür ve kullanıcı metni değişmedi; puan ve hüküm farkı yok. Kayıtların işaretsiz kaldığı `scripts/test-catalog-flow.cjs`'te denetlenir.
+- **Doğrulama:** `pnpm verify` yeşil (2026-11-30): tip denetimi, katalog akışı, 126 sağlık senaryosu, 90 Vitest dosyasında 1276 test (altın fikstür aynı), üretim derlemesi, dil paketi sınırı ve herkese açık sayfa denetimi.
+- **Açık:** aleas.cn BX-29 için "only for China market" yazıyor (dokunulmadı). "Harici termostata bağlı" kullanıcı seçeneği ayrı iş olarak duruyor.
+
+## Birleştirme kaydı: PR #111
+
+- PR #111 (`claude/marine-visual-1`, tuzlu su ekranlarında görünüm tutarlılığı) `main` dalına merge commit ile birleşti: `858733f`, 2026-11-30. İçerdiği commit'ler: `bd7b320`, `b4a7bec`, `e972001`. Motor 1.23.0 ve kural seti 1.20.0 aynı.
+- Tasarım oturumunun bildirdiği denetim (bu oturumda ayrıca doğrulanmadı): Devin ilk turda iki kusur buldu, düzeltildi; ikinci tur zaman aşımına uğradı; son tur Medium ve yalnız düzeltmeler üzerindeydi; son tehlike ekranı "1 ciddi uyarı" doğru.
+
+## Önceki iş: tuzlu su ekranlarında görünüm tutarlılığı (2026-11-30, dal `claude/marine-visual-1`, taban `main` `cfc0687`, PR #111 ile birleşti, `858733f`)
 
 - **Ne:** yalnız görünüm. Puan, hüküm, uyarı kodları, motor ve kural seti sürümü, altın fikstür ve katalog değerleri değişmedi.
 - **Sağlık:** "Su değeri uyumu" göstergesi iyi puanlıyken su uyarısı varsa yeşil "Uygun" yerine uyarının rengi ve sayısı ("1 uyarı"; tehlike ayrı sayılır: "1 ciddi uyarı · 2 uyarı"); motor uyarıları ölçüte bağlamadığı için sabit su uyarısı kodları (`WATER_WARNING_CODES`, motorun kod tablosuna karşı sınanır). Motorun kırmızı ya da aynı ağırlıktaki durumu aynen kalır.
@@ -23,6 +35,10 @@ Son güncelleme: 2026-11-30
 - **Kontrol durumu:** Devin kör denetimi (349 alıntı) ve Claude parti/tutarlılık kontrolleri tamamlandı; Codex denetimi limit nedeniyle yapılmadı. Sınır vakalar `audit/consistency.md`; bilimsel adı yazılmamış 5 karıştırma kaydı eklenmedi. Eşikler onaylandı (Burak, 2026-11-30, karar 0050).
 - **`main` alındıktan sonra (2026-11-30):** katalog 484 tür. İlk tarama 471 türdü; Canberk paket 2'deki 13 balık aynı gün ek pakette işlendi: 13'ünde de zorluk değeri çıkmadı (zorluk 99 tür kaldı; zorluğu olmayan tür 385), karıştırılabilir tür 153 türde 232 kayıt → 161 türde 244 kayıt. Katalog bağlantısı tam bilimsel ad ya da eş adla 77 kayda çıktı. `plain-silver-dollar` (Metynnis hypsauchen) artık katalogda olduğu için iki karıştırma kaydına kimliği bağlanmıştı (59 → 61). Benzer tür testinde neon tetra listesine `yellow-phantom-tetra` girdi (kurala uygun). İlk iş için `pnpm verify` yeşildi: tip denetimi, katalog akışı, sağlık senaryoları, hesaplayıcılar, katalog denetimi, 90 Vitest dosyasında 1265 test, üretim derlemesi, dil paketi sınırı (93 herkese açık sayfa). Telefon genişliğinde neon tetra, diskus ve katil salyangoz kartı ile `/tr/tur/neon-tetra` görüldü: taşma ve konsol hatası yok. Ek paketi Devin yazdı, Claude denetledi: `kitty-tetra-heliacus` `easy` değeri kaldırıldı (cümle bütün tetraları anlatıyor), benzer tür listesi avcılık sabitlerini motordan okuyor. Ek pakette `pnpm verify` yeşil: 90 Vitest dosyasında 1266 test. `nerite-snail` gibi 12 salyangozun listesinden katil salyangoz çıktı; katil salyangozun kendi listesi boş (bölüm gösterilmez).
 
+## Birleştirme kaydı: PR #109
+
+- PR #109 (`claude/exciting-hugle-670d1d`, bakım zorluğu ve karıştırılabilir türler, karar 0050) `main` dalına merge commit ile birleşti: `4597964`, 2026-11-30. İçerdiği commit'ler: `55f8132`, `ee4fade` (`main` bu dala `755166c` ile alındı).
+
 ## Birleştirme kaydı: PR #108
 
 - PR #108 (`claude/canberk-heater-1`, Dophin AH-1002 ve sabit sıcaklık kontrolü uyarısı, motor 1.23.0, kural seti 1.20.0, karar 0049) `main` dalına merge commit ile birleşti: `ad21446`, 2026-11-30.
@@ -38,7 +54,7 @@ Son güncelleme: 2026-11-30
 - **Kontrol (2026-11-30):** Codex yarım kaldı (limit); Claude sıfır bağlamla tamamladı ve kuralı sarıya çevirdi; sarı kuralı Antigravity (Gemini) okudu, tek bulgusu olan uyarı metni düzeltildi (öbür ısıtıcı hakkında iddia yok, üreticinin dediğiyle sınırlı). Kaynak sayfası yeniden okundu. Codex'in son okuması yapıldı (PR #108, salt okuma), iki metin bulgusu düzeltildi (başka ısıtıcının cihazı kapatmadığı cümlesi kaldırıldı; çoğul işaretli cihaz sayısına göre, yeni değişken `count`). Devin klasör güven izni olmadığı için çalışmadı.
 - **Test:** `pnpm verify` yeşil (2026-11-30): tip denetimi, katalog akışı, 126 sağlık senaryosu, uyarı biçimlemesi, hesaplayıcılar, katalog denetimi, 86 Vitest dosyasında 1196 test (altın fikstür aynı), üretim derlemesi (sağlık sayfası 203 kB), dil paketi sınırı.
 - **`main` alındıktan sonra (2026-11-30):** başlık kaynaktan ileri gittiği için "Isıtıcıda sabit sıcaklık kontrolü yok" / "Heater without constant temperature control" / "Calentador sin control de temperatura constante" oldu (harici termostat yalnız gövdede "önerimiz"); üç dilde metin testi sıkılaştı. `pnpm verify` yeşil: tip denetimi, katalog akışı, 126 sağlık senaryosu, 88 Vitest dosyasında 1243 test (Codex bulguları düzeltildikten sonra; ölçüm ve altın fikstür yine aynı), üretim derlemesi (257 sayfa), dil paketi sınırı ve herkese açık sayfa denetimi.
-- **Açık:** harici termostat cihazı (ör. Ferplast HYDROSET, `other`) kurulumda olsa da uyarı kalkmaz (motorda kategori yok); Jeneca BX-29 ve SX-265 500 W kaynağı kontrol hakkında sessiz, Resun RH9000 sayfası açılmadı (işaretlenmedi).
+- **Açık:** harici termostat cihazı (ör. Ferplast HYDROSET, `other`) kurulumda olsa da uyarı kalkmaz (motorda kategori yok); Jeneca BX-29 ve SX-265 500 W kaynağı kontrol hakkında sessiz, Resun RH9000 sayfası açılmadı (işaretlenmedi; 2026-11-30'da kapandı, yukarıdaki "Son iş").
 
 ## Birleştirme kaydı: PR #107
 
