@@ -39,8 +39,11 @@ const externalWarning = (result: HealthAnalysis) => result.warnings.find((warnin
 const heater = (result: HealthAnalysis) => result.metrics.find((metric) => metric.key === "heater")!;
 
 describe("sürüm (karar 0049)", () => {
-  it("motor 1.23.0, kural seti 1.20.0", () => {
-    expect([ENGINE_VERSION, RULESET_VERSION]).toEqual(["1.23.0", "1.20.0"]);
+  // 1.24.0'dan beri (karar 0051) tam değer external-thermostat-option.test.ts içinde; burada "en az".
+  it("motor en az 1.23.0, kural seti en az 1.20.0", () => {
+    const atLeast = (version: string, minimum: string) => version.localeCompare(minimum, undefined, { numeric: true }) >= 0;
+    expect(atLeast(ENGINE_VERSION, "1.23.0")).toBe(true);
+    expect(atLeast(RULESET_VERSION, "1.20.0")).toBe(true);
   });
 });
 
@@ -58,7 +61,7 @@ describe("harici termostat gerektiren ısıtıcı", () => {
     expect(externalWarning(result)).toEqual({
       level: "warning",
       title: "Isıtıcıda sabit sıcaklık kontrolü yok",
-      message: "Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.",
+      message: "Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın. Bağlıysa bunu Ekipmanlar sayfasında işaretleyin.",
       code: "externalThermostatRequired",
       params: { names: ["Stub Kontrolsüz 10"], count: 1, alone: true },
     });
@@ -69,7 +72,7 @@ describe("harici termostat gerektiren ısıtıcı", () => {
   it("yanında işaretsiz ısıtıcı varsa metin öbür cihaz hakkında iddia kurmaz", () => {
     const mixed = run([device("filter"), device("unregulated"), device("regulated")]);
     expectOnlyYellow(mixed, run([device("filter"), device("regulatedTwin"), device("regulated")]), false);
-    expect(externalWarning(mixed)!.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da çıkarın.");
+    expect(externalWarning(mixed)!.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazı harici bir termostata bağlayın ya da çıkarın. Bağlıysa bunu Ekipmanlar sayfasında işaretleyin.");
   });
 
   it("uyarı canlı riski sınıfında değildir (genel puana tavan koymaz)", () => {
@@ -80,9 +83,9 @@ describe("harici termostat gerektiren ısıtıcı", () => {
     const twice = run([device("filter"), device("unregulated", 0), device("unregulated", 1)]);
     expect(externalWarning(twice)?.params).toEqual({ names: ["Stub Kontrolsüz 10"], count: 2, alone: true });
     // Çoğul cihaz sayısına göredir: tek model adı, iki cihaz.
-    expect(externalWarning(twice)?.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazlarda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazları harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın.");
+    expect(externalWarning(twice)?.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazlarda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazları harici bir termostata bağlayın ya da yerine termostatlı bir ısıtıcı kullanın. Bağlıysa bunu Ekipmanlar sayfasında işaretleyin.");
     const twiceMixed = run([device("filter"), device("unregulated", 0), device("unregulated", 1), device("regulated")]);
-    expect(externalWarning(twiceMixed)?.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazlarda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazları harici bir termostata bağlayın ya da çıkarın.");
+    expect(externalWarning(twiceMixed)?.message).toBe("Stub Kontrolsüz 10: üreticisi bu cihazlarda sabit sıcaklık kontrolü olmadığını yazıyor ve suyun sıcaklığının termometreyle izlenmesini istiyor. Önerimiz: cihazları harici bir termostata bağlayın ya da çıkarın. Bağlıysa bunu Ekipmanlar sayfasında işaretleyin.");
     expectOnlyYellow(twice, run([device("filter"), device("regulatedTwin", 0), device("regulatedTwin", 1)]), true);
     expectOnlyYellow(run([device("filter"), device("unregulated")], []), run([device("filter"), device("regulatedTwin")], []), true);
   });

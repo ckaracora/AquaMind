@@ -136,5 +136,10 @@
 // değişmez. `alone` yalnız metni seçer (yanında işaretsiz ısıtıcı var mı). Cihazın gücü ve hacmi kapasite hesabına bugünkü gibi girer. Elle
 // girilen ve katalog dışı ısıtıcılar kendiliğinden işaretlenmez; geçerli elle değeri olmayan tanınmayan cihaz kullanılabilir listeye girmez. Yeni uyarı
 // kodu ve koşulu geldiği için kural seti 1.20.0. Sonuç nesnesinin biçimi değişmez.
-export const ENGINE_VERSION = "1.23.0";
-export const RULESET_VERSION = "1.20.0";
+//
+// 1.24.0: "Harici termostata bağlı" kullanıcı seçeneği (bkz. docs/DECISIONS/0051-harici-termostata-bagli-secenegi.md; ürün sahibinin isteği 2026-11-30).
+// Ekipman kaydına isteğe bağlı `externalThermostatConnected` gelir (göç yok). Yalnız işareti kabul eden cihazda (`acceptsExternalThermostat`) ve yalnız
+// `true` iken o kayıt `externalThermostatRequired` uyarısında sayılmaz; `names`, `count` ve `alone` kalanlara göredir, kalan yoksa uyarı çıkmaz. Puan,
+// ölçütler, hüküm, tavan ve kapasite değişmez. Uyarı metnine seçeneği söyleyen tek cümle eklendi. Uyarı koşulu değiştiği için kural seti 1.21.0.
+export const ENGINE_VERSION = "1.24.0";
+export const RULESET_VERSION = "1.21.0";

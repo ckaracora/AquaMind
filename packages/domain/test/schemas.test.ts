@@ -61,6 +61,8 @@ describe("alan şemaları", () => {
     // Elle girilen ekipman değeri isteğe bağlıdır (docs/DECISIONS/0017-elle-girilen-ekipman-degerleri.md).
     expect(equipmentSchema.parse({ id: "e", aquariumId: "a", category: "filter", installedAt: "2026-09-01", userRatedFlowLph: 600 }).userRatedFlowLph).toBe(600);
     expect(equipmentSchema.parse({ id: "e", aquariumId: "a", category: "heater", installedAt: "2026-09-01", userPowerW: 100 }).userPowerW).toBe(100);
+    // "Harici termostata bağlı" işareti isteğe bağlıdır (docs/DECISIONS/0051-harici-termostata-bagli-secenegi.md).
+    for (const externalThermostatConnected of [true, false]) expect(equipmentSchema.parse({ id: "e", aquariumId: "a", category: "heater", installedAt: "2026-09-01", externalThermostatConnected }).externalThermostatConnected).toBe(externalThermostatConnected);
   });
 
   it("eksik veya yanlış tipli alanları reddeder", () => {
@@ -74,6 +76,7 @@ describe("alan şemaları", () => {
     expect(equipmentSchema.safeParse({ ...equipment[0], category: "skimmer" }).success).toBe(false);
     expect(equipmentSchema.safeParse({ ...equipment[0], userRatedFlowLph: "600" }).success).toBe(false);
     expect(equipmentSchema.safeParse({ ...equipment[0], userPowerW: "100" }).success).toBe(false);
+    for (const externalThermostatConnected of ["true", 1, null]) expect(equipmentSchema.safeParse({ ...equipment[0], externalThermostatConnected }).success).toBe(false);
     expect(waterParametersSchema.safeParse({ ...waterReadings[0], ph: "6.8" }).success).toBe(false);
   });
 });

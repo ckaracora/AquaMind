@@ -2,7 +2,7 @@
 // Hangi kayıtta hangi değerin girilebileceğini ve kabul edilen aralığı motor belirler; bu modül yalnızca formdaki
 // metni sayıya çevirir ve ekranda gösterilecek metinleri üretir. Katalog verisi içermez. Metinler dil dosyasından
 // gelir (`equipment.userValue`; docs/DECISIONS/0021-dil-altyapisi.md).
-import { userValueFor, userValueLimitsFor, type EquipmentProfileInput, type UserEquipmentValueKind } from "@aquamind/compatibility-engine";
+import { acceptsExternalThermostat, userValueFor, userValueLimitsFor, type EquipmentProfileInput, type UserEquipmentValueKind } from "@aquamind/compatibility-engine";
 import type { Messages } from "@aquamind/localization";
 import type { Equipment } from "@/types/aquarium";
 
@@ -64,6 +64,16 @@ export function withUserValue(item: Equipment, field: UserValueField | undefined
   delete rest.userPowerW;
   if (!field || value === undefined) return rest;
   return field.kind === "flow" ? { ...rest, userRatedFlowLph: value } : { ...rest, userPowerW: value };
+}
+
+/**
+ * Kayda yazılacak "Harici termostata bağlı" işareti (docs/DECISIONS/0051-harici-termostata-bagli-secenegi.md). İşaret yalnız onu kabul eden cihazda ve
+ * yalnız `true` olarak yazılır; öbür durumda alan kayıttan çıkarılır, eski işaret başka cihazda kalmaz.
+ */
+export function withExternalThermostat(item: Equipment, profile: EquipmentProfileInput | undefined, connected: boolean): Equipment {
+  const rest: Equipment = { ...item };
+  delete rest.externalThermostatConnected;
+  return connected && acceptsExternalThermostat(profile) ? { ...rest, externalThermostatConnected: true } : rest;
 }
 
 /** Hesaba katılan elle girilmiş değerin ekranda gösterimi, ör. "1.200 L/saat"; yoksa `undefined`. */

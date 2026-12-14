@@ -1596,6 +1596,14 @@ for (const [id, name] of [["texas-cichlid", "Texas ciklet"], ["blue-acara", "Mav
   assert(withUnknown.unevaluated.some((item) => item.code === "unknownEquipment"), "Tanınmayan ısıtıcı değerlendirilemeyenlerde kalmalı");
   const withManual = analyzeAquarium(nano, shrimp, [filter, ah1002, { ...unknown, userPowerW: 10 }], water);
   assert.deepEqual([external(withManual)?.params.alone, external(withManual)?.level], [false, "warning"], "Geçerli elle güç girildiğinde işaretsiz ısıtıcı alone değerini false yapar");
+  // Motor 1.24.0 (karar 0051): "Harici termostata bağlı" işareti yalnız sarı uyarıyı kaldırır; öbür cihazlarda etkisizdir.
+  const connected = { ...ah1002, externalThermostatConnected: true };
+  const withoutExternal = (result) => ({ ...result, warnings: result.warnings.filter((item) => item.code !== "externalThermostatRequired") });
+  for (const [marked, plainResult] of [[[filter, connected], alone], [[filter, connected, ah1001], mixed], [[filter, connected, unknown], withUnknown]])
+    assert.deepEqual(analyzeAquarium(nano, shrimp, marked, water), withoutExternal(plainResult), "İşaret yalnız sarı uyarıyı kaldırır");
+  const second = { ...ah1002, id: "e-ah-1002-ikinci" };
+  assert.deepEqual(external(analyzeAquarium(nano, shrimp, [filter, connected, second], water))?.params, { names: ["Dophin AH-1002 10 W"], count: 1, alone: false }, "İki AH-1002'den yalnız bağlı olmayan sayılır");
+  assert.deepEqual(analyzeAquarium(nano, shrimp, [filter, { ...ah1001, externalThermostatConnected: true }], water), twin, "Termostatlı ısıtıcıda işaretin etkisi yok");
   // Uyarı risk listesine girer; "Belirgin bir risk görünmüyor" kutusu bu kurulumda çıkmaz.
   const { healthAdviceView } = require("../src/lib/health-warning-groups.ts");
   const view = healthAdviceView(alone, shrimp.length, 0);

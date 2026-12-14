@@ -684,6 +684,15 @@ export const es: Messages = {
       flowNote: "El caudal es el valor del fabricante; con los materiales filtrantes, el caudal real suele ser menor. Por eso el análisis de salud usa el 65 % de ese valor.",
     },
     valueDialogHelp: "Ingresa el valor que aparece en el equipo. Si dejas el campo vacío y guardas, el valor se elimina.",
+    externalThermostat: {
+      title: "Termostato externo",
+      label: "Conectado a un termostato externo",
+      help: "Márcalo si el equipo está conectado a un termostato externo; desaparecerá la advertencia de control de temperatura constante de este equipo. Es una declaración tuya y no se verifica.",
+      yours: "Tu declaración: conectado a un termostato externo",
+      notMarked: "Sin marcar. Márcalo si el equipo está conectado a un termostato externo.",
+      dialogHelp: "Al guardar se aplica al análisis de salud; puedes quitar la marca cuando quieras.",
+      change: "Cambiar",
+    },
     form: {
       title: "Agregar equipo",
       helpManual: "Guarda tu equipo con su marca y modelo si no está en la lista.",

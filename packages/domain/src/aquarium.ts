@@ -98,4 +98,9 @@ export interface Equipment {
   userRatedFlowLph?: number;
   /** Kullanıcının cihaz etiketinden girdiği güç (W); ısıtıcı için. Aynı kuralla kullanılır. */
   userPowerW?: number;
+  /**
+   * Kullanıcının beyanı: cihaz harici bir termostata bağlı. Yalnız üreticisi sabit sıcaklık kontrolü olmadığını yazan ısıtıcıda etkilidir
+   * (docs/DECISIONS/0051-harici-termostata-bagli-secenegi.md); doğrulanmış bilgi değildir. İşaretsiz kayıtta alan bulunmaz.
+   */
+  externalThermostatConnected?: boolean;
 }
